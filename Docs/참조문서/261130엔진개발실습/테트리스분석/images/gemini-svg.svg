@@ -1,0 +1,262 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 780" width="1280" height="780" font-family="&#39;Pretendard&#39;, &#39;Malgun Gothic&#39;, Arial, sans-serif">
+  <defs>
+    
+    <marker id="assoc-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#475569" />
+    </marker>
+    
+    <marker id="inherit-arrow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M 1 2 L 11 6 L 1 10 z" fill="#ffffff" stroke="#1e293b" stroke-width="1.6" />
+    </marker>
+    
+    <marker id="realize-arrow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M 1 2 L 11 6 L 1 10 z" fill="#ffffff" stroke="#0f766e" stroke-width="1.6" />
+    </marker>
+    
+    <marker id="dep-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8" fill="none" stroke="#64748b" stroke-width="1.5" />
+    </marker>
+    <filter id="card-shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0f172a" flood-opacity="0.08" />
+    </filter>
+  </defs>
+
+  
+  <rect width="1280" height="780" fill="#f8fafc" />
+
+  
+  <text x="36" y="38" font-size="22" font-weight="700" fill="#0f172a">테트리스 클래스 다이어그램 (2-2. 클래스 설명)</text>
+  <g transform="translate(690, 18)">
+    <rect x="0" y="0" width="554" height="32" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
+    <line x1="16" y1="16" x2="54" y2="16" stroke="#1e293b" stroke-width="2" marker-end="url(#inherit-arrow)" />
+    <text x="62" y="20" font-size="12" fill="#1e293b">상속 (실선 화살표)</text>
+    <line x1="185" y1="16" x2="223" y2="16" stroke="#0f766e" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#realize-arrow)" />
+    <text x="231" y="20" font-size="12" fill="#0f766e">인터페이스 구현 (점선 화살표)</text>
+    <line x1="395" y1="16" x2="433" y2="16" stroke="#475569" stroke-width="1.5" marker-end="url(#assoc-arrow)" />
+    <text x="441" y="20" font-size="12" fill="#475569">사용/보유</text>
+  </g>
+
+  
+  
+  <line x1="200" y1="230" x2="200" y2="178" stroke="#0f766e" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#realize-arrow)" />
+  <text x="210" y="208" font-size="11" font-weight="600" fill="#0f766e">인터페이스 구현</text>
+
+  
+  <line x1="340" y1="120" x2="312" y2="120" stroke="#475569" stroke-width="1.5" marker-end="url(#assoc-arrow)" />
+
+  
+  <line x1="590" y1="120" x2="650" y2="120" stroke="#475569" stroke-width="1.5" marker-end="url(#assoc-arrow)" />
+
+  
+  <path d="M 590 175 L 785 175 L 785 230" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#assoc-arrow)" />
+
+  
+  <path d="M 465 245 L 465 305 L 550 305 L 550 345" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#assoc-arrow)" />
+
+  
+  <path d="M 380 245 L 380 345" fill="none" stroke="#64748b" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#dep-arrow)" />
+
+  
+  <path d="M 200 335 L 200 410 L 285 410" fill="none" stroke="#64748b" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#dep-arrow)" />
+
+  
+  <path d="M 785 350 L 785 385 L 675 385 L 675 410" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#assoc-arrow)" />
+
+  
+  
+  <line x1="120" y1="560" x2="1160" y2="560" stroke="#1e293b" stroke-width="2" />
+  <line x1="610" y1="532" x2="610" y2="560" stroke="#1e293b" stroke-width="2" marker-end="url(#inherit-arrow)" />
+  
+  <line x1="120" y1="605" x2="120" y2="560" stroke="#1e293b" stroke-width="1.8" />
+  <line x1="293" y1="605" x2="293" y2="560" stroke="#1e293b" stroke-width="1.8" />
+  <line x1="466" y1="605" x2="466" y2="560" stroke="#1e293b" stroke-width="1.8" />
+  <line x1="639" y1="605" x2="639" y2="560" stroke="#1e293b" stroke-width="1.8" />
+  <line x1="812" y1="605" x2="812" y2="560" stroke="#1e293b" stroke-width="1.8" />
+  <line x1="985" y1="605" x2="985" y2="560" stroke="#1e293b" stroke-width="1.8" />
+  <line x1="1158" y1="605" x2="1158" y2="560" stroke="#1e293b" stroke-width="1.8" />
+
+  
+
+  
+  <g transform="translate(88, 70)" filter="url(#card-shadow)">
+    <rect width="224" height="108" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.8" />
+    <rect width="224" height="40" rx="8" fill="#0f766e" />
+    <rect y="30" width="224" height="10" fill="#0f766e" />
+    <text x="112" y="16" text-anchor="middle" font-size="11" fill="#ccfbf1">&lt;&lt;interface&gt;&gt;</text>
+    <text x="112" y="33" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">IInputSource</text>
+    <text x="12" y="58" font-size="11" fill="#334155">필드: 없음 (약속만)</text>
+    <line x1="8" y1="68" x2="216" y2="68" stroke="#99f6e4" stroke-width="1" />
+    <text x="12" y="86" font-size="11.5" font-weight="600" fill="#0f172a">+ TryRead(out Command) : bool</text>
+    <text x="12" y="102" font-size="10.5" fill="#475569">키보드·AI·녹화 재생이 같은 약속 사용</text>
+  </g>
+
+  
+  <g transform="translate(68, 230)" filter="url(#card-shadow)">
+    <rect width="264" height="105" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1.6" />
+    <rect width="264" height="30" rx="8" fill="#ccfbf1" />
+    <rect y="20" width="264" height="10" fill="#ccfbf1" />
+    <text x="132" y="20" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">KeyboardInput</text>
+    <text x="12" y="48" font-size="11" fill="#334155">- keyMap : Dictionary&lt;ConsoleKey, Command&gt;</text>
+    <line x1="8" y1="58" x2="256" y2="58" stroke="#e2e8f0" stroke-width="1" />
+    <text x="12" y="76" font-size="11.5" font-weight="600" fill="#0f172a">+ TryRead(out Command) : bool</text>
+    <text x="12" y="94" font-size="10.5" fill="#475569">입력 장치 변경 시 TetrisGame 불변</text>
+  </g>
+
+  
+  <g transform="translate(285, 345)" filter="url(#card-shadow)">
+    <rect width="170" height="125" rx="8" fill="#fefce8" stroke="#ca8a04" stroke-width="1.6" />
+    <rect width="170" height="38" rx="8" fill="#eab308" />
+    <rect y="28" width="170" height="10" fill="#eab308" />
+    <text x="85" y="14" text-anchor="middle" font-size="10.5" fill="#fef9c3">&lt;&lt;enumeration&gt;&gt;</text>
+    <text x="85" y="30" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1e293b">Command</text>
+    <text x="14" y="56" font-size="11.5" fill="#1e293b">Left, Right, RotateCW</text>
+    <text x="14" y="74" font-size="11.5" fill="#1e293b">SoftDrop, HardDrop</text>
+    <line x1="8" y1="84" x2="162" y2="84" stroke="#fde047" stroke-width="1" />
+    <text x="14" y="102" font-size="10.5" fill="#475569">키 대신 "무엇을 할지"</text>
+    <text x="14" y="116" font-size="10.5" fill="#475569">명령 의도 전달</text>
+  </g>
+
+  
+  <g transform="translate(340, 70)" filter="url(#card-shadow)">
+    <rect width="250" height="175" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.8" />
+    <rect width="250" height="32" rx="8" fill="#2563eb" />
+    <rect y="22" width="250" height="10" fill="#2563eb" />
+    <text x="125" y="21" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">TetrisGame</text>
+    <text x="12" y="50" font-size="11" fill="#334155">board, current, bag, input,</text>
+    <text x="12" y="65" font-size="11" fill="#334155">commands, score, isOver</text>
+    <line x1="8" y1="74" x2="242" y2="74" stroke="#e2e8f0" stroke-width="1" />
+    <text x="12" y="92" font-size="11.5" font-weight="600" fill="#0f172a">+ Step()  ·  + Apply(cmd)</text>
+    <text x="12" y="110" font-size="11.5" font-weight="600" fill="#0f172a">+ TryMove(dx, dy) : bool</text>
+    <line x1="8" y1="120" x2="242" y2="120" stroke="#e2e8f0" stroke-width="1" />
+    <text x="12" y="138" font-size="10.5" fill="#475569">입력 → 갱신 순서를 한곳에서</text>
+    <text x="12" y="153" font-size="10.5" fill="#475569">일관되게 유지</text>
+  </g>
+
+  
+  <g transform="translate(650, 70)" filter="url(#card-shadow)">
+    <rect width="265" height="145" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.6" />
+    <rect width="265" height="32" rx="8" fill="#334155" />
+    <rect y="22" width="265" height="10" fill="#334155" />
+    <text x="132.5" y="21" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">Board</text>
+    <text x="12" y="50" font-size="11" fill="#334155">- cells : int[20, 10], rowCount : int[20]</text>
+    <line x1="8" y1="60" x2="257" y2="60" stroke="#e2e8f0" stroke-width="1" />
+    <text x="12" y="78" font-size="11.5" font-weight="600" fill="#0f172a">+ CanPlace(p) : bool  ·  + Lock(p)</text>
+    <text x="12" y="96" font-size="11.5" font-weight="600" fill="#0f172a">+ ClearLines() : int</text>
+    <line x1="8" y1="106" x2="257" y2="106" stroke="#e2e8f0" stroke-width="1" />
+    <text x="12" y="125" font-size="10.5" fill="#475569">쌓인 칸을 아는 것은 보드뿐</text>
+  </g>
+
+  
+  <g transform="translate(650, 230)" filter="url(#card-shadow)">
+    <rect width="270" height="120" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.6" />
+    <rect width="270" height="30" rx="8" fill="#475569" />
+    <rect y="20" width="270" height="10" fill="#475569" />
+    <text x="135" y="20" text-anchor="middle" font-size="13.5" font-weight="700" fill="#ffffff">PieceBag</text>
+    <text x="12" y="48" font-size="11" fill="#334155">- next : Queue&lt;Tetromino&gt;, rng : Random</text>
+    <line x1="8" y1="58" x2="262" y2="58" stroke="#e2e8f0" stroke-width="1" />
+    <text x="12" y="76" font-size="11.5" font-weight="600" fill="#0f172a">+ Next()  ·  + Preview(n)  ·  + Refill()</text>
+    <text x="12" y="98" font-size="10.5" fill="#475569">7-bag 순서 규칙을 루프에서 분리</text>
+  </g>
+
+  
+  <g transform="translate(475, 345)" filter="url(#card-shadow)">
+    <rect width="270" height="187" rx="8" fill="#eef2ff" stroke="#4338ca" stroke-width="1.8" />
+    <rect width="270" height="40" rx="8" fill="#4338ca" />
+    <rect y="30" width="270" height="10" fill="#4338ca" />
+    <text x="135" y="15" text-anchor="middle" font-size="10.5" fill="#e0e7ff">&lt;&lt;abstract&gt;&gt;</text>
+    <text x="135" y="32" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">Tetromino</text>
+    <text x="12" y="58" font-size="11" fill="#1e293b">+ Kind : int (1~7), + X : int, + Y : int</text>
+    <text x="12" y="74" font-size="11" fill="#1e293b">- shape : int[,]</text>
+    <line x1="8" y1="84" x2="262" y2="84" stroke="#c7d2fe" stroke-width="1" />
+    <text x="12" y="102" font-size="11.5" font-weight="600" fill="#0f172a">+ Move(dx, dy)  ·  + GetCells()</text>
+    <text x="12" y="120" font-size="11.5" font-weight="600" fill="#0f172a">+ RotateCW()  ·  + RotateCCW()</text>
+    <line x1="8" y1="130" x2="262" y2="130" stroke="#c7d2fe" stroke-width="1" />
+    <text x="12" y="149" font-size="10.5" fill="#3730a3">7종이 같은 이동·회전 코드를 공유</text>
+    <text x="12" y="165" font-size="10.5" fill="#3730a3">(하위 클래스는 모양·번호만 전달)</text>
+  </g>
+
+  
+  
+  <g transform="translate(48, 605)" filter="url(#card-shadow)">
+    <rect width="144" height="125" rx="8" fill="#ffffff" stroke="#1e293b" stroke-width="1.5" />
+    <rect width="144" height="28" rx="8" fill="#1e293b" />
+    <rect y="18" width="144" height="10" fill="#1e293b" />
+    <text x="72" y="19" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">IShape</text>
+    <text x="10" y="46" font-size="10.5" fill="#475569">필드: 없음 (부모 전달)</text>
+    <text x="10" y="64" font-size="10.5" fill="#0f172a">+ IShape()</text>
+    <text x="10" y="88" font-size="10" fill="#64748b">생성자에서 종류 번호와</text>
+    <text x="10" y="102" font-size="10" fill="#64748b">모양 배열만 전달</text>
+  </g>
+
+  
+  <g transform="translate(221, 605)" filter="url(#card-shadow)">
+    <rect width="144" height="125" rx="8" fill="#ffffff" stroke="#1e293b" stroke-width="1.5" />
+    <rect width="144" height="28" rx="8" fill="#1e293b" />
+    <rect y="18" width="144" height="10" fill="#1e293b" />
+    <text x="72" y="19" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">OShape</text>
+    <text x="10" y="46" font-size="10.5" fill="#475569">필드: 없음 (부모 전달)</text>
+    <text x="10" y="64" font-size="10.5" fill="#0f172a">+ OShape()</text>
+    <text x="10" y="88" font-size="10" fill="#64748b">생성자에서 종류 번호와</text>
+    <text x="10" y="102" font-size="10" fill="#64748b">모양 배열만 전달</text>
+  </g>
+
+  
+  <g transform="translate(394, 605)" filter="url(#card-shadow)">
+    <rect width="144" height="125" rx="8" fill="#ffffff" stroke="#1e293b" stroke-width="1.5" />
+    <rect width="144" height="28" rx="8" fill="#1e293b" />
+    <rect y="18" width="144" height="10" fill="#1e293b" />
+    <text x="72" y="19" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">TShape</text>
+    <text x="10" y="46" font-size="10.5" fill="#475569">필드: 없음 (부모 전달)</text>
+    <text x="10" y="64" font-size="10.5" fill="#0f172a">+ TShape()</text>
+    <text x="10" y="88" font-size="10" fill="#64748b">생성자에서 종류 번호와</text>
+    <text x="10" y="102" font-size="10" fill="#64748b">모양 배열만 전달</text>
+  </g>
+
+  
+  <g transform="translate(567, 605)" filter="url(#card-shadow)">
+    <rect width="144" height="125" rx="8" fill="#ffffff" stroke="#1e293b" stroke-width="1.5" />
+    <rect width="144" height="28" rx="8" fill="#1e293b" />
+    <rect y="18" width="144" height="10" fill="#1e293b" />
+    <text x="72" y="19" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">SShape</text>
+    <text x="10" y="46" font-size="10.5" fill="#475569">필드: 없음 (부모 전달)</text>
+    <text x="10" y="64" font-size="10.5" fill="#0f172a">+ SShape()</text>
+    <text x="10" y="88" font-size="10" fill="#64748b">생성자에서 종류 번호와</text>
+    <text x="10" y="102" font-size="10" fill="#64748b">모양 배열만 전달</text>
+  </g>
+
+  
+  <g transform="translate(740, 605)" filter="url(#card-shadow)">
+    <rect width="144" height="125" rx="8" fill="#ffffff" stroke="#1e293b" stroke-width="1.5" />
+    <rect width="144" height="28" rx="8" fill="#1e293b" />
+    <rect y="18" width="144" height="10" fill="#1e293b" />
+    <text x="72" y="19" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">ZShape</text>
+    <text x="10" y="46" font-size="10.5" fill="#475569">필드: 없음 (부모 전달)</text>
+    <text x="10" y="64" font-size="10.5" fill="#0f172a">+ ZShape()</text>
+    <text x="10" y="88" font-size="10" fill="#64748b">생성자에서 종류 번호와</text>
+    <text x="10" y="102" font-size="10" fill="#64748b">모양 배열만 전달</text>
+  </g>
+
+  
+  <g transform="translate(913, 605)" filter="url(#card-shadow)">
+    <rect width="144" height="125" rx="8" fill="#ffffff" stroke="#1e293b" stroke-width="1.5" />
+    <rect width="144" height="28" rx="8" fill="#1e293b" />
+    <rect y="18" width="144" height="10" fill="#1e293b" />
+    <text x="72" y="19" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">JShape</text>
+    <text x="10" y="46" font-size="10.5" fill="#475569">필드: 없음 (부모 전달)</text>
+    <text x="10" y="64" font-size="10.5" fill="#0f172a">+ JShape()</text>
+    <text x="10" y="88" font-size="10" fill="#64748b">생성자에서 종류 번호와</text>
+    <text x="10" y="102" font-size="10" fill="#64748b">모양 배열만 전달</text>
+  </g>
+
+  
+  <g transform="translate(1086, 605)" filter="url(#card-shadow)">
+    <rect width="144" height="125" rx="8" fill="#ffffff" stroke="#1e293b" stroke-width="1.5" />
+    <rect width="144" height="28" rx="8" fill="#1e293b" />
+    <rect y="18" width="144" height="10" fill="#1e293b" />
+    <text x="72" y="19" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">LShape</text>
+    <text x="10" y="46" font-size="10.5" fill="#475569">필드: 없음 (부모 전달)</text>
+    <text x="10" y="64" font-size="10.5" fill="#0f172a">+ LShape()</text>
+    <text x="10" y="88" font-size="10" fill="#64748b">생성자에서 종류 번호와</text>
+    <text x="10" y="102" font-size="10" fill="#64748b">모양 배열만 전달</text>
+  </g>
+</svg>
