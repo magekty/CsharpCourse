@@ -1,0 +1,1465 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Skyward Dash Time-Pace Rush (13 Classes)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #090d16;
+      color: #f1f5f9;
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      gap: 12px;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      max-width: 960px;
+      gap: 10px;
+    }
+    .title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    button {
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 16px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
+      transition: transform 0.12s ease, filter 0.12s ease;
+    }
+    button:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+    button:active {
+      transform: translateY(0);
+    }
+    .stage-card {
+      width: 100%;
+      max-width: 960px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      background: #0f172a;
+    }
+    canvas#gameCanvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 960 / 540;
+    }
+    .footer-bar {
+      width: 100%;
+      max-width: 960px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+      color: #94a3b8;
+    }
+    kbd {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div class="title-wrap">
+      <div class="title">SKYWARD DASH : TIME-PACE RUSH</div>
+      <span class="badge">13-CLASS CANVAS ENGINE</span>
+    </div>
+    <button id="downloadBtn" type="button">HTML 파일 다운로드</button>
+  </div>
+
+  <div class="stage-card">
+    <canvas id="gameCanvas" width="960" height="540"></canvas>
+  </div>
+
+  <div class="footer-bar">
+    <div>
+      이동 <kbd>←</kbd> <kbd>→</kbd> / <kbd>A</kbd> <kbd>D</kbd> ·
+      점프 <kbd>Space</kbd> <kbd>W</kbd> <kbd>↑</kbd> ·
+      재시작 <kbd>R</kbd>
+    </div>
+    <div>빠르게 전진하며 몬스터·별·점프패드를 연달아 쓸수록 시간 대비 점수 배율 상승</div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. Vector2
+    // =========================================================================
+    class Vector2 {
+      constructor(x = 0, y = 0) {
+        this.x = x;
+        this.y = y;
+      }
+
+      clone() {
+        return new Vector2(this.x, this.y);
+      }
+
+      add(other) {
+        return new Vector2(this.x + other.x, this.y + other.y);
+      }
+
+      scale(scalar) {
+        return new Vector2(this.x * scalar, this.y * scalar);
+      }
+    }
+
+    // =========================================================================
+    // 2. Tile
+    // =========================================================================
+    class Tile {
+      constructor(symbol, solid = false, options = {}) {
+        this.symbol = symbol;
+        this.solid = solid;
+        this.isGoal = Boolean(options.isGoal);
+        this.isHazard = Boolean(options.isHazard);
+        this.isJumpPad = Boolean(options.isJumpPad);
+      }
+    }
+
+    // =========================================================================
+    // 3. Map (초반 저위험 + 100m 이후 점진 난이도 + 공중/지상 몬스터 & 오브젝트 배치)
+    // =========================================================================
+    class Map {
+      constructor(tileSize = 48, rows = 11.25) {
+        this.tileSize = tileSize;
+        this.rows = Math.floor(rows);
+        this.cols = 0;
+        this.tiles = Array.from({ length: this.rows }, () => []);
+        this.spawnPlayer = new Vector2(3, this.rows - 3);
+        this.pendingEnemies = [];
+        this.pendingItems = [];
+        this.chunkIndex = 0;
+      }
+
+      reset() {
+        this.cols = 0;
+        this.tiles = Array.from({ length: this.rows }, () => []);
+        this.pendingEnemies = [];
+        this.pendingItems = [];
+        this.chunkIndex = 0;
+        this.appendStarterSection();
+        this.ensureAhead(85);
+      }
+
+      appendColumns(colStrings) {
+        const startCol = this.cols;
+        const width = colStrings[0].length;
+        for (let r = 0; r < this.rows; r++) {
+          for (let c = 0; c < width; c++) {
+            const worldX = startCol + c;
+            const ch = colStrings[r][c];
+            if (ch === "#") {
+              this.tiles[r].push(new Tile("#", true));
+            } else if (ch === "T") {
+              this.tiles[r].push(new Tile("T", false, { isHazard: true }));
+            } else if (ch === "J") {
+              this.tiles[r].push(new Tile("J", false, { isJumpPad: true }));
+            } else if (ch === "1") {
+              this.tiles[r].push(new Tile(" ", false));
+              this.pendingEnemies.push({ x: worldX, y: r, scale: 0.9, aggressive: false, airborne: false });
+            } else if (ch === "2") {
+              this.tiles[r].push(new Tile(" ", false));
+              this.pendingEnemies.push({ x: worldX, y: r, scale: 1.2, aggressive: false, airborne: false });
+            } else if (ch === "3") {
+              this.tiles[r].push(new Tile(" ", false));
+              this.pendingEnemies.push({ x: worldX, y: r, scale: 1.5, aggressive: true, airborne: false });
+            } else if (ch === "4") {
+              this.tiles[r].push(new Tile(" ", false));
+              this.pendingEnemies.push({ x: worldX, y: r, scale: 1.85, aggressive: true, airborne: false });
+            } else if (ch === "A") {
+              this.tiles[r].push(new Tile(" ", false));
+              this.pendingEnemies.push({ x: worldX, y: r, scale: 1.25, aggressive: false, airborne: true });
+            } else if (ch === "B") {
+              this.tiles[r].push(new Tile(" ", false));
+              this.pendingEnemies.push({ x: worldX, y: r, scale: 1.65, aggressive: true, airborne: true });
+            } else if (ch === "*") {
+              this.tiles[r].push(new Tile(" ", false));
+              this.pendingItems.push({ x: worldX, y: r, value: 120 });
+            } else {
+              this.tiles[r].push(new Tile(" ", false));
+            }
+          }
+        }
+        this.cols += width;
+      }
+
+      placePlatformSafely(grid, pitCols, startX, endX, y) {
+        if (y <= 1 || y >= this.rows - 2) return;
+        for (let x = startX; x <= endX; x++) {
+          if (x < 0 || x >= grid[0].length) continue;
+          if (pitCols.has(x)) continue;
+          grid[y][x] = "#";
+        }
+      }
+
+      getDifficultyFactor(approxMeters) {
+        if (approxMeters <= 100) {
+          return Math.max(0, approxMeters / 100) * 0.25;
+        }
+        const extra = (approxMeters - 100) / 220;
+        return Math.min(1.0, 0.25 + extra * 0.75);
+      }
+
+      appendStarterSection() {
+        const w = 26;
+        const grid = Array.from({ length: this.rows }, () => Array(w).fill(" "));
+        const groundY = this.rows - 2;
+        const baseY = this.rows - 1;
+        const pitCols = new Set([16]);
+
+        for (let x = 0; x < w; x++) {
+          if (!pitCols.has(x)) {
+            grid[groundY][x] = "#";
+            grid[baseY][x] = "#";
+          }
+        }
+        grid[0] = Array(w).fill("#");
+
+        this.placePlatformSafely(grid, pitCols, 7, 10, groundY - 2);
+        grid[groundY - 3][8] = "*";
+        grid[groundY - 1][11] = "2";
+        grid[groundY - 3][14] = "A";
+        grid[groundY - 1][19] = "2";
+        grid[groundY - 1][22] = "3";
+        grid[groundY - 2][20] = "*";
+
+        this.appendColumns(grid.map((row) => row.join("")));
+      }
+
+      ensureAhead(targetCol) {
+        while (this.cols < targetCol) {
+          this.appendRandomChunk();
+        }
+      }
+
+      appendRandomChunk() {
+        const idx = this.chunkIndex++;
+        const approxMeters = Math.round(this.cols * (this.tileSize / 48));
+        const diff = this.getDifficultyFactor(approxMeters);
+        const isEarlyPhase = approxMeters < 100;
+
+        const w = 20;
+        const grid = Array.from({ length: this.rows }, () => Array(w).fill(" "));
+        const groundY = this.rows - 2;
+        const baseY = this.rows - 1;
+
+        for (let x = 0; x < w; x++) {
+          grid[0][x] = "#";
+        }
+
+        const pitWidth = isEarlyPhase ? 1 + (idx % 2) : Math.min(4, 2 + Math.floor(diff * 2.4));
+        const pitCols = new Set();
+
+        const pattern = idx % 5;
+
+        if (pattern === 0) {
+          const pitStart = 8;
+          for (let i = 0; i < pitWidth; i++) pitCols.add(pitStart + i);
+          for (let x = 0; x < w; x++) {
+            if (!pitCols.has(x)) {
+              grid[groundY][x] = "#";
+              grid[baseY][x] = "#";
+            }
+          }
+          grid[groundY - 1][5] = "2";
+          grid[groundY - 3][10] = "A";
+          grid[groundY - 1][14] = isEarlyPhase ? "2" : "3";
+          grid[groundY - 1][17] = isEarlyPhase ? "2" : "4";
+          grid[groundY - 2][12] = "*";
+          grid[groundY - 3][14] = "*";
+        } else if (pattern === 1) {
+          if (!isEarlyPhase) {
+            const pitStart = 11;
+            for (let i = 0; i < Math.max(2, pitWidth - 1); i++) pitCols.add(pitStart + i);
+          }
+          for (let x = 0; x < w; x++) {
+            if (!pitCols.has(x)) {
+              grid[groundY][x] = "#";
+              grid[baseY][x] = "#";
+            }
+          }
+          grid[groundY - 3][5] = "A";
+          grid[groundY - 3][9] = "A";
+          grid[groundY - 3][13] = diff > 0.45 ? "B" : "A";
+          grid[groundY - 1][16] = "2";
+          if (!isEarlyPhase && diff > 0.35) {
+            grid[groundY - 1][7] = "T";
+          }
+          grid[groundY - 4][9] = "*";
+          grid[groundY - 4][13] = "*";
+        } else if (pattern === 2) {
+          const pitStart = 7;
+          for (let i = 0; i < pitWidth; i++) pitCols.add(pitStart + i);
+          for (let x = 0; x < w; x++) {
+            if (!pitCols.has(x)) {
+              grid[groundY][x] = "#";
+              grid[baseY][x] = "#";
+            }
+          }
+          grid[groundY - 1][3] = "J";
+          grid[groundY - 3][11] = "A";
+          grid[groundY - 1][14] = "3";
+          grid[groundY - 1][17] = diff > 0.5 ? "4" : "2";
+          grid[groundY - 3][13] = "*";
+          grid[groundY - 3][15] = "*";
+        } else if (pattern === 3) {
+          const pit1 = 5;
+          const pit2 = 13;
+          const w1 = isEarlyPhase ? 1 : Math.min(3, 1 + Math.floor(diff * 2));
+          const w2 = isEarlyPhase ? 1 : Math.min(3, 2 + Math.floor(diff * 2));
+          for (let i = 0; i < w1; i++) pitCols.add(pit1 + i);
+          for (let i = 0; i < w2; i++) pitCols.add(pit2 + i);
+
+          for (let x = 0; x < w; x++) {
+            if (!pitCols.has(x)) {
+              grid[groundY][x] = "#";
+              grid[baseY][x] = "#";
+            }
+          }
+          grid[groundY - 1][3] = "1";
+          grid[groundY - 1][9] = "2";
+          grid[groundY - 3][11] = "A";
+          grid[groundY - 1][17] = isEarlyPhase ? "2" : "3";
+          grid[groundY - 3][9] = "*";
+          grid[groundY - 2][16] = "*";
+        } else {
+          const pitStart = 9;
+          for (let i = 0; i < pitWidth; i++) pitCols.add(pitStart + i);
+          for (let x = 0; x < w; x++) {
+            if (!pitCols.has(x)) {
+              grid[groundY][x] = "#";
+              grid[baseY][x] = "#";
+            }
+          }
+          grid[groundY - 1][4] = "1";
+          grid[groundY - 1][6] = "2";
+          grid[groundY - 3][8] = "A";
+          grid[groundY - 3][13] = diff > 0.55 ? "B" : "A";
+          grid[groundY - 1][16] = diff > 0.4 ? "3" : "2";
+          if (!isEarlyPhase && diff > 0.5) {
+            grid[groundY - 1][18] = "T";
+          }
+          grid[groundY - 3][6] = "*";
+          grid[groundY - 3][16] = "*";
+        }
+
+        this.appendColumns(grid.map((row) => row.join("")));
+      }
+
+      getTileAt(gx, gy) {
+        const x = Math.floor(gx);
+        const y = Math.floor(gy);
+        if (x < 0) return new Tile("#", true);
+        if (x >= this.cols) {
+          this.ensureAhead(x + 30);
+        }
+        if (y < 0) return new Tile(" ", false);
+        if (y >= this.rows) return new Tile(" ", false);
+        return this.tiles[y][x];
+      }
+
+      isSolidAt(gx, gy) {
+        return this.getTileAt(gx, gy).solid;
+      }
+
+      isHazardAt(gx, gy) {
+        return this.getTileAt(gx, gy).isHazard;
+      }
+
+      isJumpPadAt(gx, gy) {
+        return this.getTileAt(gx, gy).isJumpPad;
+      }
+    }
+
+    // =========================================================================
+    // 4. Camera (수직 시점 고정)
+    // =========================================================================
+    class Camera {
+      constructor(viewWidth, viewHeight, mapHeight) {
+        this.viewWidth = viewWidth;
+        this.viewHeight = viewHeight;
+        this.mapHeight = mapHeight;
+        this.position = new Vector2(0, 0);
+      }
+
+      follow(targetPos, dt = 0.016) {
+        const desiredX = Math.max(0, targetPos.x - this.viewWidth * 0.28);
+        const smooth = 1 - Math.exp(-12 * dt);
+        this.position.x = Math.max(
+          this.position.x,
+          this.position.x + (desiredX - this.position.x) * smooth
+        );
+        this.position.y = 0;
+      }
+    }
+
+    // =========================================================================
+    // 5. Physics
+    // =========================================================================
+    class Physics {
+      constructor(gravity = 27.5, maxFallSpeed = 20.0) {
+        this.gravity = gravity;
+        this.maxFallSpeed = maxFallSpeed;
+      }
+
+      applyGravity(obj, dt) {
+        if (!obj.useGravity || !obj.active) return;
+        obj.velocity.y = Math.min(
+          this.maxFallSpeed,
+          obj.velocity.y + this.gravity * dt
+        );
+      }
+
+      moveAndCollide(obj, map, dt) {
+        if (!obj.active) return;
+
+        if (obj.airborne) {
+          obj.position.x += obj.velocity.x * dt;
+          obj.position.y += obj.velocity.y * dt;
+          return;
+        }
+
+        obj.onGround = false;
+
+        const nextX = obj.position.x + obj.velocity.x * dt;
+        const checkX = obj.velocity.x >= 0 ? nextX + 0.78 : nextX + 0.22;
+        const topY = obj.position.y + 0.22;
+        const midY = obj.position.y + 0.52;
+        const botY = obj.position.y + 0.8;
+
+        if (
+          map.isSolidAt(checkX, topY) ||
+          map.isSolidAt(checkX, midY) ||
+          map.isSolidAt(checkX, botY)
+        ) {
+          obj.velocity.x = 0;
+          if (typeof obj.onHorizontalWall === "function") {
+            obj.onHorizontalWall();
+          }
+        } else {
+          obj.position.x = nextX;
+        }
+
+        const nextY = obj.position.y + obj.velocity.y * dt;
+        const leftX = obj.position.x + 0.24;
+        const rightX = obj.position.x + 0.76;
+
+        if (obj.velocity.y >= 0) {
+          const footY = nextY + 0.98;
+          if (map.isSolidAt(leftX, footY) || map.isSolidAt(rightX, footY)) {
+            obj.position.y = Math.floor(footY) - 1;
+            obj.velocity.y = 0;
+            obj.onGround = true;
+          } else {
+            obj.position.y = nextY;
+          }
+        } else {
+          const headY = nextY + 0.08;
+          if (map.isSolidAt(leftX, headY) || map.isSolidAt(rightX, headY)) {
+            obj.velocity.y = 0;
+          } else {
+            obj.position.y = nextY;
+          }
+        }
+
+        if (obj.position.x < 0) obj.position.x = 0;
+      }
+    }
+
+    // =========================================================================
+    // 6. GameObject
+    // =========================================================================
+    class GameObject {
+      constructor(x, y, symbol, useGravity = true) {
+        this.position = new Vector2(x, y);
+        this.velocity = new Vector2(0, 0);
+        this.symbol = symbol;
+        this.useGravity = useGravity;
+        this.onGround = false;
+        this.active = true;
+        this.animTime = 0;
+      }
+
+      update(dt, game) {
+        this.animTime += dt;
+      }
+    }
+
+    // =========================================================================
+    // 7. Player (70ms 코요테 타임 + 시간 대비 속도 배율 + 오브젝트 연쇄 득점)
+    // =========================================================================
+    class Player extends GameObject {
+      constructor(x, y) {
+        super(x, y, "@", true);
+        this.baseMoveSpeed = 11.4;
+        this.jumpSpeed = 15.6;
+        this.hp = 3;
+        this.score = 0;
+        this.distance = 0;
+        this.elapsedTime = 0;
+        this.avgSpeedMps = 0;
+        this.paceMultiplier = 1.0;
+        this.objectChain = 0;
+        this.objectChainTimer = 0;
+        this.objectsUsed = 0;
+        this.lastMilestoneMeters = 0;
+        this.invulnTimer = 0;
+        this.stompGraceTimer = 0;
+        this.facing = 1;
+        this.coyoteTimeDuration = 0.07; // 70ms coyote time
+        this.coyoteTimer = 0;
+        this.jumpBufferTimer = 0;
+        this.stompCombo = 0;
+        this.stompBoostTimer = 0;
+        this.stompDashVelX = 0;
+      }
+
+      // 시간(초) 대비 이동 거리(m)로 페이스 배율 계산 (빠르게 달릴수록 높은 점수 배율)
+      updateTimePace(dt, game) {
+        this.elapsedTime += dt;
+        const safeTime = Math.max(0.4, this.elapsedTime);
+        this.avgSpeedMps = this.distance / safeTime;
+
+        // 기준 속도 9 m/s 이상부터 배율 상승 (최대 3.0배)
+        const speedRatio = Math.max(0, (this.avgSpeedMps - 8.5) / 8.0);
+        this.paceMultiplier = Number((1.0 + Math.min(2.0, speedRatio * 1.6)).toFixed(2));
+
+        // 오브젝트 연쇄 타이머 (1.6초 내 다음 오브젝트 활용 시 연쇄 유지)
+        if (this.objectChainTimer > 0) {
+          this.objectChainTimer = Math.max(0, this.objectChainTimer - dt);
+          if (this.objectChainTimer === 0) {
+            this.objectChain = 0;
+          }
+        }
+
+        // 50m 단위 타임 페이스 보너스
+        const currentMeters = Math.floor(this.distance);
+        const milestoneStep = 50;
+        const milestoneCount = Math.floor(currentMeters / milestoneStep);
+        if (milestoneCount > this.lastMilestoneMeters) {
+          this.lastMilestoneMeters = milestoneCount;
+          const bonus = Math.round(400 * this.paceMultiplier * (1 + this.objectChain * 0.1));
+          this.score += bonus;
+          game.renderer.spawnBurst(
+            (this.position.x + 0.5) * game.map.tileSize,
+            (this.position.y + 0.5) * game.map.tileSize,
+            "#38bdf8",
+            18
+          );
+        }
+      }
+
+      registerObjectUse(basePoints, game, burstColor = "#34d399", burstCount = 16) {
+        this.objectsUsed += 1;
+        this.objectChain += 1;
+        this.objectChainTimer = 1.65;
+
+        const chainFactor = 1 + Math.min(2.5, (this.objectChain - 1) * 0.25);
+        const earned = Math.round(basePoints * this.paceMultiplier * chainFactor);
+        this.score += earned;
+
+        game.renderer.spawnBurst(
+          (this.position.x + 0.5) * game.map.tileSize,
+          (this.position.y + 0.5) * game.map.tileSize,
+          burstColor,
+          burstCount
+        );
+        return earned;
+      }
+
+      onStompEnemy(enemyScale, game, isAirborne) {
+        this.stompCombo += 1;
+        this.stompBoostTimer = 0.75;
+        this.stompGraceTimer = 0.09;
+        const boostDir = this.facing >= 0 ? 1 : -1;
+        const scaleBonus = (enemyScale - 1.0) * 2.2;
+        this.stompDashVelX = boostDir * Math.min(24.5, 16.8 + this.stompCombo * 1.45 + scaleBonus);
+        this.velocity.y = -Math.min(16.5, 13.5 + (enemyScale - 1.0) * 1.6);
+        this.onGround = false;
+
+        const basePts = Math.round(220 * enemyScale) * this.stompCombo;
+        this.registerObjectUse(
+          basePts,
+          game,
+          isAirborne ? "#22d3ee" : "#34d399",
+          Math.min(30, Math.round(16 * enemyScale))
+        );
+      }
+
+      update(dt, game) {
+        super.update(dt, game);
+        if (!this.active) return;
+
+        this.updateTimePace(dt, game);
+
+        if (this.invulnTimer > 0) {
+          this.invulnTimer = Math.max(0, this.invulnTimer - dt);
+        }
+
+        if (this.stompGraceTimer > 0) {
+          this.stompGraceTimer = Math.max(0, this.stompGraceTimer - dt);
+        }
+
+        if (this.stompBoostTimer > 0) {
+          this.stompBoostTimer = Math.max(0, this.stompBoostTimer - dt);
+        }
+
+        if (this.onGround) {
+          this.coyoteTimer = this.coyoteTimeDuration;
+          this.stompCombo = 0;
+        } else {
+          this.coyoteTimer = Math.max(0, this.coyoteTimer - dt);
+        }
+
+        const input = game.inputManager;
+        if (input.isJumpPressed()) {
+          this.jumpBufferTimer = 0.12;
+        } else {
+          this.jumpBufferTimer = Math.max(0, this.jumpBufferTimer - dt);
+        }
+
+        const after100m = Math.max(0, this.distance - 100);
+        const rushBonus = Math.min(4.8, (after100m / 55) * 0.85);
+        const currentSpeed = this.baseMoveSpeed + rushBonus;
+
+        let dir = 0;
+        if (input.isLeft()) dir -= 1;
+        if (input.isRight()) dir += 1;
+
+        if (dir !== 0) {
+          this.facing = dir;
+        }
+
+        if (this.stompBoostTimer > 0 && dir === 0) {
+          this.velocity.x = this.stompDashVelX;
+        } else if (this.stompBoostTimer > 0 && dir === Math.sign(this.stompDashVelX)) {
+          this.velocity.x = Math.max(currentSpeed * 1.38, Math.abs(this.stompDashVelX)) * dir;
+        } else {
+          this.velocity.x = dir * currentSpeed;
+        }
+
+        if (this.jumpBufferTimer > 0 && this.coyoteTimer > 0) {
+          this.velocity.y = -this.jumpSpeed;
+          this.onGround = false;
+          this.coyoteTimer = 0;
+          this.jumpBufferTimer = 0;
+          game.renderer.spawnBurst(
+            (this.position.x + 0.5) * game.map.tileSize,
+            (this.position.y + 0.9) * game.map.tileSize,
+            "#7dd3fc",
+            8
+          );
+        }
+
+        const footX = this.position.x + 0.5;
+        const footY = this.position.y + 0.96;
+        if (game.map.isJumpPadAt(footX, footY)) {
+          this.velocity.y = -21.2;
+          this.onGround = false;
+          this.registerObjectUse(150, game, "#fbbf24", 14);
+        }
+
+        const bodyX = this.position.x + 0.5;
+        const bodyY = this.position.y + 0.65;
+        if (game.map.isHazardAt(bodyX, bodyY) || game.map.isHazardAt(bodyX, footY)) {
+          if (this.takeDamage() && this.hp <= 0) {
+            game.status = "GAME OVER";
+          }
+        }
+      }
+
+      takeDamage() {
+        if (this.invulnTimer > 0 || this.stompGraceTimer > 0) return false;
+        this.hp -= 1;
+        this.stompCombo = 0;
+        this.objectChain = 0;
+        this.stompBoostTimer = 0;
+        this.invulnTimer = 1.05;
+        this.velocity.y = -9.5;
+        this.velocity.x = -7.5;
+        return true;
+      }
+    }
+
+    // =========================================================================
+    // 8. Enemy (지상 몬스터 + 공중 지나가는 몬스터)
+    // =========================================================================
+    class Enemy extends GameObject {
+      constructor(x, y, scale = 1.0, aggressive = false, airborne = false) {
+        super(x, y, "E", !airborne);
+        this.dir = -1;
+        this.scale = scale;
+        this.aggressive = aggressive;
+        this.airborne = airborne;
+        this.baseY = y;
+        this.patrolSpeed = airborne ? (aggressive ? 6.4 : 4.6) : (aggressive ? 3.8 : 2.6);
+      }
+
+      onHorizontalWall() {
+        this.dir *= -1;
+      }
+
+      update(dt, game) {
+        super.update(dt, game);
+        if (!this.active) return;
+
+        const diffScale = game.player.distance > 100
+          ? 1 + Math.min(0.45, (game.player.distance - 100) / 450)
+          : 1.0;
+
+        if (this.airborne) {
+          this.dir = -1;
+          this.velocity.x = -this.patrolSpeed * diffScale;
+          this.position.y = this.baseY + Math.sin(this.animTime * 4.5) * 0.35;
+          this.velocity.y = 0;
+          return;
+        }
+
+        const dxToPlayer = game.player.position.x - this.position.x;
+        if (this.aggressive && Math.abs(dxToPlayer) < 8.5) {
+          this.dir = dxToPlayer >= 0 ? 1 : -1;
+          this.velocity.x = this.dir * (this.patrolSpeed * 1.4) * diffScale;
+          return;
+        }
+
+        const aheadX = this.dir > 0 ? this.position.x + 1.05 : this.position.x - 0.05;
+        const belowY = this.position.y + 1.25;
+
+        if (this.onGround && !game.map.isSolidAt(aheadX, belowY)) {
+          this.dir *= -1;
+        }
+        this.velocity.x = this.dir * this.patrolSpeed * diffScale;
+      }
+    }
+
+    // =========================================================================
+    // 9. Item
+    // =========================================================================
+    class Item extends GameObject {
+      constructor(x, y, value = 120, symbol = "*") {
+        super(x, y, symbol, false);
+        this.value = value;
+        this.phase = (x * 0.7 + y * 1.1) % (Math.PI * 2);
+      }
+
+      update(dt, game) {
+        super.update(dt, game);
+        this.phase += dt * 4.5;
+      }
+    }
+
+    // =========================================================================
+    // 10. InputManager
+    // =========================================================================
+    class InputManager {
+      constructor() {
+        this.keys = new Set();
+        this.jumpQueued = false;
+        this.restartQueued = false;
+
+        window.addEventListener("keydown", (e) => {
+          const code = e.code;
+          if (
+            ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Space"].includes(code)
+          ) {
+            e.preventDefault();
+          }
+          if (!this.keys.has(code)) {
+            if (code === "Space" || code === "KeyW" || code === "ArrowUp") {
+              this.jumpQueued = true;
+            }
+            if (code === "KeyR") {
+              this.restartQueued = true;
+            }
+          }
+          this.keys.add(code);
+        });
+
+        window.addEventListener("keyup", (e) => {
+          this.keys.delete(e.code);
+        });
+      }
+
+      isLeft() {
+        return this.keys.has("ArrowLeft") || this.keys.has("KeyA");
+      }
+
+      isRight() {
+        return this.keys.has("ArrowRight") || this.keys.has("KeyD");
+      }
+
+      isJumpPressed() {
+        return this.jumpQueued;
+      }
+
+      consumeRestart() {
+        const r = this.restartQueued;
+        this.restartQueued = false;
+        return r;
+      }
+
+      endFrame() {
+        this.jumpQueued = false;
+      }
+    }
+
+    // =========================================================================
+    // 11. ConsoleRenderer (모던 Canvas 2D 렌더러 + 시간 대비 페이스 HUD)
+    // =========================================================================
+    class ConsoleRenderer {
+      constructor(canvas, viewTilesX, viewTilesY, tileSize = 48) {
+        this.canvas = canvas;
+        this.ctx = canvas.getContext("2d");
+        this.viewTilesX = viewTilesX;
+        this.viewTilesY = viewTilesY;
+        this.tileSize = tileSize;
+        this.particles = [];
+        this.time = 0;
+      }
+
+      spawnBurst(worldX, worldY, color, count = 12) {
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+          const speed = 80 + Math.random() * 170;
+          this.particles.push({
+            x: worldX,
+            y: worldY,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 55,
+            life: 0.45 + Math.random() * 0.25,
+            maxLife: 0.7,
+            size: 3 + Math.random() * 3,
+            color
+          });
+        }
+      }
+
+      updateParticles(dt) {
+        this.time += dt;
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+          const p = this.particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vy += 440 * dt;
+          p.life -= dt;
+          if (p.life <= 0) {
+            this.particles.splice(i, 1);
+          }
+        }
+      }
+
+      drawBackground(camX) {
+        const w = this.canvas.width;
+        const h = this.canvas.height;
+
+        const sky = this.ctx.createLinearGradient(0, 0, 0, h);
+        sky.addColorStop(0, "#090e20");
+        sky.addColorStop(0.55, "#192342");
+        sky.addColorStop(1, "#334b6d");
+        this.ctx.fillStyle = sky;
+        this.ctx.fillRect(0, 0, w, h);
+
+        const glow = this.ctx.createRadialGradient(w * 0.78, h * 0.22, 10, w * 0.78, h * 0.22, 170);
+        glow.addColorStop(0, "rgba(125, 211, 252, 0.35)");
+        glow.addColorStop(1, "rgba(125, 211, 252, 0)");
+        this.ctx.fillStyle = glow;
+        this.ctx.fillRect(0, 0, w, h);
+
+        this.ctx.fillStyle = "rgba(15, 23, 42, 0.5)";
+        this.ctx.beginPath();
+        this.ctx.moveTo(0, h);
+        const farShift = -(camX * 0.22) % 240;
+        for (let x = farShift - 240; x <= w + 240; x += 240) {
+          this.ctx.lineTo(x + 120, h * 0.56);
+          this.ctx.lineTo(x + 240, h * 0.76);
+        }
+        this.ctx.lineTo(w, h);
+        this.ctx.closePath();
+        this.ctx.fill();
+
+        this.ctx.fillStyle = "rgba(15, 23, 42, 0.75)";
+        this.ctx.beginPath();
+        this.ctx.moveTo(0, h);
+        const nearShift = -(camX * 0.45) % 180;
+        for (let x = nearShift - 180; x <= w + 180; x += 180) {
+          this.ctx.lineTo(x + 90, h * 0.68);
+          this.ctx.lineTo(x + 180, h * 0.84);
+        }
+        this.ctx.lineTo(w, h);
+        this.ctx.closePath();
+        this.ctx.fill();
+      }
+
+      drawTile(tile, sx, sy) {
+        const ts = this.tileSize;
+        if (tile.solid) {
+          const grad = this.ctx.createLinearGradient(sx, sy, sx, sy + ts);
+          grad.addColorStop(0, "#475569");
+          grad.addColorStop(1, "#1e293b");
+          this.ctx.fillStyle = grad;
+          this.ctx.beginPath();
+          this.ctx.roundRect(sx + 1, sy + 1, ts - 2, ts - 2, 7);
+          this.ctx.fill();
+
+          this.ctx.fillStyle = "#38bdf8";
+          this.ctx.fillRect(sx + 4, sy + 2, ts - 8, 5);
+
+          this.ctx.strokeStyle = "rgba(148, 163, 184, 0.22)";
+          this.ctx.lineWidth = 1;
+          this.ctx.strokeRect(sx + 2.5, sy + 2.5, ts - 5, ts - 5);
+        } else if (tile.isHazard) {
+          this.ctx.save();
+          this.ctx.fillStyle = "#f43f5e";
+          for (let i = 0; i < 2; i++) {
+            const bx = sx + 4 + i * ((ts - 8) / 2);
+            const bw = (ts - 8) / 2;
+            this.ctx.beginPath();
+            this.ctx.moveTo(bx, sy + ts - 2);
+            this.ctx.lineTo(bx + bw / 2, sy + 14);
+            this.ctx.lineTo(bx + bw, sy + ts - 2);
+            this.ctx.closePath();
+            this.ctx.fill();
+          }
+          this.ctx.restore();
+        } else if (tile.isJumpPad) {
+          this.ctx.save();
+          const pulse = 0.8 + 0.2 * Math.sin(this.time * 12);
+          this.ctx.fillStyle = "#f59e0b";
+          this.ctx.beginPath();
+          this.ctx.roundRect(sx + 6, sy + ts - 16 * pulse, ts - 12, 14 * pulse, 6);
+          this.ctx.fill();
+
+          this.ctx.strokeStyle = "#fef08a";
+          this.ctx.lineWidth = 2.5;
+          this.ctx.beginPath();
+          this.ctx.moveTo(sx + ts * 0.3, sy + ts - 20);
+          this.ctx.lineTo(sx + ts * 0.5, sy + ts - 28);
+          this.ctx.lineTo(sx + ts * 0.7, sy + ts - 20);
+          this.ctx.stroke();
+          this.ctx.restore();
+        }
+      }
+
+      drawItem(item, sx, sy) {
+        const ts = this.tileSize;
+        const bob = Math.sin(item.phase) * 4;
+        const cx = sx + ts / 2;
+        const cy = sy + ts / 2 + bob;
+
+        this.ctx.save();
+        const glow = this.ctx.createRadialGradient(cx, cy, 2, cx, cy, 18);
+        glow.addColorStop(0, "rgba(250, 204, 21, 0.55)");
+        glow.addColorStop(1, "rgba(250, 204, 21, 0)");
+        this.ctx.fillStyle = glow;
+        this.ctx.beginPath();
+        this.ctx.arc(cx, cy, 18, 0, Math.PI * 2);
+        this.ctx.fill();
+
+        this.ctx.fillStyle = "#facc15";
+        this.ctx.beginPath();
+        this.ctx.moveTo(cx, cy - 11);
+        this.ctx.lineTo(cx + 10, cy);
+        this.ctx.lineTo(cx, cy + 11);
+        this.ctx.lineTo(cx - 10, cy);
+        this.ctx.closePath();
+        this.ctx.fill();
+        this.ctx.restore();
+      }
+
+      drawEnemy(enemy, sx, sy) {
+        const ts = this.tileSize;
+        const s = enemy.scale || 1.0;
+        const bodyW = (ts - 14) * s;
+        const bodyH = (ts - 16) * s;
+        const footY = sy + ts - 4;
+        const step = enemy.airborne ? 0 : Math.sin(enemy.animTime * 14) * 2.5 * s;
+        const bx = sx + ts / 2 - bodyW / 2;
+        const by = footY - bodyH + step * 0.35;
+
+        this.ctx.save();
+
+        if (enemy.airborne) {
+          const flap = Math.sin(enemy.animTime * 24) * 5;
+          this.ctx.strokeStyle = "#67e8f9";
+          this.ctx.lineWidth = 3;
+          this.ctx.beginPath();
+          this.ctx.moveTo(bx - 10, by + bodyH * 0.35 + flap);
+          this.ctx.lineTo(bx + 2, by + bodyH * 0.45);
+          this.ctx.moveTo(bx + bodyW + 10, by + bodyH * 0.35 - flap);
+          this.ctx.lineTo(bx + bodyW - 2, by + bodyH * 0.45);
+          this.ctx.stroke();
+        } else {
+          this.ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
+          this.ctx.beginPath();
+          this.ctx.ellipse(sx + ts / 2, footY, bodyW * 0.45, 4 * Math.min(1.6, s), 0, 0, Math.PI * 2);
+          this.ctx.fill();
+        }
+
+        this.ctx.fillStyle = "rgba(255, 255, 255, 0.28)";
+        this.ctx.beginPath();
+        this.ctx.roundRect(bx + 3, by, bodyW - 6, Math.max(5, 7 * s), 6);
+        this.ctx.fill();
+
+        const bodyGrad = this.ctx.createLinearGradient(bx, by, bx, by + bodyH);
+        if (enemy.airborne) {
+          bodyGrad.addColorStop(0, "#22d3ee");
+          bodyGrad.addColorStop(1, "#0369a1");
+        } else if (s >= 1.8) {
+          bodyGrad.addColorStop(0, "#c084fc");
+          bodyGrad.addColorStop(1, "#6b21a8");
+        } else if (enemy.aggressive) {
+          bodyGrad.addColorStop(0, "#f97316");
+          bodyGrad.addColorStop(1, "#9a3412");
+        } else if (s < 1.0) {
+          bodyGrad.addColorStop(0, "#fb7185");
+          bodyGrad.addColorStop(1, "#e11d48");
+        } else {
+          bodyGrad.addColorStop(0, "#f43f5e");
+          bodyGrad.addColorStop(1, "#9f1239");
+        }
+        this.ctx.fillStyle = bodyGrad;
+        this.ctx.beginPath();
+        this.ctx.roundRect(bx, by, bodyW, bodyH, 10 * s);
+        this.ctx.fill();
+
+        const eyeOffsetX = enemy.dir * 3 * s;
+        const eyeY = by + bodyH * 0.42;
+        const eyeR = 3.8 * Math.min(1.5, s);
+        this.ctx.fillStyle = "#ffffff";
+        this.ctx.beginPath();
+        this.ctx.arc(sx + ts / 2 - bodyW * 0.2 + eyeOffsetX, eyeY, eyeR, 0, Math.PI * 2);
+        this.ctx.arc(sx + ts / 2 + bodyW * 0.2 + eyeOffsetX, eyeY, eyeR, 0, Math.PI * 2);
+        this.ctx.fill();
+
+        this.ctx.fillStyle = "#0f172a";
+        this.ctx.beginPath();
+        this.ctx.arc(sx + ts / 2 - bodyW * 0.2 + eyeOffsetX * 1.25, eyeY, eyeR * 0.52, 0, Math.PI * 2);
+        this.ctx.arc(sx + ts / 2 + bodyW * 0.2 + eyeOffsetX * 1.25, eyeY, eyeR * 0.52, 0, Math.PI * 2);
+        this.ctx.fill();
+        this.ctx.restore();
+      }
+
+      drawPlayer(player, sx, sy) {
+        const ts = this.tileSize;
+        const running = player.onGround && Math.abs(player.velocity.x) > 0.2;
+        const bob = running ? Math.abs(Math.sin(player.animTime * 18)) * -4 : 0;
+
+        this.ctx.save();
+        if (player.stompBoostTimer > 0 || player.objectChain >= 2) {
+          this.ctx.strokeStyle = "rgba(56, 189, 248, 0.75)";
+          this.ctx.lineWidth = 3;
+          this.ctx.beginPath();
+          this.ctx.arc(sx + ts / 2, sy + ts / 2 + bob, 22, 0, Math.PI * 2);
+          this.ctx.stroke();
+        }
+
+        this.ctx.fillStyle = "rgba(0, 0, 0, 0.38)";
+        this.ctx.beginPath();
+        this.ctx.ellipse(sx + ts / 2, sy + ts - 3, 15, 4.5, 0, 0, Math.PI * 2);
+        this.ctx.fill();
+
+        const scarfWave = Math.sin(player.animTime * 16) * 3.5;
+        this.ctx.strokeStyle = player.stompBoostTimer > 0 ? "#38bdf8" : "#f97316";
+        this.ctx.lineWidth = 5;
+        this.ctx.lineCap = "round";
+        this.ctx.beginPath();
+        this.ctx.moveTo(sx + ts / 2 - player.facing * 8, sy + 26 + bob);
+        this.ctx.quadraticCurveTo(
+          sx + ts / 2 - player.facing * 18,
+          sy + 24 + bob + scarfWave,
+          sx + ts / 2 - player.facing * 24,
+          sy + 30 + bob - scarfWave
+        );
+        this.ctx.stroke();
+
+        const pGrad = this.ctx.createLinearGradient(sx + 9, sy + 8 + bob, sx + 9, sy + ts - 6);
+        pGrad.addColorStop(0, "#38bdf8");
+        pGrad.addColorStop(1, "#0284c7");
+        this.ctx.fillStyle = pGrad;
+        this.ctx.beginPath();
+        this.ctx.roundRect(sx + 9, sy + 9 + bob, ts - 18, ts - 15, 11);
+        this.ctx.fill();
+
+        const lookX = player.facing * 4;
+        this.ctx.fillStyle = "#ffffff";
+        this.ctx.beginPath();
+        this.ctx.arc(sx + 20 + lookX, sy + 21 + bob, 4.2, 0, Math.PI * 2);
+        this.ctx.arc(sx + 30 + lookX, sy + 21 + bob, 4.2, 0, Math.PI * 2);
+        this.ctx.fill();
+
+        this.ctx.fillStyle = "#0f172a";
+        this.ctx.beginPath();
+        this.ctx.arc(sx + 21 + lookX * 1.2, sy + 21 + bob, 2.1, 0, Math.PI * 2);
+        this.ctx.arc(sx + 31 + lookX * 1.2, sy + 21 + bob, 2.1, 0, Math.PI * 2);
+        this.ctx.fill();
+        this.ctx.restore();
+      }
+
+      drawHud(game) {
+        const { player, status } = game;
+        const meters = Math.floor(player.distance);
+        const zoneLabel = meters < 100 ? "WARM-UP (<100m)" : `OVERDRIVE LV.${1 + Math.floor((meters - 100) / 80)}`;
+        const effScorePerSec = player.elapsedTime > 0.2 ? Math.round(player.score / player.elapsedTime) : 0;
+
+        this.ctx.save();
+        this.ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
+        this.ctx.beginPath();
+        this.ctx.roundRect(14, 14, 932, 46, 10);
+        this.ctx.fill();
+        this.ctx.strokeStyle = "rgba(148, 163, 184, 0.22)";
+        this.ctx.stroke();
+
+        this.ctx.font = "700 13.5px sans-serif";
+        this.ctx.textAlign = "left";
+        const hearts = "♥".repeat(Math.max(0, player.hp)) + "♡".repeat(Math.max(0, 3 - player.hp));
+        this.ctx.fillStyle = "#fb7185";
+        this.ctx.fillText(`HP ${hearts}`, 26, 42);
+
+        this.ctx.fillStyle = "#38bdf8";
+        this.ctx.fillText(`DIST ${meters}m (${player.elapsedTime.toFixed(1)}s)`, 126, 42);
+
+        this.ctx.fillStyle = "#facc15";
+        this.ctx.fillText(`SCORE ${String(player.score).padStart(6, "0")}`, 292, 42);
+
+        this.ctx.fillStyle = "#34d399";
+        this.ctx.fillText(`PACE x${player.paceMultiplier.toFixed(2)} (${effScorePerSec}/s)`, 456, 42);
+
+        this.ctx.fillStyle = player.objectChain > 0 ? "#a78bfa" : "#94a3b8";
+        this.ctx.fillText(`OBJ x${Math.max(1, player.objectChain)} (${player.objectsUsed})`, 655, 42);
+
+        this.ctx.fillStyle = meters >= 100 ? "#f97316" : "#67e8f9";
+        this.ctx.fillText(zoneLabel, 800, 42);
+
+        if (status !== "PLAYING") {
+          this.ctx.fillStyle = "rgba(2, 6, 23, 0.78)";
+          this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+
+          this.ctx.fillStyle = "#fb7185";
+          this.ctx.font = "800 38px sans-serif";
+          this.ctx.textAlign = "center";
+          this.ctx.fillText("GAME OVER", this.canvas.width / 2, this.canvas.height / 2 - 34);
+
+          this.ctx.fillStyle = "#f8fafc";
+          this.ctx.font = "700 18px sans-serif";
+          this.ctx.fillText(
+            `거리: ${meters}m · 시간: ${player.elapsedTime.toFixed(1)}s · 점수: ${player.score} (${effScorePerSec}점/초)`,
+            this.canvas.width / 2,
+            this.canvas.height / 2 + 4
+          );
+
+          this.ctx.fillStyle = "#34d399";
+          this.ctx.font = "600 15px sans-serif";
+          this.ctx.fillText(
+            `활용 오브젝트: ${player.objectsUsed}개 · 최고 페이스 배율: x${player.paceMultiplier.toFixed(2)}`,
+            this.canvas.width / 2,
+            this.canvas.height / 2 + 34
+          );
+
+          this.ctx.fillStyle = "#94a3b8";
+          this.ctx.font = "600 15px sans-serif";
+          this.ctx.fillText(
+            "R 키를 눌러 다시 달리기",
+            this.canvas.width / 2,
+            this.canvas.height / 2 + 64
+          );
+        }
+        this.ctx.restore();
+      }
+
+      render(game) {
+        const ts = this.tileSize;
+        const camX = game.camera.position.x;
+
+        this.drawBackground(camX);
+
+        const startCol = Math.max(0, Math.floor(camX / ts));
+        const endCol = Math.min(game.map.cols - 1, Math.ceil((camX + this.canvas.width) / ts));
+        const startRow = 0;
+        const endRow = Math.min(game.map.rows - 1, Math.ceil(this.canvas.height / ts));
+
+        for (let r = startRow; r <= endRow; r++) {
+          for (let c = startCol; c <= endCol; c++) {
+            const tile = game.map.tiles[r][c];
+            if (tile.symbol !== " ") {
+              this.drawTile(tile, c * ts - camX, r * ts);
+            }
+          }
+        }
+
+        for (const item of game.items) {
+          if (!item.active) continue;
+          if (item.position.x * ts < camX - ts || item.position.x * ts > camX + this.canvas.width + ts) continue;
+          this.drawItem(item, item.position.x * ts - camX, item.position.y * ts);
+        }
+
+        for (const enemy of game.enemies) {
+          if (!enemy.active) continue;
+          const margin = ts * (enemy.scale || 1) + ts;
+          if (enemy.position.x * ts < camX - margin || enemy.position.x * ts > camX + this.canvas.width + margin) continue;
+          this.drawEnemy(enemy, enemy.position.x * ts - camX, enemy.position.y * ts);
+        }
+
+        if (game.player && game.player.active) {
+          const blinkSkip =
+            game.player.invulnTimer > 0 &&
+            Math.floor(game.player.invulnTimer * 18) % 2 === 0;
+          if (!blinkSkip) {
+            this.drawPlayer(
+              game.player,
+              game.player.position.x * ts - camX,
+              game.player.position.y * ts
+            );
+          }
+        }
+
+        for (const p of this.particles) {
+          this.ctx.save();
+          this.ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+          this.ctx.fillStyle = p.color;
+          this.ctx.beginPath();
+          this.ctx.arc(p.x - camX, p.y, p.size, 0, Math.PI * 2);
+          this.ctx.fill();
+          this.ctx.restore();
+        }
+
+        this.drawHud(game);
+      }
+    }
+
+    // =========================================================================
+    // 12. Game (시간 대비 점수 + 오브젝트 연쇄 활용)
+    // =========================================================================
+    class Game {
+      constructor(canvas) {
+        this.tileSize = 48;
+        this.viewTilesX = 20;
+        this.viewTilesY = 11.25;
+        this.inputManager = new InputManager();
+        this.renderer = new ConsoleRenderer(canvas, this.viewTilesX, this.viewTilesY, this.tileSize);
+        this.physics = new Physics(27.5, 20.0);
+        this.loadLevel();
+      }
+
+      spawnPendingEntities() {
+        while (this.map.pendingEnemies.length > 0) {
+          const e = this.map.pendingEnemies.shift();
+          this.enemies.push(new Enemy(e.x, e.y, e.scale, e.aggressive, e.airborne));
+        }
+        while (this.map.pendingItems.length > 0) {
+          const it = this.map.pendingItems.shift();
+          this.items.push(new Item(it.x, it.y, it.value, "*"));
+        }
+      }
+
+      loadLevel() {
+        this.map = new Map(this.tileSize, this.viewTilesY);
+        this.enemies = [];
+        this.items = [];
+        this.map.reset();
+        this.spawnPendingEntities();
+
+        this.camera = new Camera(
+          this.renderer.canvas.width,
+          this.renderer.canvas.height,
+          this.map.rows * this.tileSize
+        );
+        this.player = new Player(this.map.spawnPlayer.x, this.map.spawnPlayer.y);
+        this.renderer.particles = [];
+        this.status = "PLAYING";
+        this.camera.follow(
+          new Vector2(this.player.position.x * this.tileSize, this.player.position.y * this.tileSize),
+          1
+        );
+      }
+
+      checkOverlap(a, b) {
+        const s = b.scale || 1.0;
+        const reachX = 0.68 + s * 0.45;
+        const reachY = 0.68 + s * 0.45;
+        return (
+          Math.abs(a.position.x - b.position.x) < reachX &&
+          Math.abs(a.position.y - b.position.y) < reachY
+        );
+      }
+
+      isStompingEnemy(player, enemy) {
+        const s = enemy.scale || 1.0;
+        const playerBottom = player.position.y + 1.0;
+        const enemyTop = enemy.position.y + (1.0 - Math.min(1.0, s));
+        const enemyMid = enemy.position.y + 0.72;
+
+        const descendingOrLevel = player.velocity.y >= -3.8;
+        const withinTopBand = playerBottom <= enemyMid + 0.28 && playerBottom >= enemyTop - 0.6;
+        return descendingOrLevel && withinTopBand;
+      }
+
+      update(dt) {
+        this.renderer.updateParticles(dt);
+
+        if (this.inputManager.consumeRestart()) {
+          this.loadLevel();
+          this.inputManager.endFrame();
+          return;
+        }
+
+        if (this.status !== "PLAYING") {
+          this.inputManager.endFrame();
+          return;
+        }
+
+        this.map.ensureAhead(Math.floor(this.player.position.x) + 45);
+        this.spawnPendingEntities();
+
+        this.player.update(dt, this);
+        this.physics.applyGravity(this.player, dt);
+        this.physics.moveAndCollide(this.player, this.map, dt);
+
+        if (this.player.position.x > this.player.distance) {
+          const gained = Math.floor(this.player.position.x - this.player.distance);
+          if (gained > 0) {
+            this.player.score += Math.round(gained * 2 * this.player.paceMultiplier);
+          }
+          this.player.distance = this.player.position.x;
+        }
+
+        if (this.player.position.y >= this.map.rows - 0.35) {
+          this.player.hp = 0;
+          this.status = "GAME OVER";
+        }
+
+        for (let i = this.items.length - 1; i >= 0; i--) {
+          const item = this.items[i];
+          if (!item.active) {
+            this.items.splice(i, 1);
+            continue;
+          }
+          item.update(dt, this);
+          if (this.checkOverlap(this.player, item)) {
+            item.active = false;
+            this.player.registerObjectUse(item.value, this, "#facc15", 10);
+          }
+        }
+
+        const cullX = this.player.position.x - 18;
+        for (let i = this.enemies.length - 1; i >= 0; i--) {
+          const enemy = this.enemies[i];
+          if (!enemy.active || enemy.position.x < cullX || enemy.position.y > this.map.rows + 1) {
+            this.enemies.splice(i, 1);
+            continue;
+          }
+          enemy.update(dt, this);
+          this.physics.applyGravity(enemy, dt);
+          this.physics.moveAndCollide(enemy, this.map, dt);
+
+          if (this.checkOverlap(this.player, enemy)) {
+            if (this.isStompingEnemy(this.player, enemy)) {
+              const s = enemy.scale || 1.0;
+              enemy.active = false;
+              this.player.onStompEnemy(s, this, enemy.airborne);
+            } else {
+              if (this.player.takeDamage() && this.player.hp <= 0) {
+                this.status = "GAME OVER";
+              }
+            }
+          }
+        }
+
+        this.camera.follow(
+          new Vector2(this.player.position.x * this.tileSize, this.player.position.y * this.tileSize),
+          dt
+        );
+        this.inputManager.endFrame();
+      }
+
+      render() {
+        this.renderer.render(this);
+      }
+    }
+
+    // =========================================================================
+    // 13. Program
+    // =========================================================================
+    class Program {
+      constructor(canvas) {
+        this.game = new Game(canvas);
+        this.lastTime = 0;
+        this.rafId = null;
+      }
+
+      start() {
+        this.lastTime = performance.now();
+        const loop = (now) => {
+          const dt = Math.min(0.05, (now - this.lastTime) / 1000);
+          this.lastTime = now;
+          this.game.update(dt);
+          this.game.render();
+          this.rafId = requestAnimationFrame(loop);
+        };
+        this.rafId = requestAnimationFrame(loop);
+      }
+    }
+
+    const canvasEl = document.getElementById("gameCanvas");
+    const program = new Program(canvasEl);
+    program.start();
+
+    document.getElementById("downloadBtn").addEventListener("click", () => {
+      const htmlContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "skyward_dash_time_pace_rush.html";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+  </script>
+</body>
+</html>
