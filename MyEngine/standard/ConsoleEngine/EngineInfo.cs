@@ -6,8 +6,8 @@ using System.Threading.Tasks;
 
 namespace ConsoleEngine
 {
-    internal class EngineInfo
+    public class EngineInfo
     {
-        public const string Version = "0.4.0";
+        public const string Version = "0.5.0";
     }
 }

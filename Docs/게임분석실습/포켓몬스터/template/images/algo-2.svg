@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 950 550" width="100%" height="100%" style="background-color: #1e1e2e; font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;">
+  <defs>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="2" dy="3" stdDeviation="3" flood-color="#000000" flood-opacity="0.4"/>
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#f9e2af"/>
+    </marker>
+  </defs>
+
+  <text x="475" y="45" font-size="22" font-weight="bold" fill="#cdd6f4" text-anchor="middle">알고리즘 2: 중력 낙하 및 빈칸 채우기 (Gravity Drop &amp;amp; Refill)</text>
+
+  <!-- Step 1: Empty Slots State -->
+  <g transform="translate(40, 90)" filter="url(#shadow)">
+    <rect width="260" height="380" rx="8" fill="#313244" stroke="#f38ba8" stroke-width="2"/>
+    <text x="130" y="30" font-size="15" font-weight="bold" fill="#f38ba8" text-anchor="middle">1단계: 구슬 파괴 후 빈칸 발생</text>
+
+    <!-- Single Column Illustration -->
+    <g transform="translate(100, 60)">
+      <rect x="0" y="0" width="60" height="50" fill="#1e1e2e" stroke="#45475a"/> <circle cx="30" cy="25" r="16" fill="#89b4fa"/> <text x="-25" y="30" font-size="12" fill="#a6adc8">r=0</text>
+      <rect x="0" y="55" width="60" height="50" fill="#1e1e2e" stroke="#f38ba8" stroke-dasharray="3,3"/> <text x="30" y="85" font-size="12" fill="#f38ba8" text-anchor="middle">EMPTY</text> <text x="-25" y="85" font-size="12" fill="#a6adc8">r=1</text>
+      <rect x="0" y="110" width="60" height="50" fill="#1e1e2e" stroke="#45475a"/> <circle cx="30" cy="135" r="16" fill="#a6e3a1"/> <text x="-25" y="140" font-size="12" fill="#a6adc8">r=2</text>
+      <rect x="0" y="165" width="60" height="50" fill="#1e1e2e" stroke="#f38ba8" stroke-dasharray="3,3"/> <text x="30" y="195" font-size="12" fill="#f38ba8" text-anchor="middle">EMPTY</text> <text x="-25" y="195" font-size="12" fill="#a6adc8">r=3</text>
+    </g>
+
+    <text x="20" y="295" font-size="13" fill="#cdd6f4">• 중간 칸에 빈자리(EMPTY) 형성</text>
+    <text x="20" y="320" font-size="12" fill="#a6adc8">매치된 구슬 제거 직후 상태</text>
+  </g>
+
+  <!-- Step 2: Gravity Shift Down -->
+  <g transform="translate(345, 90)" filter="url(#shadow)">
+    <rect width="260" height="380" rx="8" fill="#313244" stroke="#f9e2af" stroke-width="2"/>
+    <text x="130" y="30" font-size="15" font-weight="bold" fill="#f9e2af" text-anchor="middle">2단계: 아래 방향 압축 (Shift)</text>
+
+    <!-- Single Column Drop -->
+    <g transform="translate(100, 60)">
+      <rect x="0" y="0" width="60" height="50" fill="#1e1e2e" stroke="#f38ba8" stroke-dasharray="3,3"/> <text x="30" y="30" font-size="12" fill="#f38ba8" text-anchor="middle">EMPTY</text>
+      <rect x="0" y="55" width="60" height="50" fill="#1e1e2e" stroke="#f38ba8" stroke-dasharray="3,3"/> <text x="30" y="85" font-size="12" fill="#f38ba8" text-anchor="middle">EMPTY</text>
+      <rect x="0" y="110" width="60" height="50" fill="#1e1e2e" stroke="#45475a"/> <circle cx="30" cy="135" r="16" fill="#89b4fa"/>
+      <rect x="0" y="165" width="60" height="50" fill="#1e1e2e" stroke="#45475a"/> <circle cx="30" cy="190" r="16" fill="#a6e3a1"/>
+
+      <path d="M 30 25 L 30 115" fill="none" stroke="#f9e2af" stroke-width="2" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+    </g>
+
+    <text x="20" y="295" font-size="13" fill="#cdd6f4">• 각 열을 아래(r=3)부터 검사</text>
+    <text x="20" y="320" font-size="12" fill="#a6adc8">위쪽 구슬을 아래 빈칸으로 이동</text>
+  </g>
+
+  <!-- Step 3: Refill New Orbs -->
+  <g transform="translate(650, 90)" filter="url(#shadow)">
+    <rect width="260" height="380" rx="8" fill="#313244" stroke="#a6e3a1" stroke-width="2"/>
+    <text x="130" y="30" font-size="15" font-weight="bold" fill="#a6e3a1" text-anchor="middle">3단계: 상단 신규 생성 &amp;amp; 재연쇄</text>
+
+    <!-- Single Column Refilled -->
+    <g transform="translate(100, 60)">
+      <rect x="0" y="0" width="60" height="50" fill="#1e1e2e" stroke="#a6e3a1" stroke-width="2"/> <circle cx="30" cy="25" r="16" fill="#f9e2af"/>
+      <rect x="0" y="55" width="60" height="50" fill="#1e1e2e" stroke="#a6e3a1" stroke-width="2"/> <circle cx="30" cy="80" r="16" fill="#f38ba8"/>
+      <rect x="0" y="110" width="60" height="50" fill="#1e1e2e" stroke="#45475a"/> <circle cx="30" cy="135" r="16" fill="#89b4fa"/>
+      <rect x="0" y="165" width="60" height="50" fill="#1e1e2e" stroke="#45475a"/> <circle cx="30" cy="190" r="16" fill="#a6e3a1"/>
+    </g>
+
+    <text x="20" y="295" font-size="13" fill="#cdd6f4">• 상단 빈자리에 무작위 4색 보충</text>
+    <text x="20" y="320" font-size="12" fill="#a6e3a1">탐색 재실행 &#8594; 2차 콤보(Cascade)</text>
+  </g>
+</svg>

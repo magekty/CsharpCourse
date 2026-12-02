@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 700" width="100%" height="100%" style="background-color: #1e1e2e; font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;">
+  <defs>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="3" dy="4" stdDeviation="4" flood-color="#000000" flood-opacity="0.4"/>
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#89b4fa"/>
+    </marker>
+    <marker id="diamond" viewBox="0 0 12 12" refX="0" refY="6" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M 0 6 L 6 0 L 12 6 L 6 12 z" fill="#f38ba8" stroke="#f38ba8" stroke-width="1"/>
+    </marker>
+  </defs>
+
+  <!-- Title -->
+  <text x="500" y="45" font-size="24" font-weight="bold" fill="#cdd6f4" text-anchor="middle">퍼즐 드래곤 게임 클래스 다이어그램 (Class Diagram)</text>
+
+  <!-- Central GameApp -->
+  <g filter="url(#shadow)" transform="translate(360, 80)">
+    <rect width="280" height="150" rx="8" fill="#313244" stroke="#89b4fa" stroke-width="2"/>
+    <rect width="280" height="32" rx="8" fill="#89b4fa"/>
+    <text x="140" y="22" font-size="16" font-weight="bold" fill="#11111b" text-anchor="middle">GameApp</text>
+    <!-- Fields -->
+    <text x="15" y="52" font-size="13" fill="#a6adc8">+ currentScreen: ScreenState</text>
+    <text x="15" y="70" font-size="13" fill="#a6adc8">+ totalCoins: int</text>
+    <text x="15" y="88" font-size="13" fill="#a6adc8">+ scoreMultiplier: float</text>
+    <line x1="0" y1="96" x2="280" y2="96" stroke="#45475a" stroke-width="1"/>
+    <!-- Methods -->
+    <text x="15" y="116" font-size="13" fill="#a6adc8">+ changeScreen(screen): void</text>
+    <text x="15" y="134" font-size="13" fill="#a6adc8">+ startStage(level): void</text>
+  </g>
+
+  <!-- PuzzleBoard (Left Bottom) -->
+  <g filter="url(#shadow)" transform="translate(50, 320)">
+    <rect width="270" height="230" rx="8" fill="#313244" stroke="#a6e3a1" stroke-width="2"/>
+    <rect width="270" height="32" rx="8" fill="#a6e3a1"/>
+    <text x="135" y="22" font-size="16" font-weight="bold" fill="#11111b" text-anchor="middle">PuzzleBoard</text>
+    <text x="15" y="52" font-size="13" fill="#a6adc8">- grid: Orb[][] (6x5)</text>
+    <text x="15" y="70" font-size="13" fill="#a6adc8">- selectedOrb: Pos</text>
+    <text x="15" y="88" font-size="13" fill="#a6adc8">- isDragging: boolean</text>
+    <text x="15" y="106" font-size="13" fill="#a6adc8">- comboCount: int</text>
+    <line x1="0" y1="114" x2="270" y2="114" stroke="#45475a" stroke-width="1"/>
+    <text x="15" y="134" font-size="13" fill="#a6adc8">+ handleDrag(from, to): void</text>
+    <text x="15" y="152" font-size="13" fill="#a6adc8">+ findMatches(): MatchResult</text>
+    <text x="15" y="170" font-size="13" fill="#a6adc8">+ clearMatches(): int</text>
+    <text x="15" y="188" font-size="13" fill="#a6adc8">+ applyGravity(): void</text>
+    <text x="15" y="206" font-size="13" fill="#a6adc8">+ fillNewOrbs(): void</text>
+  </g>
+
+  <!-- Orb (Enum - Left Far Bottom) -->
+  <g filter="url(#shadow)" transform="translate(50, 590)">
+    <rect width="270" height="90" rx="8" fill="#313244" stroke="#f9e2af" stroke-width="2"/>
+    <rect width="270" height="32" rx="8" fill="#f9e2af"/>
+    <text x="135" y="22" font-size="14" font-weight="bold" fill="#11111b" text-anchor="middle">&amp;lt;&amp;lt;enumeration&amp;gt;&amp;gt; Orb</text>
+    <text x="15" y="52" font-size="13" fill="#a6adc8">RED, BLUE, GREEN, YELLOW</text>
+    <text x="15" y="72" font-size="13" fill="#a6adc8">EMPTY</text>
+  </g>
+
+  <!-- ScoreCalculator (Middle Bottom) -->
+  <g filter="url(#shadow)" transform="translate(360, 320)">
+    <rect width="280" height="150" rx="8" fill="#313244" stroke="#fab387" stroke-width="2"/>
+    <rect width="280" height="32" rx="8" fill="#fab387"/>
+    <text x="140" y="22" font-size="16" font-weight="bold" fill="#11111b" text-anchor="middle">ScoreCalculator</text>
+    <text x="15" y="52" font-size="13" fill="#a6adc8">- baseScorePerOrb: int = 100</text>
+    <text x="15" y="70" font-size="13" fill="#a6adc8">- comboBonusRate: float = 0.25</text>
+    <line x1="0" y1="80" x2="280" y2="80" stroke="#45475a" stroke-width="1"/>
+    <text x="15" y="100" font-size="13" fill="#a6adc8">+ calcScore(matched, combos, mult)</text>
+    <text x="15" y="120" font-size="13" fill="#a6adc8">+ getTargetScore(level): int</text>
+  </g>
+
+  <!-- GachaShop (Right Top) -->
+  <g filter="url(#shadow)" transform="translate(680, 80)">
+    <rect width="270" height="170" rx="8" fill="#313244" stroke="#cba6f7" stroke-width="2"/>
+    <rect width="270" height="32" rx="8" fill="#cba6f7"/>
+    <text x="135" y="22" font-size="16" font-weight="bold" fill="#11111b" text-anchor="middle">GachaShop</text>
+    <text x="15" y="52" font-size="13" fill="#a6adc8">- drawCost: int = 100</text>
+    <text x="15" y="70" font-size="13" fill="#a6adc8">- itemPool: List&amp;lt;Reward&amp;gt;</text>
+    <line x1="0" y1="80" x2="270" y2="80" stroke="#45475a" stroke-width="1"/>
+    <text x="15" y="100" font-size="13" fill="#a6adc8">+ drawGacha(coins): Reward</text>
+    <text x="15" y="120" font-size="13" fill="#a6adc8">+ applyMultiplierBuff(): void</text>
+    <text x="15" y="140" font-size="13" fill="#a6adc8">+ grantSpecialItem(): void</text>
+  </g>
+
+  <!-- RankEvaluator (Right Bottom) -->
+  <g filter="url(#shadow)" transform="translate(680, 320)">
+    <rect width="270" height="150" rx="8" fill="#313244" stroke="#f38ba8" stroke-width="2"/>
+    <rect width="270" height="32" rx="8" fill="#f38ba8"/>
+    <text x="135" y="22" font-size="16" font-weight="bold" fill="#11111b" text-anchor="middle">RankEvaluator</text>
+    <text x="15" y="52" font-size="13" fill="#a6adc8">- timeThresholds: Map&amp;lt;Rank, float&amp;gt;</text>
+    <text x="15" y="70" font-size="13" fill="#a6adc8">- rewardTable: Map&amp;lt;Rank, int&amp;gt;</text>
+    <line x1="0" y1="80" x2="270" y2="80" stroke="#45475a" stroke-width="1"/>
+    <text x="15" y="100" font-size="13" fill="#a6adc8">+ evaluateRank(clearTime): Rank</text>
+    <text x="15" y="120" font-size="13" fill="#a6adc8">+ calcCoins(rank): int</text>
+  </g>
+
+  <!-- Relationships -->
+  <path d="M 360 155 L 185 155 L 185 320" fill="none" stroke="#f38ba8" stroke-width="2" marker-start="url(#diamond)"/>
+  <text x="240" y="145" font-size="12" fill="#f38ba8">1 : 1 (포함)</text>
+
+  <path d="M 640 135 L 680 135" fill="none" stroke="#89b4fa" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="645" y="125" font-size="12" fill="#89b4fa">연관</text>
+
+  <path d="M 500 230 L 500 280 L 815 280 L 815 320" fill="none" stroke="#89b4fa" stroke-width="2" stroke-dasharray="5,5" marker-end="url(#arrow)"/>
+  <text x="660" y="270" font-size="12" fill="#89b4fa">사용</text>
+
+  <path d="M 320 395 L 360 395" fill="none" stroke="#89b4fa" stroke-width="2" stroke-dasharray="5,5" marker-end="url(#arrow)"/>
+  <text x="325" y="385" font-size="12" fill="#89b4fa">사용</text>
+
+  <path d="M 185 550 L 185 590" fill="none" stroke="#89b4fa" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="195" y="575" font-size="12" fill="#89b4fa">연관</text>
+
+</svg>

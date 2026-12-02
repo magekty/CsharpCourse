@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 550" width="100%" height="100%" style="background-color: #1e1e2e; font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;">
+  <defs>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="2" dy="3" stdDeviation="3" flood-color="#000000" flood-opacity="0.4"/>
+    </filter>
+  </defs>
+
+  <text x="450" y="45" font-size="22" font-weight="bold" fill="#cdd6f4" text-anchor="middle">자료구조 1: 2차원 배열 (Grid 6x5 - PuzzleBoard)</text>
+
+  <!-- Grid Representation -->
+  <g transform="translate(80, 100)" filter="url(#shadow)">
+    <!-- Column Headers -->
+    <text x="110" y="-15" font-size="14" font-weight="bold" fill="#89b4fa" text-anchor="middle">Col 0</text>
+    <text x="170" y="-15" font-size="14" font-weight="bold" fill="#89b4fa" text-anchor="middle">Col 1</text>
+    <text x="230" y="-15" font-size="14" font-weight="bold" fill="#89b4fa" text-anchor="middle">Col 2</text>
+    <text x="290" y="-15" font-size="14" font-weight="bold" fill="#89b4fa" text-anchor="middle">Col 3</text>
+    <text x="350" y="-15" font-size="14" font-weight="bold" fill="#89b4fa" text-anchor="middle">Col 4</text>
+    <text x="410" y="-15" font-size="14" font-weight="bold" fill="#89b4fa" text-anchor="middle">Col 5</text>
+
+    <!-- Grid Cells -->
+    <!-- Row 0 -->
+    <text x="45" y="35" font-size="14" font-weight="bold" fill="#a6e3a1" text-anchor="end">Row 0</text>
+    <rect x="80" y="0" width="60" height="60" fill="#313244" stroke="#45475a" stroke-width="2"/> <circle cx="110" cy="30" r="18" fill="#f38ba8"/>
+    <rect x="140" y="0" width="60" height="60" fill="#313244" stroke="#45475a" stroke-width="2"/> <circle cx="170" cy="30" r="18" fill="#89b4fa"/>
+    <rect x="200" y="0" width="60" height="60" fill="#313244" stroke="#45475a" stroke-width="2"/> <circle cx="230" cy="30" r="18" fill="#a6e3a1"/>
+    <rect x="260" y="0" width="60" height="60" fill="#313244" stroke="#45475a" stroke-width="2"/> <circle cx="290" cy="30" r="18" fill="#f9e2af"/>
+    <rect x="320" y="0" width="60" height="60" fill="#313244" stroke="#45475a" stroke-width="2"/> <circle cx="350" cy="30" r="18" fill="#f38ba8"/>
+    <rect x="380" y="0" width="60" height="60" fill="#313244" stroke="#45475a" stroke-width="2"/> <circle cx="410" cy="30" r="18" fill="#89b4fa"/>
+
+    <!-- Row 1 -->
+    <text x="45" y="95" font-size="14" font-weight="bold" fill="#a6e3a1" text-anchor="end">Row 1</text>
+    <rect x="80" y="60" width="60" height="60" fill="#313244" stroke="#45475a" stroke-width="2"/> <circle cx="110" cy="90" r="18" fill="#a6e3a1"/>
+    <rect x="140" y="60" width="60" height="60" fill="#313244" stroke="#f9e2af" stroke-width="3"/> <circle cx="170" cy="90" r="22" fill="#f38ba8"/>
+    <rect x="200" y="60" width="60" height="60" fill="#313244" stroke="#45475a" stroke-width="2"/> <circle cx="230" cy="90" r="18" fill="#f9e2af"/>
+    <rect x="260" y="60" width="60" height="60" fill="#313244" stroke="#45475a" stroke-width="2"/> <circle cx="290" cy="90" r="18" fill="#89b4fa"/>
+    <rect x="320" y="60" width="60" height="60" fill="#313244" stroke="#45475a" stroke-width="2"/> <circle cx="350" cy="90" r="18" fill="#a6e3a1"/>
+    <rect x="380" y="60" width="60" height="60" fill="#313244" stroke="#45475a" stroke-width="2"/> <circle cx="410" cy="90" r="18" fill="#f38ba8"/>
+
+    <!-- Row 2 -->
+    <text x="45" y="155" font-size="14" font-weight="bold" fill="#a6e3a1" text-anchor="end">Row 2</text>
+    <rect x="80" y="120" width="60" height="60" fill="#313244" stroke="#45475a" stroke-width="2"/> <circle cx="110" cy="150" r="18" fill="#f9e2af"/>
+    <rect x="140" y="120" width="60" height="60" fill="#313244" stroke="#45475a" stroke-width="2"/> <circle cx="170" cy="150" r="18" fill="#89b4fa"/>
+    <rect x="200" y="120" width="60" height="60" fill="#313244" stroke="#45475a" stroke-width="2"/> <circle cx="230" cy="150" r="18" fill="#f38ba8"/>
+    <rect x="260" y="120" width="60" height="60" fill="#313244" stroke="#45475a" stroke-width="2"/> <circle cx="290" cy="150" r="18" fill="#a6e3a1"/>
+    <rect x="320" y="120" width="60" height="60" fill="#313244" stroke="#45475a" stroke-width="2"/> <circle cx="350" cy="150" r="18" fill="#f9e2af"/>
+    <rect x="380" y="120" width="60" height="60" fill="#313244" stroke="#45475a" stroke-width="2"/> <circle cx="410" cy="150" r="18" fill="#89b4fa"/>
+
+    <!-- Row 3, 4 truncated -->
+    <rect x="80" y="180" width="360" height="40" fill="#1e1e2e" stroke="#45475a" stroke-width="1" stroke-dasharray="4,4"/>
+    <text x="260" y="205" font-size="13" fill="#6c7086" text-anchor="middle">... Row 3 ~ Row 4 생략 ...</text>
+  </g>
+
+  <!-- Explanation Panel -->
+  <g transform="translate(560, 100)" filter="url(#shadow)">
+    <rect width="280" height="340" rx="8" fill="#313244" stroke="#89b4fa" stroke-width="2"/>
+    <text x="20" y="35" font-size="16" font-weight="bold" fill="#89b4fa">특징 및 접근 성능</text>
+
+    <text x="20" y="75" font-size="14" fill="#cdd6f4">• 인덱스 직결 접근</text>
+    <text x="35" y="95" font-size="13" fill="#a6adc8">grid[1][1] &#8594; Red Orb</text>
+    <text x="35" y="115" font-size="13" fill="#fab387">시간 복잡도: O(1)</text>
+
+    <text x="20" y="155" font-size="14" fill="#cdd6f4">• 드래그 교환 연산</text>
+    <text x="35" y="175" font-size="13" fill="#a6adc8">swap(grid[r1][c1], grid[r2][c2])</text>
+    <text x="35" y="195" font-size="13" fill="#fab387">시간 복잡도: O(1)</text>
+
+    <text x="20" y="235" font-size="14" fill="#cdd6f4">• 전체 보드 순회</text>
+    <text x="35" y="255" font-size="13" fill="#a6adc8">매치 검사 &amp;amp; 중력 정렬</text>
+    <text x="35" y="275" font-size="13" fill="#fab387">시간 복잡도: O(R × C)</text>
+    <text x="35" y="295" font-size="12" fill="#a6adc8">(5 × 6 = 30 Iterations)</text>
+  </g>
+</svg>

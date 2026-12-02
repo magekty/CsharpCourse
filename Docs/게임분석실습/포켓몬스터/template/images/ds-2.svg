@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 550" width="100%" height="100%" style="background-color: #1e1e2e; font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;">
+  <defs>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="2" dy="3" stdDeviation="3" flood-color="#000000" flood-opacity="0.4"/>
+    </filter>
+  </defs>
+
+  <text x="450" y="45" font-size="22" font-weight="bold" fill="#cdd6f4" text-anchor="middle">자료구조 2: 동적 리스트/배열 (Match Group &amp;amp; Inventory)</text>
+
+  <!-- Left Card: Match Coordinates List -->
+  <g transform="translate(60, 100)" filter="url(#shadow)">
+    <rect width="360" height="380" rx="10" fill="#313244" stroke="#a6e3a1" stroke-width="2"/>
+    <text x="180" y="35" font-size="16" font-weight="bold" fill="#a6e3a1" text-anchor="middle">1. MatchGroup List (좌표 집합)</text>
+
+    <!-- Array Visual -->
+    <g transform="translate(30, 60)">
+      <rect x="0" y="0" width="60" height="50" rx="4" fill="#1e1e2e" stroke="#45475a"/>
+      <text x="30" y="30" font-size="13" fill="#f38ba8" text-anchor="middle">(1, 0)</text>
+      <text x="30" y="65" font-size="11" fill="#6c7086" text-anchor="middle">[0]</text>
+
+      <rect x="70" y="0" width="60" height="50" rx="4" fill="#1e1e2e" stroke="#45475a"/>
+      <text x="100" y="30" font-size="13" fill="#f38ba8" text-anchor="middle">(1, 1)</text>
+      <text x="100" y="65" font-size="11" fill="#6c7086" text-anchor="middle">[1]</text>
+
+      <rect x="140" y="0" width="60" height="50" rx="4" fill="#1e1e2e" stroke="#45475a"/>
+      <text x="170" y="30" font-size="13" fill="#f38ba8" text-anchor="middle">(1, 2)</text>
+      <text x="170" y="65" font-size="11" fill="#6c7086" text-anchor="middle">[2]</text>
+
+      <rect x="210" y="0" width="60" height="50" rx="4" fill="#1e1e2e" stroke="#45475a"/>
+      <text x="240" y="30" font-size="13" fill="#a6e3a1" text-anchor="middle">(2, 2)</text>
+      <text x="240" y="65" font-size="11" fill="#6c7086" text-anchor="middle">[3]</text>
+    </g>
+
+    <text x="30" y="170" font-size="14" fill="#cdd6f4">• 용도: 일괄 구슬 파괴 처리</text>
+    <text x="30" y="195" font-size="13" fill="#a6adc8">탐색 알고리즘에서 매치된 구슬의 (r, c)</text>
+    <text x="30" y="215" font-size="13" fill="#a6adc8">좌표를 동적으로 수집 (push)</text>
+
+    <text x="30" y="255" font-size="14" fill="#cdd6f4">• 주요 성능</text>
+    <text x="45" y="280" font-size="13" fill="#fab387">원소 추가 (push): O(1)</text>
+    <text x="45" y="300" font-size="13" fill="#fab387">일괄 파괴 순회: O(K) (K = 매치 개수)</text>
+    <text x="45" y="320" font-size="13" fill="#fab387">중복 제거 (Set conversion): O(K)</text>
+  </g>
+
+  <!-- Right Card: Player Buff Inventory -->
+  <g transform="translate(480, 100)" filter="url(#shadow)">
+    <rect width="360" height="380" rx="10" fill="#313244" stroke="#cba6f7" stroke-width="2"/>
+    <text x="180" y="35" font-size="16" font-weight="bold" fill="#cba6f7" text-anchor="middle">2. Buff &amp;amp; Item Inventory</text>
+
+    <!-- Item List Visual -->
+    <g transform="translate(30, 60)">
+      <rect x="0" y="0" width="300" height="35" rx="4" fill="#1e1e2e" stroke="#cba6f7"/>
+      <text x="15" y="22" font-size="13" fill="#cdd6f4">[0] Score Multiplier Buff (+20%)</text>
+
+      <rect x="0" y="45" width="300" height="35" rx="4" fill="#1e1e2e" stroke="#cba6f7"/>
+      <text x="15" y="67" font-size="13" fill="#cdd6f4">[1] Score Multiplier Buff (+50%)</text>
+
+      <rect x="0" y="90" width="300" height="35" rx="4" fill="#1e1e2e" stroke="#45475a"/>
+      <text x="15" y="112" font-size="13" fill="#a6adc8">[2] Time Extension Passive (+5s)</text>
+    </g>
+
+    <text x="30" y="220" font-size="14" fill="#cdd6f4">• 용도: 상점 구매 버프 및 아이템 유지</text>
+    <text x="30" y="245" font-size="13" fill="#a6adc8">가챠에서 획득한 특수 효과를 배열에 누적</text>
+
+    <text x="30" y="285" font-size="14" fill="#cdd6f4">• 주요 성능</text>
+    <text x="45" y="310" font-size="13" fill="#fab387">아이템 추가: O(1)</text>
+    <text x="45" y="330" font-size="13" fill="#fab387">최종 배율 계산 순회: O(N)</text>
+  </g>
+</svg>
