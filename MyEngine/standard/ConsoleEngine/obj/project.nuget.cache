@@ -1,12 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "fDZs2VYg5cY=",
+  "dgSpecHash": "tOwg8ehso/A=",
   "success": true,
   "projectFilePath": "C:\\StudyUnity2026\\KTY\\CsharpCourse\\MyEngine\\standard\\ConsoleEngine\\ConsoleEngine.csproj",
-  "expectedPackageFiles": [
-    "C:\\Users\\admin\\.nuget\\packages\\microsoft.netcore.app.ref\\9.0.23\\microsoft.netcore.app.ref.9.0.23.nupkg.sha512",
-    "C:\\Users\\admin\\.nuget\\packages\\microsoft.windowsdesktop.app.ref\\9.0.23\\microsoft.windowsdesktop.app.ref.9.0.23.nupkg.sha512",
-    "C:\\Users\\admin\\.nuget\\packages\\microsoft.aspnetcore.app.ref\\9.0.23\\microsoft.aspnetcore.app.ref.9.0.23.nupkg.sha512"
-  ],
+  "expectedPackageFiles": [],
   "logs": []
 }

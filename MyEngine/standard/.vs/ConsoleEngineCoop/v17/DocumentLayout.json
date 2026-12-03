@@ -3,12 +3,48 @@
   "WorkspaceRootPath": "C:\\StudyUnity2026\\KTY\\CsharpCourse\\MyEngine\\standard\\",
   "Documents": [
     {
+      "AbsoluteMoniker": "D:0:0:{BEB6E50F-2830-4F45-A04C-E3E85E191C7F}|ConsoleEngine\\ConsoleEngine.csproj|c:\\studyunity2026\\kty\\csharpcourse\\myengine\\standard\\consoleengine\\engineinfo.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{BEB6E50F-2830-4F45-A04C-E3E85E191C7F}|ConsoleEngine\\ConsoleEngine.csproj|solutionrelative:consoleengine\\engineinfo.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{EAB81D92-A0E7-4F53-817E-106BE44291D2}|Demo\\Demo.csproj|c:\\studyunity2026\\kty\\csharpcourse\\myengine\\standard\\demo\\playscene.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{EAB81D92-A0E7-4F53-817E-106BE44291D2}|Demo\\Demo.csproj|solutionrelative:demo\\playscene.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{EAB81D92-A0E7-4F53-817E-106BE44291D2}|Demo\\Demo.csproj|c:\\studyunity2026\\kty\\csharpcourse\\myengine\\standard\\demo\\destroybelow.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{EAB81D92-A0E7-4F53-817E-106BE44291D2}|Demo\\Demo.csproj|solutionrelative:demo\\destroybelow.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
       "AbsoluteMoniker": "D:0:0:{AFD785A8-791E-421B-B17A-570C33AF6E78}|ConsoleGameDemo\\ConsoleGameDemo.csproj|c:\\studyunity2026\\kty\\csharpcourse\\myengine\\standard\\consolegamedemo\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{AFD785A8-791E-421B-B17A-570C33AF6E78}|ConsoleGameDemo\\ConsoleGameDemo.csproj|solutionrelative:consolegamedemo\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
+      "AbsoluteMoniker": "D:0:0:{C06D09A9-23E5-41D5-8F03-DA8F7BE1D044}|InputTests\\EngineTests.csproj|c:\\studyunity2026\\kty\\csharpcourse\\myengine\\standard\\inputtests\\gameobjecttests.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{C06D09A9-23E5-41D5-8F03-DA8F7BE1D044}|InputTests\\EngineTests.csproj|solutionrelative:inputtests\\gameobjecttests.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{BEB6E50F-2830-4F45-A04C-E3E85E191C7F}|ConsoleEngine\\ConsoleEngine.csproj|c:\\studyunity2026\\kty\\csharpcourse\\myengine\\standard\\consoleengine\\builtincomponents.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{BEB6E50F-2830-4F45-A04C-E3E85E191C7F}|ConsoleEngine\\ConsoleEngine.csproj|solutionrelative:consoleengine\\builtincomponents.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{BEB6E50F-2830-4F45-A04C-E3E85E191C7F}|ConsoleEngine\\ConsoleEngine.csproj|c:\\studyunity2026\\kty\\csharpcourse\\myengine\\standard\\consoleengine\\scenemanager.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{BEB6E50F-2830-4F45-A04C-E3E85E191C7F}|ConsoleEngine\\ConsoleEngine.csproj|solutionrelative:consoleengine\\scenemanager.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
       "AbsoluteMoniker": "D:0:0:{BEB6E50F-2830-4F45-A04C-E3E85E191C7F}|ConsoleEngine\\ConsoleEngine.csproj|c:\\studyunity2026\\kty\\csharpcourse\\myengine\\standard\\consoleengine\\scene.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{BEB6E50F-2830-4F45-A04C-E3E85E191C7F}|ConsoleEngine\\ConsoleEngine.csproj|solutionrelative:consoleengine\\scene.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{BEB6E50F-2830-4F45-A04C-E3E85E191C7F}|ConsoleEngine\\ConsoleEngine.csproj|c:\\studyunity2026\\kty\\csharpcourse\\myengine\\standard\\consoleengine\\world.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{BEB6E50F-2830-4F45-A04C-E3E85E191C7F}|ConsoleEngine\\ConsoleEngine.csproj|solutionrelative:consoleengine\\world.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{BEB6E50F-2830-4F45-A04C-E3E85E191C7F}|ConsoleEngine\\ConsoleEngine.csproj|c:\\studyunity2026\\kty\\csharpcourse\\myengine\\standard\\consoleengine\\component.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{BEB6E50F-2830-4F45-A04C-E3E85E191C7F}|ConsoleEngine\\ConsoleEngine.csproj|solutionrelative:consoleengine\\component.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{BEB6E50F-2830-4F45-A04C-E3E85E191C7F}|ConsoleEngine\\ConsoleEngine.csproj|c:\\studyunity2026\\kty\\csharpcourse\\myengine\\standard\\consoleengine\\gameobject.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{BEB6E50F-2830-4F45-A04C-E3E85E191C7F}|ConsoleEngine\\ConsoleEngine.csproj|solutionrelative:consoleengine\\gameobject.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     }
   ],
   "DocumentGroupContainers": [
@@ -23,27 +59,144 @@
             {
               "$type": "Document",
               "DocumentIndex": 0,
-              "Title": "Program.cs",
-              "DocumentMoniker": "C:\\StudyUnity2026\\KTY\\CsharpCourse\\MyEngine\\standard\\ConsoleGameDemo\\Program.cs",
-              "RelativeDocumentMoniker": "ConsoleGameDemo\\Program.cs",
-              "ToolTip": "C:\\StudyUnity2026\\KTY\\CsharpCourse\\MyEngine\\standard\\ConsoleGameDemo\\Program.cs",
-              "RelativeToolTip": "ConsoleGameDemo\\Program.cs",
-              "ViewState": "AgIAAL4BAAAAAAAAAAAcwMsBAAAJAAAAAAAAAA==",
+              "Title": "EngineInfo.cs",
+              "DocumentMoniker": "C:\\StudyUnity2026\\KTY\\CsharpCourse\\MyEngine\\standard\\ConsoleEngine\\EngineInfo.cs",
+              "RelativeDocumentMoniker": "ConsoleEngine\\EngineInfo.cs",
+              "ToolTip": "C:\\StudyUnity2026\\KTY\\CsharpCourse\\MyEngine\\standard\\ConsoleEngine\\EngineInfo.cs",
+              "RelativeToolTip": "ConsoleEngine\\EngineInfo.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAwAAAABAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-02T09:48:37.314Z",
+              "WhenOpened": "2026-12-03T09:26:31.732Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
               "DocumentIndex": 1,
+              "Title": "PlayScene.cs",
+              "DocumentMoniker": "C:\\StudyUnity2026\\KTY\\CsharpCourse\\MyEngine\\standard\\Demo\\PlayScene.cs",
+              "RelativeDocumentMoniker": "Demo\\PlayScene.cs",
+              "ToolTip": "C:\\StudyUnity2026\\KTY\\CsharpCourse\\MyEngine\\standard\\Demo\\PlayScene.cs",
+              "RelativeToolTip": "Demo\\PlayScene.cs",
+              "ViewState": "AgIAACoAAAAAAAAAAAAuwDwAAAAUAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-03T09:24:45.861Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "DestroyBelow.cs",
+              "DocumentMoniker": "C:\\StudyUnity2026\\KTY\\CsharpCourse\\MyEngine\\standard\\Demo\\DestroyBelow.cs",
+              "RelativeDocumentMoniker": "Demo\\DestroyBelow.cs",
+              "ToolTip": "C:\\StudyUnity2026\\KTY\\CsharpCourse\\MyEngine\\standard\\Demo\\DestroyBelow.cs",
+              "RelativeToolTip": "Demo\\DestroyBelow.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABAAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-03T09:24:30.217Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "Program.cs",
+              "DocumentMoniker": "C:\\StudyUnity2026\\KTY\\CsharpCourse\\MyEngine\\standard\\ConsoleGameDemo\\Program.cs",
+              "RelativeDocumentMoniker": "ConsoleGameDemo\\Program.cs",
+              "ToolTip": "C:\\StudyUnity2026\\KTY\\CsharpCourse\\MyEngine\\standard\\ConsoleGameDemo\\Program.cs",
+              "RelativeToolTip": "ConsoleGameDemo\\Program.cs",
+              "ViewState": "AgIAABsCAAAAAAAAAAAAACwCAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-03T09:22:07.391Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "GameObjectTests.cs",
+              "DocumentMoniker": "C:\\StudyUnity2026\\KTY\\CsharpCourse\\MyEngine\\standard\\InputTests\\GameObjectTests.cs",
+              "RelativeDocumentMoniker": "InputTests\\GameObjectTests.cs",
+              "ToolTip": "C:\\StudyUnity2026\\KTY\\CsharpCourse\\MyEngine\\standard\\InputTests\\GameObjectTests.cs",
+              "RelativeToolTip": "InputTests\\GameObjectTests.cs",
+              "ViewState": "AgIAAFUAAAAAAAAAAAAqwHUAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-03T09:19:21.281Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "BuiltInComponents.cs",
+              "DocumentMoniker": "C:\\StudyUnity2026\\KTY\\CsharpCourse\\MyEngine\\standard\\ConsoleEngine\\BuiltInComponents.cs",
+              "RelativeDocumentMoniker": "ConsoleEngine\\BuiltInComponents.cs",
+              "ToolTip": "C:\\StudyUnity2026\\KTY\\CsharpCourse\\MyEngine\\standard\\ConsoleEngine\\BuiltInComponents.cs",
+              "RelativeToolTip": "ConsoleEngine\\BuiltInComponents.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAACIAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-03T09:18:38.56Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "SceneManager.cs",
+              "DocumentMoniker": "C:\\StudyUnity2026\\KTY\\CsharpCourse\\MyEngine\\standard\\ConsoleEngine\\SceneManager.cs",
+              "RelativeDocumentMoniker": "ConsoleEngine\\SceneManager.cs",
+              "ToolTip": "C:\\StudyUnity2026\\KTY\\CsharpCourse\\MyEngine\\standard\\ConsoleEngine\\SceneManager.cs",
+              "RelativeToolTip": "ConsoleEngine\\SceneManager.cs",
+              "ViewState": "AgIAACMAAAAAAAAAAAAswDsAAAAFAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-03T09:17:56.333Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
               "Title": "Scene.cs",
               "DocumentMoniker": "C:\\StudyUnity2026\\KTY\\CsharpCourse\\MyEngine\\standard\\ConsoleEngine\\Scene.cs",
               "RelativeDocumentMoniker": "ConsoleEngine\\Scene.cs",
               "ToolTip": "C:\\StudyUnity2026\\KTY\\CsharpCourse\\MyEngine\\standard\\ConsoleEngine\\Scene.cs",
               "RelativeToolTip": "ConsoleEngine\\Scene.cs",
-              "ViewState": "AgIAABYAAAAAAAAAAAAowDUAAAA8AAAAAAAAAA==",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABsAAAAxAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-02T09:07:07.19Z",
+              "WhenOpened": "2026-12-03T09:16:45.781Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 8,
+              "Title": "World.cs",
+              "DocumentMoniker": "C:\\StudyUnity2026\\KTY\\CsharpCourse\\MyEngine\\standard\\ConsoleEngine\\World.cs",
+              "RelativeDocumentMoniker": "ConsoleEngine\\World.cs",
+              "ToolTip": "C:\\StudyUnity2026\\KTY\\CsharpCourse\\MyEngine\\standard\\ConsoleEngine\\World.cs",
+              "RelativeToolTip": "ConsoleEngine\\World.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABAAAAAmAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-03T09:16:09.419Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 10,
+              "Title": "GameObject.cs",
+              "DocumentMoniker": "C:\\StudyUnity2026\\KTY\\CsharpCourse\\MyEngine\\standard\\ConsoleEngine\\GameObject.cs",
+              "RelativeDocumentMoniker": "ConsoleEngine\\GameObject.cs",
+              "ToolTip": "C:\\StudyUnity2026\\KTY\\CsharpCourse\\MyEngine\\standard\\ConsoleEngine\\GameObject.cs",
+              "RelativeToolTip": "ConsoleEngine\\GameObject.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAADIAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-03T09:15:37.811Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 9,
+              "Title": "Component.cs",
+              "DocumentMoniker": "C:\\StudyUnity2026\\KTY\\CsharpCourse\\MyEngine\\standard\\ConsoleEngine\\Component.cs",
+              "RelativeDocumentMoniker": "ConsoleEngine\\Component.cs",
+              "ToolTip": "C:\\StudyUnity2026\\KTY\\CsharpCourse\\MyEngine\\standard\\ConsoleEngine\\Component.cs",
+              "RelativeToolTip": "ConsoleEngine\\Component.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAsAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-03T09:15:17.889Z",
               "EditorCaption": ""
             }
           ]
