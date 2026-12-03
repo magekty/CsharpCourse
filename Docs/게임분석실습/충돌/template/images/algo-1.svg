@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1055" height="515" viewBox="0 0 1055 515">
+  <defs>
+    <style>
+      .title { font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif; font-size: 20px; font-weight: 700; fill: #e0f7ff; }
+      .subtitle { font-family: 'Consolas', 'JetBrains Mono', monospace; font-size: 12px; fill: #38bdf8; }
+      .sec-title { font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif; font-size: 14px; font-weight: 700; fill: #7ee7ff; }
+      .uml-head { font-family: 'Consolas', 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700; fill: #ffffff; }
+      .label { font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif; font-size: 12px; fill: #e2e8f0; }
+      .label-bold { font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif; font-size: 12px; font-weight: 700; fill: #ffffff; }
+      .mono { font-family: 'Consolas', 'JetBrains Mono', monospace; font-size: 11px; fill: #94a3b8; }
+      .mono-bright { font-family: 'Consolas', 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; fill: #38bdf8; }
+      .note { font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif; font-size: 11px; fill: #94a3b8; }
+    </style>
+    <marker id="arrow-solid" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#38bdf8" />
+    </marker>
+    <marker id="arrow-green" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#10b981" />
+    </marker>
+    <marker id="arrow-rose" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#f43f5e" />
+    </marker>
+  </defs>
+  <rect width="1055" height="515" rx="10" fill="#060b14" stroke="#1e293b" stroke-width="2" />
+  <rect x="0" y="0" width="1055" height="62" rx="10" fill="#0b1322" />
+  <line x1="0" y1="62" x2="1055" y2="62" stroke="#1e293b" stroke-width="1.5" />
+  <text x="28" y="30" class="title">그림 5. BFS(너비 우선 탐색) 기반 이동체 외통수 방지 알고리즘</text>
+  <text x="28" y="49" class="subtitle">THE SILENT GUIDE // ARCHITECTURE &amp; ALGORITHM SPECIFICATION</text>
+  <rect x="32" y="90" width="460" height="78" rx="6" fill="#0b1322" stroke="#f59e0b" stroke-width="1.6" />
+  <text x="48" y="114" class="label-bold" style="fill:#f59e0b">STEP 1. 근접 펄스 트리거 감지</text>
+  <text x="48" y="136" class="label">플레이어 반경 72px 이내에서 수동 펄스(Space) 발생 확인</text>
+  <line x1="262" y1="168" x2="262" y2="192" stroke="#f59e0b" stroke-width="1.8" marker-end="url(#arrow-solid)" />
+  <rect x="32" y="192" width="460" height="78" rx="6" fill="#0b1322" stroke="#38bdf8" stroke-width="1.6" />
+  <text x="48" y="216" class="label-bold" style="fill:#38bdf8">STEP 2. 가상 상태 시뮬레이션</text>
+  <text x="48" y="238" class="label">map[r][c] = 0, map[targetR][targetC] = 4 로 임시 전환</text>
+  <line x1="262" y1="270" x2="262" y2="294" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrow-solid)" />
+  <rect x="32" y="294" width="460" height="78" rx="6" fill="#0b1322" stroke="#10b981" stroke-width="1.6" />
+  <text x="48" y="318" class="label-bold" style="fill:#10b981">STEP 3. 플레이어 → 탈출구(9) BFS 탐색</text>
+  <text x="48" y="340" class="label">현재 위치 (pr, pc)에서 탈출 공명점까지 도달 가능 여부 검사</text>
+  <line x1="262" y1="372" x2="262" y2="396" stroke="#10b981" stroke-width="1.8" marker-end="url(#arrow-solid)" />
+  <rect x="32" y="396" width="460" height="78" rx="6" fill="#0b1322" stroke="#a855f7" stroke-width="1.6" />
+  <text x="48" y="420" class="label-bold" style="fill:#a855f7">STEP 4. 조건부 확정 또는 롤백</text>
+  <text x="48" y="442" class="label">도달 가능(SAFE) → 이동 확정 &amp; 9초 타이머 시작</text>
+  <text x="48" y="460" class="label">도달 불가(BLOCKED) → 즉시 원상 복구 및 이동 보류</text>
+  <text x="535" y="92" class="sec-title">시각적 판정 예시: 탈출 경로 안전 검증</text>
+  <rect x="535" y="110" width="485" height="175" rx="6" fill="#071915" stroke="#10b981" stroke-width="1.5" />
+  <text x="551" y="134" class="label-bold" style="fill:#34d399">CASE A: 우회로 존재 → BFS 도달 성공 (SAFE)</text>
+  <rect x="560" y="152" width="56" height="44" rx="4" fill="#0f2942" stroke="#334155" />
+  <rect x="560" y="206" width="56" height="44" rx="4" fill="#0f2942" stroke="#334155" />
+  <rect x="622" y="152" width="56" height="44" rx="4" fill="#0f2942" stroke="#334155" />
+  <rect x="622" y="206" width="56" height="44" rx="4" fill="#0f2942" stroke="#334155" />
+  <rect x="684" y="152" width="56" height="44" rx="4" fill="#0f2942" stroke="#334155" />
+  <rect x="684" y="206" width="56" height="44" rx="4" fill="#0f2942" stroke="#334155" />
+  <rect x="746" y="152" width="56" height="44" rx="4" fill="#0f2942" stroke="#334155" />
+  <rect x="746" y="206" width="56" height="44" rx="4" fill="#0f2942" stroke="#334155" />
+  <rect x="808" y="152" width="56" height="44" rx="4" fill="#0f2942" stroke="#334155" />
+  <rect x="808" y="206" width="56" height="44" rx="4" fill="#0f2942" stroke="#334155" />
+  <circle cx="588" cy="174" r="12" fill="#7ee7ff" />
+  <text x="588" y="178" text-anchor="middle" class="uml-head" style="fill:#020617">P</text>
+  <rect x="684" y="152" width="56" height="44" rx="4" fill="#3b2506" stroke="#f59e0b" stroke-width="2" />
+  <text x="712" y="178" text-anchor="middle" class="label-bold" style="fill:#fbbf24">이동체</text>
+  <circle cx="836" cy="174" r="14" fill="#063729" stroke="#10b981" stroke-width="2" />
+  <text x="836" y="178" text-anchor="middle" class="label-bold" style="fill:#34d399">G</text>
+  <path d="M588,190 L588,228 L836,228 L836,192" fill="none" stroke="#10b981" stroke-width="2.5" stroke-dasharray="5,3" marker-end="url(#arrow-green)" />
+  <text x="885" y="185" class="mono-bright" style="fill:#34d399">reachable = true</text>
+  <text x="885" y="205" class="note">→ 이동 확정 (9s)</text>
+  <rect x="535" y="305" width="485" height="175" rx="6" fill="#1d0b12" stroke="#f43f5e" stroke-width="1.5" />
+  <text x="551" y="329" class="label-bold" style="fill:#fb7185">CASE B: 외통수 발생 → BFS 도달 실패 (ROLLBACK)</text>
+  <rect x="560" y="352" width="56" height="44" rx="4" fill="#0f2942" stroke="#334155" />
+  <rect x="560" y="406" width="56" height="44" rx="4" fill="#1e293b" stroke="#475569" />
+  <text x="588" y="432" text-anchor="middle" class="mono">벽(1)</text>
+  <rect x="622" y="352" width="56" height="44" rx="4" fill="#0f2942" stroke="#334155" />
+  <rect x="622" y="406" width="56" height="44" rx="4" fill="#1e293b" stroke="#475569" />
+  <text x="650" y="432" text-anchor="middle" class="mono">벽(1)</text>
+  <rect x="684" y="352" width="56" height="44" rx="4" fill="#0f2942" stroke="#334155" />
+  <rect x="684" y="406" width="56" height="44" rx="4" fill="#1e293b" stroke="#475569" />
+  <text x="712" y="432" text-anchor="middle" class="mono">벽(1)</text>
+  <rect x="746" y="352" width="56" height="44" rx="4" fill="#0f2942" stroke="#334155" />
+  <rect x="746" y="406" width="56" height="44" rx="4" fill="#1e293b" stroke="#475569" />
+  <text x="774" y="432" text-anchor="middle" class="mono">벽(1)</text>
+  <rect x="808" y="352" width="56" height="44" rx="4" fill="#0f2942" stroke="#334155" />
+  <rect x="808" y="406" width="56" height="44" rx="4" fill="#1e293b" stroke="#475569" />
+  <text x="836" y="432" text-anchor="middle" class="mono">벽(1)</text>
+  <circle cx="588" cy="374" r="12" fill="#7ee7ff" />
+  <text x="588" y="378" text-anchor="middle" class="uml-head" style="fill:#020617">P</text>
+  <rect x="684" y="352" width="56" height="44" rx="4" fill="#3b0d1b" stroke="#f43f5e" stroke-width="2" />
+  <text x="712" y="378" text-anchor="middle" class="label-bold" style="fill:#fb7185">차단!</text>
+  <circle cx="836" cy="374" r="14" fill="#063729" stroke="#10b981" stroke-width="2" />
+  <text x="836" y="378" text-anchor="middle" class="label-bold" style="fill:#34d399">G</text>
+  <line x1="605" y1="374" x2="677" y2="374" stroke="#f43f5e" stroke-width="2.5" marker-end="url(#arrow-rose)" />
+  <text x="885" y="380" class="mono-bright" style="fill:#fb7185">reachable = false</text>
+  <text x="885" y="400" class="note">→ 즉시 원복 (안전)</text>
+</svg>

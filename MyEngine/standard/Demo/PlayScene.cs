@@ -15,14 +15,30 @@ class PlayScene : Scene
     {
         _player = World.Add(new GameObject("player", Arena.Width / 2, Arena.Height - 1));
         _player.AddComponent(new CharRenderer('@'));
+        _player.AddComponent(new BoxCollider());
+        _player.AddComponent(new PlayerHit(this));
+        AddPillar(6);                                     // 새 규칙: 기둥 두 개
+        AddPillar(23);
         Keys.Bind(ConsoleKey.LeftArrow, new MoveCommand(this, -1));
         Keys.Bind(ConsoleKey.RightArrow, new MoveCommand(this, +1));
+    }
+
+    private void AddPillar(int x)
+    {
+        GameObject wall = World.Add(new GameObject("wall", x, Arena.Height - 1));
+        wall.AddComponent(new CharRenderer('#'));
+        wall.AddComponent(new BoxCollider { IsSolid = true });
     }
 
     public void MovePlayer(int dx)
     {
         float x = _player.X + dx;
-        if (x >= 0 && x < Arena.Width) _player.X = x;    // 규칙 2
+        if (x >= 0 && x < Arena.Width) _player.X = x;    // 기둥은 World가 막는다
+    }
+
+    public void GameOver()
+    {
+        ChangeTo(new ResultScene(false, _time));
     }
     public override void Input(ConsoleKey key)
     {
@@ -54,8 +70,10 @@ class PlayScene : Scene
     {
         GameObject rock = World.Add(new GameObject("rock", x, 0));
         rock.AddComponent(new CharRenderer('*'));
-        rock.AddComponent(new Mover(0f, RockSpeed));      // 초당 10칸 아래로
+        rock.AddComponent(new Mover(0f, RockSpeed));
         rock.AddComponent(new DestroyBelow(Arena.Height));
+        rock.AddComponent(new BoxCollider());
+        rock.AddComponent(new RockHit());
     }
 
     public override void Render(Screen screen)            // 오브젝트는 World가 이미 그렸다

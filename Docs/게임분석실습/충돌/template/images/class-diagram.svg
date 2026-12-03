@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="825" viewBox="0 0 1280 825">
+  <defs>
+    <style>
+      .title { font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif; font-size: 20px; font-weight: 700; fill: #e0f7ff; }
+      .subtitle { font-family: 'Consolas', 'JetBrains Mono', monospace; font-size: 12px; fill: #38bdf8; }
+      .sec-title { font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif; font-size: 14px; font-weight: 700; fill: #7ee7ff; }
+      .uml-head { font-family: 'Consolas', 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700; fill: #ffffff; }
+      .uml-stereo { font-family: 'Consolas', 'JetBrains Mono', monospace; font-size: 10px; fill: #93c5fd; }
+      .uml-text { font-family: 'Consolas', 'JetBrains Mono', monospace; font-size: 10.5px; fill: #cbd5e1; }
+      .label { font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif; font-size: 12px; fill: #e2e8f0; }
+      .label-bold { font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif; font-size: 12px; font-weight: 700; fill: #ffffff; }
+      .mono { font-family: 'Consolas', 'JetBrains Mono', monospace; font-size: 11px; fill: #94a3b8; }
+      .mono-bright { font-family: 'Consolas', 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; fill: #38bdf8; }
+      .note { font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif; font-size: 11px; fill: #94a3b8; }
+    </style>
+    <marker id="arrow-solid" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#38bdf8" />
+    </marker>
+    <marker id="arrow-dashed" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#94a3b8" />
+    </marker>
+    <marker id="inherit-tri" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto" markerUnits="strokeWidth">
+      <polygon points="0,1 11,6 0,11" fill="#0b1220" stroke="#38bdf8" stroke-width="1.5" />
+    </marker>
+    <marker id="impl-tri" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto" markerUnits="strokeWidth">
+      <polygon points="0,1 11,6 0,11" fill="#0b1220" stroke="#10b981" stroke-width="1.5" />
+    </marker>
+    <marker id="comp-diamond" markerWidth="14" markerHeight="10" refX="0" refY="5" orient="auto" markerUnits="strokeWidth">
+      <polygon points="0,5 6,1 12,5 6,9" fill="#38bdf8" />
+    </marker>
+    <marker id="arrow-green" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#10b981" />
+    </marker>
+    <marker id="arrow-amber" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#f59e0b" />
+    </marker>
+    <marker id="arrow-rose" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#f43f5e" />
+    </marker>
+  </defs>
+  <rect width="1280" height="825" rx="10" fill="#060b14" stroke="#1e293b" stroke-width="2"/>
+  <rect x="0" y="0" width="1280" height="62" rx="10" fill="#0b1322"/>
+  <line x1="0" y1="62" x2="1280" y2="62" stroke="#1e293b" stroke-width="1.5"/>
+  <text x="28" y="30" class="title">그림 2. 침묵의 안내자 (The Silent Guide) 클래스 다이어그램</text>
+  <text x="28" y="49" class="subtitle">THE SILENT GUIDE // ARCHITECTURE &amp; ALGORITHM SPECIFICATION</text>
+  <rect x="40" y="90" width="290" height="145" rx="6" fill="#0b1220" stroke="#60a5fa" stroke-width="1.6"/>
+  <rect x="40" y="90" width="290" height="38" rx="6" fill="#1e293b"/>
+  <line x1="40" y1="128" x2="330" y2="128" stroke="#60a5fa" stroke-width="1"/>
+  <line x1="40" y1="187" x2="330" y2="187" stroke="#1e293b" stroke-width="1"/>
+  <text x="185.0" y="104" text-anchor="middle" class="uml-stereo">«abstract»</text>
+  <text x="185.0" y="120" text-anchor="middle" class="uml-head">AcousticEntity</text>
+  <text x="50" y="142" class="uml-text"># x: float</text>
+  <text x="50" y="157" class="uml-text"># y: float</text>
+  <text x="50" y="172" class="uml-text"># active: bool</text>
+  <text x="50" y="201" class="uml-text">+ update(dt: float): void {abstract}</text>
+  <text x="50" y="216" class="uml-text">+ render(ctx: Context): void {abstract}</text>
+  <rect x="430" y="85" width="340" height="195" rx="6" fill="#0b1220" stroke="#38bdf8" stroke-width="1.6"/>
+  <rect x="430" y="85" width="340" height="28" rx="6" fill="#0c3559"/>
+  <line x1="430" y1="113" x2="770" y2="113" stroke="#38bdf8" stroke-width="1"/>
+  <line x1="430" y1="217" x2="770" y2="217" stroke="#1e293b" stroke-width="1"/>
+  <text x="600.0" y="104" text-anchor="middle" class="uml-head">GameEngine</text>
+  <text x="440" y="127" class="uml-text">- gameState: GameState</text>
+  <text x="440" y="142" class="uml-text">- maze: AcousticMaze</text>
+  <text x="440" y="157" class="uml-text">- player: Player</text>
+  <text x="440" y="172" class="uml-text">- campaign: CampaignManager</text>
+  <text x="440" y="187" class="uml-text">- waves: List&lt;WaveRay&gt;</text>
+  <text x="440" y="202" class="uml-text">- debugger: DebugRenderer</text>
+  <text x="440" y="231" class="uml-text">+ update(dt: float): void</text>
+  <text x="440" y="246" class="uml-text">+ render(): void</text>
+  <text x="440" y="261" class="uml-text">+ handleInput(key: KeyCode): void</text>
+  <text x="440" y="276" class="uml-text">+ completeStage(): void</text>
+  <rect x="870" y="90" width="290" height="145" rx="6" fill="#0b1220" stroke="#10b981" stroke-width="1.6"/>
+  <rect x="870" y="90" width="290" height="38" rx="6" fill="#063729"/>
+  <line x1="870" y1="128" x2="1160" y2="128" stroke="#10b981" stroke-width="1"/>
+  <line x1="870" y1="157" x2="1160" y2="157" stroke="#1e293b" stroke-width="1"/>
+  <text x="1015.0" y="104" text-anchor="middle" class="uml-stereo">«interface»</text>
+  <text x="1015.0" y="120" text-anchor="middle" class="uml-head">ICollidable</text>
+  <text x="880" y="142" class="uml-text">(no fields)</text>
+  <text x="880" y="171" class="uml-text">+ getBounds(): AABB</text>
+  <text x="880" y="186" class="uml-text">+ getCircle(): Circle</text>
+  <text x="880" y="201" class="uml-text">+ getPolygon(): Vector2[]</text>
+  <rect x="30" y="325" width="265" height="225" rx="6" fill="#0b1220" stroke="#38bdf8" stroke-width="1.6"/>
+  <rect x="30" y="325" width="265" height="28" rx="6" fill="#0f2942"/>
+  <line x1="30" y1="353" x2="295" y2="353" stroke="#38bdf8" stroke-width="1"/>
+  <line x1="30" y1="472" x2="295" y2="472" stroke="#1e293b" stroke-width="1"/>
+  <text x="162.5" y="344" text-anchor="middle" class="uml-head">WaveRay</text>
+  <text x="40" y="367" class="uml-text">- waveId: int</text>
+  <text x="40" y="382" class="uml-text">- velocity: Vector2</text>
+  <text x="40" y="397" class="uml-text">- amp: float</text>
+  <text x="40" y="412" class="uml-text">- phase: int (+1 / -1)</text>
+  <text x="40" y="427" class="uml-text">- bounces: int</text>
+  <text x="40" y="442" class="uml-text">- interferenceBoost: float</text>
+  <text x="40" y="457" class="uml-text">- life: float</text>
+  <text x="40" y="486" class="uml-text">+ update(dt: float): void</text>
+  <text x="40" y="501" class="uml-text">+ interactWithMaze(maze): void</text>
+  <text x="40" y="516" class="uml-text">+ checkInterference(other): Type</text>
+  <rect x="320" y="325" width="295" height="235" rx="6" fill="#0b1220" stroke="#38bdf8" stroke-width="1.6"/>
+  <rect x="320" y="325" width="295" height="28" rx="6" fill="#0f2942"/>
+  <line x1="320" y1="353" x2="615" y2="353" stroke="#38bdf8" stroke-width="1"/>
+  <line x1="320" y1="457" x2="615" y2="457" stroke="#1e293b" stroke-width="1"/>
+  <text x="467.5" y="344" text-anchor="middle" class="uml-head">Player</text>
+  <text x="330" y="367" class="uml-text">- radius: float</text>
+  <text x="330" y="382" class="uml-text">- speed: float</text>
+  <text x="330" y="397" class="uml-text">- energy: float / maxEnergy</text>
+  <text x="330" y="412" class="uml-text">- knockback: Vector2</text>
+  <text x="330" y="427" class="uml-text">- deafenedTimer: float</text>
+  <text x="330" y="442" class="uml-text">- trail: Queue&lt;TrailPoint&gt;</text>
+  <text x="330" y="471" class="uml-text">+ move(dir, dt, maze): void</text>
+  <text x="330" y="486" class="uml-text">+ emitPulse(): WaveRipple</text>
+  <text x="330" y="501" class="uml-text">+ applyBump(normal, type): void</text>
+  <text x="330" y="516" class="uml-text">+ regenerateEnergy(rate, dt): void</text>
+  <rect x="640" y="325" width="295" height="245" rx="6" fill="#0b1220" stroke="#38bdf8" stroke-width="1.6"/>
+  <rect x="640" y="325" width="295" height="28" rx="6" fill="#0f2942"/>
+  <line x1="640" y1="353" x2="935" y2="353" stroke="#38bdf8" stroke-width="1"/>
+  <line x1="640" y1="442" x2="935" y2="442" stroke="#1e293b" stroke-width="1"/>
+  <text x="787.5" y="344" text-anchor="middle" class="uml-head">AcousticMaze</text>
+  <text x="650" y="367" class="uml-text">- rows: int = 16, cols: int = 24</text>
+  <text x="650" y="382" class="uml-text">- grid: TileType[][]</text>
+  <text x="650" y="397" class="uml-text">- revealGrid: RevealCell[][]</text>
+  <text x="650" y="412" class="uml-text">- memoryGrid: MemoryCell[][]</text>
+  <text x="650" y="427" class="uml-text">- shiftingBlocks: List&lt;ShiftingBlock&gt;</text>
+  <text x="650" y="456" class="uml-text">+ generateProceduralMaze(st, diff)</text>
+  <text x="650" y="471" class="uml-text">+ findBFSPath(start): PathResult</text>
+  <text x="650" y="486" class="uml-text">+ isPathReachable(start): bool</text>
+  <text x="650" y="501" class="uml-text">+ revealTile(r, c, intensity): void</text>
+  <text x="650" y="516" class="uml-text">+ decayMemory(rate, dt): void</text>
+  <rect x="960" y="325" width="285" height="210" rx="6" fill="#0b1220" stroke="#f59e0b" stroke-width="1.6"/>
+  <rect x="960" y="325" width="285" height="28" rx="6" fill="#3b2608"/>
+  <line x1="960" y1="353" x2="1245" y2="353" stroke="#f59e0b" stroke-width="1"/>
+  <line x1="960" y1="442" x2="1245" y2="442" stroke="#1e293b" stroke-width="1"/>
+  <text x="1102.5" y="344" text-anchor="middle" class="uml-head">ShiftingBlock</text>
+  <text x="970" y="367" class="uml-text">- homePos: GridPos</text>
+  <text x="970" y="382" class="uml-text">- currentPos: GridPos</text>
+  <text x="970" y="397" class="uml-text">- targetPos: GridPos</text>
+  <text x="970" y="412" class="uml-text">- shifted: bool</text>
+  <text x="970" y="427" class="uml-text">- returnTimer: float</text>
+  <text x="970" y="456" class="uml-text">+ tryActivateByPulse(...): bool</text>
+  <text x="970" y="471" class="uml-text">+ updateReturn(dt, ...): void</text>
+  <text x="970" y="486" class="uml-text">+ getBounds(): AABB</text>
+  <rect x="320" y="610" width="420" height="185" rx="6" fill="#0b1220" stroke="#a855f7" stroke-width="1.6"/>
+  <rect x="320" y="610" width="420" height="28" rx="6" fill="#1e1b4b"/>
+  <line x1="320" y1="638" x2="740" y2="638" stroke="#a855f7" stroke-width="1"/>
+  <line x1="320" y1="712" x2="740" y2="712" stroke="#1e293b" stroke-width="1"/>
+  <text x="530.0" y="629" text-anchor="middle" class="uml-head">CampaignManager</text>
+  <text x="330" y="652" class="uml-text">- activeDifficulty: Difficulty</text>
+  <text x="330" y="667" class="uml-text">- currentStage: int (1..12)</text>
+  <text x="330" y="682" class="uml-text">- configs: Map&lt;Difficulty, DifficultyConfig&gt;</text>
+  <text x="330" y="697" class="uml-text">- records: Map&lt;Difficulty, StageRecord[]&gt;</text>
+  <text x="330" y="726" class="uml-text">+ isDifficultyUnlocked(diff): bool</text>
+  <text x="330" y="741" class="uml-text">+ countAGrades(diff): int</text>
+  <text x="330" y="756" class="uml-text">+ recordStageClear(diff, st, score, bumps): Rank</text>
+  <text x="330" y="771" class="uml-text">+ getTotalCampaignScore(): int</text>
+  <rect x="780" y="610" width="465" height="185" rx="6" fill="#0b1220" stroke="#22c55e" stroke-width="1.6"/>
+  <rect x="780" y="610" width="465" height="28" rx="6" fill="#052e16"/>
+  <line x1="780" y1="638" x2="1245" y2="638" stroke="#22c55e" stroke-width="1"/>
+  <line x1="780" y1="712" x2="1245" y2="712" stroke="#1e293b" stroke-width="1"/>
+  <text x="1012.5" y="629" text-anchor="middle" class="uml-head">DebugRenderer</text>
+  <text x="790" y="652" class="uml-text">- enabled: bool</text>
+  <text x="790" y="667" class="uml-text">- collMode: CollisionMode (ALL/AABB/CIRCLE/SAT)</text>
+  <text x="790" y="682" class="uml-text">- algoViews: Set&lt;AlgoView&gt; (WAVE/BFS/SHIFT)</text>
+  <text x="790" y="697" class="uml-text">- xray: bool, showVectors: bool</text>
+  <text x="790" y="726" class="uml-text">+ analyzeCollisions(player, maze): Telemetry</text>
+  <text x="790" y="741" class="uml-text">+ renderOverlay(ctx: Context): void</text>
+  <text x="790" y="756" class="uml-text">+ drawSATNormalsAndMTV(): void</text>
+  <path d="M162,325 L162,235" fill="none" stroke="#38bdf8" stroke-width="1.6" marker-end="url(#inherit-tri)"/>
+  <path d="M410,325 L410,275 L230,275 L230,235" fill="none" stroke="#38bdf8" stroke-width="1.6" marker-end="url(#inherit-tri)"/>
+  <path d="M560,325 L560,295 L960,295 L960,235" fill="none" stroke="#10b981" stroke-width="1.6" stroke-dasharray="6,4" marker-end="url(#impl-tri)"/>
+  <path d="M1100,325 L1100,235" fill="none" stroke="#10b981" stroke-width="1.6" stroke-dasharray="6,4" marker-end="url(#impl-tri)"/>
+  <path d="M480,280 L480,325" fill="none" stroke="#38bdf8" stroke-width="1.8" marker-start="url(#comp-diamond)" marker-end="url(#arrow-solid)"/>
+  <path d="M710,280 L710,325" fill="none" stroke="#38bdf8" stroke-width="1.8" marker-start="url(#comp-diamond)" marker-end="url(#arrow-solid)"/>
+  <path d="M625,280 L625,610" fill="none" stroke="#38bdf8" stroke-width="1.6" marker-start="url(#comp-diamond)" marker-end="url(#arrow-solid)"/>
+  <path d="M935,430 L960,430" fill="none" stroke="#f59e0b" stroke-width="1.8" marker-start="url(#comp-diamond)" marker-end="url(#arrow-amber)"/>
+  <path d="M320,435 L295,435" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrow-dashed)"/>
+  <text x="298" y="425" class="uml-stereo">«create»</text>
+  <path d="M960,465 L935,465" fill="none" stroke="#10b981" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrow-green)"/>
+  <text x="937" y="482" class="uml-stereo">BFS</text>
+  <path d="M840,610 L840,570" fill="none" stroke="#22c55e" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrow-dashed)"/>
+  <path d="M795,610 L795,588 L470,588 L470,560" fill="none" stroke="#22c55e" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrow-dashed)"/>
+  
+  <rect x="30" y="610" width="265" height="185" rx="6" fill="#0b1220" stroke="#334155" stroke-width="1.2"/>
+  <text x="45" y="632" class="sec-title">UML 표기법 범례</text>
+  <line x1="45" y1="654" x2="105" y2="654" stroke="#38bdf8" stroke-width="1.6" marker-end="url(#inherit-tri)"/>
+  <text x="118" y="658" class="note">상속 (Inheritance)</text>
+  <line x1="45" y1="680" x2="105" y2="680" stroke="#10b981" stroke-width="1.6" stroke-dasharray="5,3" marker-end="url(#impl-tri)"/>
+  <text x="118" y="684" class="note">인터페이스 구현</text>
+  <line x1="45" y1="706" x2="105" y2="706" stroke="#38bdf8" stroke-width="1.8" marker-start="url(#comp-diamond)" marker-end="url(#arrow-solid)"/>
+  <text x="118" y="710" class="note">포함 (Composition)</text>
+  <line x1="45" y1="732" x2="105" y2="732" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrow-dashed)"/>
+  <text x="118" y="736" class="note">사용 · 생성 (Dependency)</text>
+  <text x="45" y="766" class="mono">+ public  - private  # protected</text>
+
+</svg>

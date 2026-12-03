@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1055" height="515" viewBox="0 0 1055 515">
+  <defs>
+    <style>
+      .title { font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif; font-size: 20px; font-weight: 700; fill: #e0f7ff; }
+      .subtitle { font-family: 'Consolas', 'JetBrains Mono', monospace; font-size: 12px; fill: #38bdf8; }
+      .sec-title { font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif; font-size: 14px; font-weight: 700; fill: #7ee7ff; }
+      .uml-head { font-family: 'Consolas', 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700; fill: #ffffff; }
+      .uml-stereo { font-family: 'Consolas', 'JetBrains Mono', monospace; font-size: 10px; fill: #93c5fd; }
+      .uml-text { font-family: 'Consolas', 'JetBrains Mono', monospace; font-size: 10.5px; fill: #cbd5e1; }
+      .label { font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif; font-size: 12px; fill: #e2e8f0; }
+      .label-bold { font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif; font-size: 12px; font-weight: 700; fill: #ffffff; }
+      .mono { font-family: 'Consolas', 'JetBrains Mono', monospace; font-size: 11px; fill: #94a3b8; }
+      .mono-bright { font-family: 'Consolas', 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; fill: #38bdf8; }
+      .note { font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif; font-size: 11px; fill: #94a3b8; }
+    </style>
+    <marker id="arrow-solid" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#38bdf8" />
+    </marker>
+    <marker id="arrow-dashed" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#94a3b8" />
+    </marker>
+    <marker id="inherit-tri" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto" markerUnits="strokeWidth">
+      <polygon points="0,1 11,6 0,11" fill="#0b1220" stroke="#38bdf8" stroke-width="1.5" />
+    </marker>
+    <marker id="impl-tri" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto" markerUnits="strokeWidth">
+      <polygon points="0,1 11,6 0,11" fill="#0b1220" stroke="#10b981" stroke-width="1.5" />
+    </marker>
+    <marker id="comp-diamond" markerWidth="14" markerHeight="10" refX="0" refY="5" orient="auto" markerUnits="strokeWidth">
+      <polygon points="0,5 6,1 12,5 6,9" fill="#38bdf8" />
+    </marker>
+    <marker id="arrow-green" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#10b981" />
+    </marker>
+    <marker id="arrow-amber" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#f59e0b" />
+    </marker>
+    <marker id="arrow-rose" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#f43f5e" />
+    </marker>
+  </defs>
+  <rect width="1055" height="515" rx="10" fill="#060b14" stroke="#1e293b" stroke-width="2"/>
+  <rect x="0" y="0" width="1055" height="62" rx="10" fill="#0b1322"/>
+  <line x1="0" y1="62" x2="1055" y2="62" stroke="#1e293b" stroke-width="1.5"/>
+  <text x="28" y="30" class="title">그림 6. 다중 파장 위상 간섭 판정 및 재귀 백트래킹 미로 생성 알고리즘</text>
+  <text x="28" y="49" class="subtitle">THE SILENT GUIDE // ARCHITECTURE &amp; ALGORITHM SPECIFICATION</text>
+  <text x="32" y="92" class="sec-title">1. 다중 파장 위상 간섭 판정 (거리 d &lt; 15px, waveId₁ ≠ waveId₂)</text>
+  
+  <rect x="32" y="110" width="470" height="175" rx="6" fill="#091d2c" stroke="#38bdf8" stroke-width="1.6"/>
+  <text x="50" y="135" class="label-bold" style="fill:#7ee7ff">보강 간섭 (Constructive Interference : BOOST +)</text>
+  <text x="50" y="157" class="mono">조건: p1.phase === p2.phase  (동일 위상: +1/+1 또는 -1/-1)</text>
+  <path d="M55,215 Q85,175 115,215 T175,215" fill="none" stroke="#38bdf8" stroke-width="2"/>
+  <path d="M55,222 Q85,182 115,222 T175,222" fill="none" stroke="#7ee7ff" stroke-width="2"/>
+  <text x="190" y="218" class="mono-bright">⇒</text>
+  <path d="M220,218 Q250,158 280,218 T340,218" fill="none" stroke="#e0f7ff" stroke-width="3"/>
+  <text x="360" y="198" class="label">• 진폭 1.25배 증폭</text>
+  <text x="360" y="218" class="label">• 수명 +0.25s 연장</text>
+  <text x="360" y="238" class="label">• 시야 밝기 보너스</text>
+
+  
+  <rect x="32" y="302" width="470" height="175" rx="6" fill="#1d0b14" stroke="#f43f5e" stroke-width="1.6"/>
+  <text x="50" y="327" class="label-bold" style="fill:#fb7185">상쇄 간섭 (Destructive Interference : CANCEL -)</text>
+  <text x="50" y="349" class="mono">조건: p1.phase !== p2.phase  (반대 위상: +1 과 -1 교차)</text>
+  <path d="M55,408 Q85,372 115,408 T175,408" fill="none" stroke="#38bdf8" stroke-width="2"/>
+  <path d="M55,408 Q85,444 115,408 T175,408" fill="none" stroke="#f43f5e" stroke-width="2"/>
+  <text x="190" y="412" class="mono-bright" style="fill:#fb7185">⇒</text>
+  <line x1="220" y1="408" x2="340" y2="408" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4,3"/>
+  <text x="360" y="395" class="label">• 양쪽 진폭 ×0.93 감쇠</text>
+  <text x="360" y="415" class="label">• 잔향 반경 축소</text>
+  <text x="360" y="435" class="note">• 무분별한 난사 억제</text>
+
+  <text x="535" y="92" class="sec-title">2. 재귀 백트래킹 미로 생성 &amp; 3단계 난이도 스케일링</text>
+  
+  <rect x="535" y="110" width="485" height="367" rx="6" fill="#0b1322" stroke="#a855f7" stroke-width="1.6"/>
+  <text x="553" y="136" class="label-bold" style="fill:#d8b4fe">절차적 생성 파이프라인 (Stage 01 ~ 12)</text>
+  <text x="553" y="160" class="label">1. 홀수 격자 (1,1) 시작 → 무작위 2칸 DFS 백트래킹으로 기본 미로 조각</text>
+  <text x="553" y="182" class="label">2. 난이도별 루핑(extraOpenings) 적용 (스테이지 상승 시 우회로 감소)</text>
+  <text x="553" y="204" class="label">3. BFS 최장 거리 탐색으로 최원거리 셀에 탈출 공명점(9) 배치</text>
+  <text x="553" y="226" class="label">4. 흡수체(2)·투과 장애물(3)·BFS 검증된 감응형 이동체(4) 배치</text>
+  
+  <line x1="553" y1="246" x2="1002" y2="246" stroke="#1e293b" stroke-width="1.2"/>
+  <text x="553" y="270" class="sec-title">난이도별 파라미터 &amp; 해금 조건 비교</text>
+  
+  <rect x="553" y="284" width="449" height="30" fill="#1e1b4b"/>
+  <text x="563" y="303" class="uml-head">항목</text>
+  <text x="680" y="303" class="uml-head" style="fill:#34d399">EASY</text>
+  <text x="780" y="303" class="uml-head" style="fill:#38bdf8">NORMAL</text>
+  <text x="890" y="303" class="uml-head" style="fill:#fb7185">HARD</text>
+  
+  <text x="563" y="332" class="note">우회로 개방</text>
+  <text x="680" y="332" class="mono">20개 (넓음)</text>
+  <text x="780" y="332" class="mono">12개 (표준)</text>
+  <text x="890" y="332" class="mono">5개 (협소)</text>
+  
+  <text x="563" y="356" class="note">흡수체 / 이동체</text>
+  <text x="680" y="356" class="mono">6개 / 2개</text>
+  <text x="780" y="356" class="mono">11개 / 3개</text>
+  <text x="890" y="356" class="mono">17개 / 5개</text>
+  
+  <text x="563" y="380" class="note">에너지 재생률</text>
+  <text x="680" y="380" class="mono">32 / sec</text>
+  <text x="780" y="380" class="mono">25 / sec</text>
+  <text x="890" y="380" class="mono">19 / sec</text>
+  
+  <text x="563" y="404" class="note">기준 시간(Par)</text>
+  <text x="680" y="404" class="mono">65s + 5s/st</text>
+  <text x="780" y="404" class="mono">55s + 5s/st</text>
+  <text x="890" y="404" class="mono">48s + 5s/st</text>
+  
+  <line x1="553" y1="418" x2="1002" y2="418" stroke="#334155"/>
+  <text x="563" y="442" class="label-bold" style="fill:#7ee7ff">개방 조건:</text>
+  <text x="640" y="442" class="label">EASY A등급 6개 → NORMAL 개방 | NORMAL A등급 8개 → HARD 개방</text>
+
+</svg>

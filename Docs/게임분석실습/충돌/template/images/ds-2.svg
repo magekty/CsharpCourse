@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1055" height="425" viewBox="0 0 1055 425">
+  <defs>
+    <style>
+      .title { font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif; font-size: 20px; font-weight: 700; fill: #e0f7ff; }
+      .subtitle { font-family: 'Consolas', 'JetBrains Mono', monospace; font-size: 12px; fill: #38bdf8; }
+      .sec-title { font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif; font-size: 14px; font-weight: 700; fill: #7ee7ff; }
+      .uml-head { font-family: 'Consolas', 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700; fill: #ffffff; }
+      .uml-stereo { font-family: 'Consolas', 'JetBrains Mono', monospace; font-size: 10px; fill: #93c5fd; }
+      .uml-text { font-family: 'Consolas', 'JetBrains Mono', monospace; font-size: 10.5px; fill: #cbd5e1; }
+      .label { font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif; font-size: 12px; fill: #e2e8f0; }
+      .label-bold { font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif; font-size: 12px; font-weight: 700; fill: #ffffff; }
+      .mono { font-family: 'Consolas', 'JetBrains Mono', monospace; font-size: 11px; fill: #94a3b8; }
+      .mono-bright { font-family: 'Consolas', 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; fill: #38bdf8; }
+      .note { font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif; font-size: 11px; fill: #94a3b8; }
+    </style>
+    <marker id="arrow-solid" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#38bdf8" />
+    </marker>
+    <marker id="arrow-dashed" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#94a3b8" />
+    </marker>
+    <marker id="inherit-tri" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto" markerUnits="strokeWidth">
+      <polygon points="0,1 11,6 0,11" fill="#0b1220" stroke="#38bdf8" stroke-width="1.5" />
+    </marker>
+    <marker id="impl-tri" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto" markerUnits="strokeWidth">
+      <polygon points="0,1 11,6 0,11" fill="#0b1220" stroke="#10b981" stroke-width="1.5" />
+    </marker>
+    <marker id="comp-diamond" markerWidth="14" markerHeight="10" refX="0" refY="5" orient="auto" markerUnits="strokeWidth">
+      <polygon points="0,5 6,1 12,5 6,9" fill="#38bdf8" />
+    </marker>
+    <marker id="arrow-green" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#10b981" />
+    </marker>
+    <marker id="arrow-amber" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#f59e0b" />
+    </marker>
+    <marker id="arrow-rose" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#f43f5e" />
+    </marker>
+  </defs>
+  <rect width="1055" height="425" rx="10" fill="#060b14" stroke="#1e293b" stroke-width="2"/>
+  <rect x="0" y="0" width="1055" height="62" rx="10" fill="#0b1322"/>
+  <line x1="0" y1="62" x2="1055" y2="62" stroke="#1e293b" stroke-width="1.5"/>
+  <text x="28" y="30" class="title">그림 4. 동적 파동 입자 배열과 BFS 경로 탐색용 FIFO 큐 구조</text>
+  <text x="28" y="49" class="subtitle">THE SILENT GUIDE // ARCHITECTURE &amp; ALGORITHM SPECIFICATION</text>
+  <text x="32" y="92" class="sec-title">1. 동적 객체 배열: waveParticles[] (음향 파동 입자 풀)</text>
+  <text x="32" y="112" class="note">수동 펄스 1회당 160개 생성 · 역순 순회(for i = N-1..0)로 소멸 입자를 O(1)에 가깝게 안전 제거</text>
+  <rect x="32" y="132" width="88" height="108" rx="5" fill="#0b1322" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="76" y="152" text-anchor="middle" class="mono-bright" style="fill:#38bdf8">idx 0</text>
+  <line x1="32" y1="160" x2="120" y2="160" stroke="#1e293b"/>
+  <text x="40" y="180" class="uml-text">waveId: 4</text>
+  <text x="40" y="200" class="uml-text">amp: 0.82</text>
+  <text x="40" y="220" class="uml-text" style="fill:#38bdf8">phase: +1</text>
+  <rect x="126" y="132" width="88" height="108" rx="5" fill="#0b1322" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="170" y="152" text-anchor="middle" class="mono-bright" style="fill:#38bdf8">idx 1</text>
+  <line x1="126" y1="160" x2="214" y2="160" stroke="#1e293b"/>
+  <text x="134" y="180" class="uml-text">waveId: 4</text>
+  <text x="134" y="200" class="uml-text">amp: 0.79</text>
+  <text x="134" y="220" class="uml-text" style="fill:#38bdf8">phase: +1</text>
+  <rect x="220" y="132" width="88" height="108" rx="5" fill="#0b1322" stroke="#f43f5e" stroke-width="1.5"/>
+  <text x="264" y="152" text-anchor="middle" class="mono-bright" style="fill:#f43f5e">idx 2</text>
+  <line x1="220" y1="160" x2="308" y2="160" stroke="#1e293b"/>
+  <text x="228" y="180" class="uml-text">EXPIRED</text>
+  <text x="228" y="200" class="uml-text">amp: 0.02</text>
+  <text x="228" y="220" class="uml-text" style="fill:#f43f5e">→ splice()</text>
+  <rect x="314" y="132" width="88" height="108" rx="5" fill="#0b1322" stroke="#818cf8" stroke-width="1.5"/>
+  <text x="358" y="152" text-anchor="middle" class="mono-bright" style="fill:#818cf8">idx 3</text>
+  <line x1="314" y1="160" x2="402" y2="160" stroke="#1e293b"/>
+  <text x="322" y="180" class="uml-text">waveId: 5</text>
+  <text x="322" y="200" class="uml-text">amp: 0.94</text>
+  <text x="322" y="220" class="uml-text" style="fill:#818cf8">phase: -1</text>
+  <rect x="408" y="132" width="88" height="108" rx="5" fill="#0b1322" stroke="#64748b" stroke-width="1.5"/>
+  <text x="452" y="152" text-anchor="middle" class="mono-bright" style="fill:#64748b">...</text>
+  <line x1="408" y1="160" x2="496" y2="160" stroke="#1e293b"/>
+  <text x="416" y="180" class="uml-text">...</text>
+  <text x="416" y="200" class="uml-text">...</text>
+  <text x="416" y="220" class="uml-text" style="fill:#64748b">...</text>
+  
+  <rect x="32" y="256" width="464" height="135" rx="6" fill="#09101d" stroke="#334155" stroke-width="1.2"/>
+  <text x="48" y="280" class="label-bold">역순 순회 삭제 메커니즘 (Reverse Iteration)</text>
+  <text x="48" y="304" class="mono">for (let i = waveParticles.length - 1; i &gt;= 0; i--) {</text>
+  <text x="64" y="324" class="mono">if (p.life &lt;= 0 || p.amp &lt;= 0.04) waveParticles.splice(i, 1);</text>
+  <text x="48" y="344" class="mono">}</text>
+  <text x="48" y="372" class="note">• 인덱스 밀림 현상 없이 다중 파동 입자의 생성·반사·흡수 소멸을 단일 루프에서 처리</text>
+
+  <text x="545" y="92" class="sec-title">2. 선입선출(FIFO) 큐: queue[] (BFS 경로 안전성 검증)</text>
+  <text x="545" y="112" class="note">플레이어 위치 [pr, pc]에서 시작해 거리 1칸 → 2칸 → k칸 순으로 확장 탐색</text>
+  
+  <rect x="545" y="132" width="475" height="259" rx="6" fill="#0b1322" stroke="#10b981" stroke-width="1.5"/>
+  <text x="565" y="160" class="label-bold" style="fill:#34d399">FIFO Queue 동작 흐름 (O(1) 삽입 / 추출)</text>
+  
+  <text x="565" y="196" class="mono-bright" style="fill:#34d399">HEAD (shift 추출)</text>
+  <path d="M620,204 L620,224" stroke="#10b981" stroke-width="2" marker-end="url(#arrow-green)"/>
+  
+  <rect x="580" y="228" width="82" height="44" rx="4" fill="#063729" stroke="#10b981"/>
+  <text x="621" y="255" text-anchor="middle" class="uml-head">[1, 1]</text>
+  
+  <rect x="670" y="228" width="82" height="44" rx="4" fill="#0f2942" stroke="#38bdf8"/>
+  <text x="711" y="255" text-anchor="middle" class="uml-head">[1, 2]</text>
+  
+  <rect x="760" y="228" width="82" height="44" rx="4" fill="#0f2942" stroke="#38bdf8"/>
+  <text x="801" y="255" text-anchor="middle" class="uml-head">[2, 1]</text>
+  
+  <rect x="850" y="228" width="82" height="44" rx="4" fill="#1e293b" stroke="#64748b" stroke-dasharray="3,3"/>
+  <text x="891" y="255" text-anchor="middle" class="uml-text">[1, 3]</text>
+  
+  <path d="M891,204 L891,224" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow-solid)"/>
+  <text x="840" y="196" class="mono-bright">TAIL (push 삽입)</text>
+  
+  <text x="565" y="305" class="label">• visited[16][24]: 중복 방문 차단 (최대 384회 연산 보장)</text>
+  <text x="565" y="330" class="label">• parent[16][24]: 탈출구(9) 발견 시 최단 안전 경로 역추적</text>
+  <text x="565" y="355" class="note">• 전체 시간 복잡도: O(V + E) = O(R × C)</text>
+
+</svg>

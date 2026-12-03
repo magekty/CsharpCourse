@@ -25,12 +25,12 @@ namespace ConsoleEngine
             return count;
         }
 
-        internal void BeginFrame()
+        public void BeginFrame()
         {
             _pressed.Clear();
         }
 
-        internal void Add(ConsoleKey key)
+        public void Add(ConsoleKey key)
         {
             _pressed.Add(key);
         }

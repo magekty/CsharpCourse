@@ -10,12 +10,17 @@ public class GameObject
         Name = name;
         X = x;
         Y = y;
+        PreviousX = x;
+        PreviousY = y;
     }
 
     public string Name { get; }
     public float X { get; set; }
     public float Y { get; set; }
     public bool IsDestroyed { get; private set; }
+    /// <summary>지난 프레임이 끝났을 때의 위치. 벽에 막히면 여기로 돌아간다. (v0.7.0)</summary>
+    public float PreviousX { get; private set; }
+    public float PreviousY { get; private set; }
 
     public T AddComponent<T>(T component) where T : Component
     {
@@ -47,5 +52,27 @@ public class GameObject
     internal void Render(Screen screen)
     {
         foreach (Component c in _components) c.Render(screen);
+    }
+    internal void NotifyCollision(GameObject other)
+    {
+        foreach (Component c in _components)
+        {
+            ICollisionListener? listener = c as ICollisionListener;
+            listener?.OnCollision(other);
+        }
+    }
+
+    /// <summary>벽에 막혀 이동을 취소한다. (v0.7.0)</summary>
+    internal void UndoMove()
+    {
+        X = PreviousX;
+        Y = PreviousY;
+    }
+
+    /// <summary>프레임 끝: 지금 위치를 지난 위치로 기억한다. (v0.7.0)</summary>
+    internal void Settle()
+    {
+        PreviousX = X;
+        PreviousY = Y;
     }
 }
