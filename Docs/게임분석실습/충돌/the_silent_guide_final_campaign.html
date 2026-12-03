@@ -1,0 +1,3266 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>침묵의 안내자 (The Silent Guide) - Final Campaign Edition</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;700;900&family=JetBrains+Mono:wght@400;700&display=swap');
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+  }
+
+  body {
+    background-color: #020306;
+    color: #c9d1d9;
+    font-family: 'Noto Sans KR', sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    overflow: hidden;
+  }
+
+  #game-container {
+    position: relative;
+    width: 960px;
+    height: 640px;
+    box-shadow: 0 0 80px rgba(0, 210, 255, 0.12), 0 0 140px rgba(0, 0, 0, 0.98);
+    border: 1px solid #182232;
+    border-radius: 8px;
+    background: #020305;
+    overflow: hidden;
+  }
+
+  canvas {
+    display: block;
+    background: #020305;
+  }
+
+  /* 상단 HUD */
+  #hud-top {
+    position: absolute;
+    top: 12px;
+    left: 16px;
+    right: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  .title-badge {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .title-badge h1 {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: #7ee7ff;
+    text-shadow: 0 0 10px rgba(126, 231, 255, 0.5);
+  }
+
+  .title-badge span {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: #54667a;
+    letter-spacing: 1px;
+  }
+
+  .hud-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    pointer-events: auto;
+  }
+
+  .stats-box {
+    display: flex;
+    gap: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    background: rgba(8, 12, 18, 0.85);
+    padding: 6px 10px;
+    border: 1px solid rgba(56, 189, 248, 0.22);
+    border-radius: 4px;
+    backdrop-filter: blur(4px);
+    pointer-events: none;
+  }
+
+  .stat-item span.label {
+    color: #64748b;
+    margin-right: 4px;
+  }
+
+  .stat-item span.val {
+    color: #38bdf8;
+    font-weight: 700;
+  }
+
+  .energy-wrap {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .energy-bar-bg {
+    width: 48px;
+    height: 6px;
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .energy-bar-fill {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #0284c7, #38bdf8, #e0f2fe);
+    transition: width 0.08s linear;
+  }
+
+  .hud-btn {
+    background: rgba(15, 23, 42, 0.88);
+    border: 1px solid #334155;
+    color: #cbd5e1;
+    padding: 5px 9px;
+    border-radius: 4px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .hud-btn:hover {
+    border-color: #38bdf8;
+    color: #fff;
+    background: rgba(30, 41, 59, 0.95);
+  }
+  .hud-btn.debug-active {
+    border-color: #22c55e;
+    color: #4ade80;
+    background: rgba(20, 83, 45, 0.45);
+    box-shadow: 0 0 12px rgba(34, 197, 94, 0.35);
+  }
+
+  /* 디버그 컨트롤 바 */
+  #debug-bar {
+    position: absolute;
+    top: 52px;
+    right: 16px;
+    background: rgba(6, 11, 19, 0.94);
+    border: 1px solid #22c55e;
+    box-shadow: 0 0 24px rgba(34, 197, 94, 0.22);
+    border-radius: 6px;
+    padding: 10px 12px;
+    z-index: 20;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 368px;
+    backdrop-filter: blur(6px);
+  }
+  #debug-bar.hidden {
+    display: none;
+  }
+
+  .debug-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #4ade80;
+    font-weight: 700;
+    border-bottom: 1px solid #1e293b;
+    padding-bottom: 5px;
+  }
+
+  .debug-section-label {
+    font-size: 9.5px;
+    color: #64748b;
+    letter-spacing: 0.6px;
+    margin-bottom: -4px;
+  }
+
+  .debug-modes {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+  }
+
+  .debug-algo-modes {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+  }
+
+  .dbg-mode-btn {
+    padding: 6px 4px;
+    background: #0f172a;
+    border: 1px solid #334155;
+    color: #94a3b8;
+    border-radius: 4px;
+    cursor: pointer;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    transition: 0.15s;
+  }
+  .dbg-mode-btn:hover {
+    border-color: #4ade80;
+    color: #e2e8f0;
+  }
+  .dbg-mode-btn.active {
+    background: rgba(34, 197, 94, 0.24);
+    border-color: #4ade80;
+    color: #4ade80;
+  }
+  .dbg-mode-btn.algo-btn.active {
+    background: rgba(56, 189, 248, 0.22);
+    border-color: #38bdf8;
+    color: #7ee7ff;
+  }
+
+  .debug-options {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #cbd5e1;
+    font-size: 10.5px;
+  }
+  .debug-options label {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+  }
+
+  .debug-telemetry {
+    background: #020408;
+    border: 1px solid #1e293b;
+    border-radius: 4px;
+    padding: 6px 8px;
+    color: #94a3b8;
+    font-size: 10px;
+    line-height: 1.5;
+  }
+  .debug-telemetry strong {
+    color: #e2e8f0;
+  }
+
+  /* 하단 범례 & 컨트롤 안내 */
+  #hud-bottom {
+    position: absolute;
+    bottom: 12px;
+    left: 16px;
+    right: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    pointer-events: none;
+    z-index: 10;
+    font-size: 11px;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    background: rgba(8, 12, 18, 0.82);
+    padding: 6px 10px;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: #94a3b8;
+  }
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    display: inline-block;
+  }
+
+  .controls-hint {
+    background: rgba(8, 12, 18, 0.82);
+    padding: 6px 10px;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    color: #94a3b8;
+    text-align: right;
+  }
+
+  kbd {
+    background: #131b26;
+    border: 1px solid #2b3a4f;
+    border-radius: 3px;
+    padding: 1px 5px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: #e2e8f0;
+  }
+
+  /* 공통 모달/스크린 오버레이 */
+  .screen-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(2, 4, 9, 0.93);
+    backdrop-filter: blur(8px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 30;
+    text-align: center;
+    padding: 24px 30px;
+    transition: opacity 0.25s ease;
+  }
+
+  .screen-overlay.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .game-logo {
+    font-size: 36px;
+    font-weight: 900;
+    letter-spacing: 5px;
+    color: #e0f7ff;
+    text-shadow: 0 0 28px rgba(56, 189, 248, 0.75);
+    margin-bottom: 4px;
+  }
+
+  .game-sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: #38bdf8;
+    letter-spacing: 4px;
+    margin-bottom: 16px;
+  }
+
+  .briefing-card {
+    max-width: 620px;
+    background: rgba(13, 20, 31, 0.88);
+    border: 1px solid #1e293b;
+    border-radius: 6px;
+    padding: 14px 20px;
+    margin-bottom: 18px;
+    line-height: 1.55;
+    font-size: 12.5px;
+    color: #cbd5e1;
+    text-align: left;
+  }
+
+  .briefing-card ul {
+    margin-top: 6px;
+    padding-left: 18px;
+    color: #94a3b8;
+    font-size: 11.5px;
+  }
+  .briefing-card li {
+    margin-bottom: 4px;
+  }
+
+  .menu-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 280px;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #0284c7, #0369a1);
+    color: #fff;
+    border: 1px solid #38bdf8;
+    padding: 11px 22px;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    border-radius: 4px;
+    cursor: pointer;
+    box-shadow: 0 0 20px rgba(56, 189, 248, 0.35);
+    transition: all 0.2s ease;
+    font-family: 'Noto Sans KR', sans-serif;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: linear-gradient(135deg, #0ea5e9, #0284c7);
+    box-shadow: 0 0 32px rgba(56, 189, 248, 0.7);
+    transform: translateY(-1px);
+  }
+  .btn-primary:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .btn-secondary {
+    background: rgba(15, 23, 42, 0.85);
+    color: #cbd5e1;
+    border: 1px solid #334155;
+    padding: 9px 20px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: 'Noto Sans KR', sans-serif;
+  }
+
+  .btn-secondary:hover {
+    border-color: #38bdf8;
+    color: #fff;
+    background: rgba(30, 41, 59, 0.95);
+  }
+
+  .btn-danger {
+    background: rgba(69, 10, 10, 0.55);
+    color: #fda4af;
+    border: 1px solid #881337;
+    padding: 9px 20px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: 'Noto Sans KR', sans-serif;
+  }
+
+  .btn-danger:hover {
+    background: rgba(136, 19, 55, 0.75);
+    color: #fff;
+    border-color: #f43f5e;
+  }
+
+  /* =========================================================================
+     캠페인 & 난이도 해금 UI (12 스테이지 + A등급 이상 개방)
+     ========================================================================= */
+  .campaign-shell {
+    width: 880px;
+    max-height: 585px;
+    background: rgba(10, 16, 26, 0.96);
+    border: 1px solid #1e293b;
+    border-radius: 8px;
+    padding: 18px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.85);
+  }
+
+  .campaign-top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #1e293b;
+    padding-bottom: 10px;
+  }
+
+  .campaign-title-group h2 {
+    font-size: 19px;
+    color: #e0f7ff;
+    letter-spacing: 1.5px;
+  }
+  .campaign-title-group p {
+    font-size: 11.5px;
+    color: #94a3b8;
+    margin-top: 2px;
+  }
+
+  .diff-tabs {
+    display: flex;
+    gap: 8px;
+  }
+
+  .diff-tab-btn {
+    padding: 8px 14px;
+    background: #0f172a;
+    border: 1px solid #334155;
+    color: #94a3b8;
+    border-radius: 5px;
+    cursor: pointer;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.18s;
+  }
+
+  .diff-tab-btn:hover:not(.locked) {
+    border-color: #38bdf8;
+    color: #e2e8f0;
+  }
+
+  .diff-tab-btn.active {
+    background: rgba(2, 132, 199, 0.25);
+    border-color: #38bdf8;
+    color: #7ee7ff;
+    box-shadow: 0 0 14px rgba(56, 189, 248, 0.25);
+  }
+
+  .diff-tab-btn.locked {
+    opacity: 0.55;
+    border-color: #3f1d2b;
+    color: #fda4af;
+    cursor: not-allowed;
+  }
+
+  .unlock-banner {
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    border-radius: 6px;
+    padding: 10px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    font-size: 12px;
+  }
+
+  .unlock-progress-wrap {
+    flex: 1;
+    max-width: 340px;
+  }
+
+  .unlock-progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: #94a3b8;
+    margin-bottom: 5px;
+  }
+
+  .unlock-bar-bg {
+    height: 8px;
+    background: #05080f;
+    border: 1px solid #1e293b;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .unlock-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #10b981, #38bdf8);
+    transition: width 0.25s ease;
+  }
+
+  .stage-grid-12 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 9px;
+  }
+
+  .stage-card {
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid #263449;
+    border-radius: 6px;
+    padding: 9px 11px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 92px;
+  }
+
+  .stage-card:hover:not(.locked) {
+    border-color: #38bdf8;
+    background: rgba(23, 37, 58, 0.95);
+    transform: translateY(-1px);
+  }
+
+  .stage-card.locked {
+    opacity: 0.45;
+    border-color: #1e293b;
+    background: rgba(8, 12, 20, 0.7);
+    cursor: not-allowed;
+  }
+
+  .stage-card.grade-qualified {
+    border-color: rgba(16, 185, 129, 0.55);
+  }
+
+  .stage-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .stage-num {
+    font-size: 11px;
+    font-weight: 700;
+    color: #7ee7ff;
+  }
+
+  .stage-grade-badge {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 3px;
+    background: rgba(30, 41, 59, 0.9);
+    color: #94a3b8;
+  }
+  .stage-grade-badge.pass-a {
+    background: rgba(16, 185, 129, 0.22);
+    color: #34d399;
+    border: 1px solid rgba(16, 185, 129, 0.5);
+  }
+  .stage-grade-badge.below-a {
+    background: rgba(245, 158, 11, 0.18);
+    color: #fbbf24;
+    border: 1px solid rgba(245, 158, 11, 0.4);
+  }
+
+  .stage-name {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #e2e8f0;
+    margin-top: 3px;
+  }
+
+  .stage-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: #64748b;
+    margin-top: 4px;
+  }
+
+  .campaign-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 4px;
+  }
+
+  /* 설정 패널 */
+  .settings-panel {
+    width: 420px;
+    background: rgba(13, 20, 31, 0.95);
+    border: 1px solid #1e293b;
+    border-radius: 8px;
+    padding: 26px 28px;
+    text-align: left;
+  }
+
+  .settings-panel h3 {
+    font-size: 20px;
+    color: #e0f7ff;
+    letter-spacing: 2px;
+    margin-bottom: 20px;
+    text-align: center;
+    border-bottom: 1px solid #1e293b;
+    padding-bottom: 12px;
+  }
+
+  .setting-row {
+    margin-bottom: 18px;
+  }
+
+  .setting-row label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: #cbd5e1;
+    margin-bottom: 8px;
+  }
+
+  .setting-row input[type="range"] {
+    width: 100%;
+    accent-color: #38bdf8;
+    cursor: pointer;
+  }
+
+  /* 클리어 점수판 */
+  .scoreboard-card {
+    width: 500px;
+    background: rgba(11, 18, 28, 0.96);
+    border: 1px solid #0284c7;
+    box-shadow: 0 0 40px rgba(56, 189, 248, 0.2);
+    border-radius: 8px;
+    padding: 20px 26px;
+    margin-bottom: 16px;
+  }
+
+  .rank-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 42px;
+    font-weight: 700;
+    color: #38bdf8;
+    text-shadow: 0 0 24px rgba(56, 189, 248, 0.8);
+    margin: 2px 0 6px;
+  }
+
+  .grade-status-pill {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 12px;
+    margin-bottom: 10px;
+  }
+  .grade-status-pill.ok {
+    background: rgba(16, 185, 129, 0.2);
+    color: #34d399;
+    border: 1px solid rgba(16, 185, 129, 0.5);
+  }
+  .grade-status-pill.retry {
+    background: rgba(245, 158, 11, 0.18);
+    color: #fbbf24;
+    border: 1px solid rgba(245, 158, 11, 0.45);
+  }
+
+  .score-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin-bottom: 8px;
+  }
+
+  .score-table td {
+    padding: 6px 4px;
+    border-bottom: 1px solid #1e293b;
+  }
+
+  .score-table td:first-child {
+    text-align: left;
+    color: #94a3b8;
+  }
+
+  .score-table td:last-child {
+    text-align: right;
+    font-family: 'JetBrains Mono', monospace;
+    color: #e2e8f0;
+    font-weight: 700;
+  }
+
+  .score-total-row td {
+    border-bottom: none;
+    padding-top: 10px;
+    font-size: 15px;
+    color: #7ee7ff !important;
+  }
+
+  /* 상태 알림 토스트 */
+  #status-toast {
+    position: absolute;
+    top: 56px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.94);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    color: #e0f7ff;
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 0.4px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+    z-index: 25;
+    white-space: nowrap;
+  }
+  #status-toast.show {
+    opacity: 1;
+  }
+</style>
+</head>
+<body>
+
+<div id="game-container">
+  <!-- 상단 HUD -->
+  <div id="hud-top">
+    <div class="title-badge">
+      <h1>침묵의 안내자</h1>
+      <span id="stage-label">NORMAL // STAGE 01/12</span>
+    </div>
+    <div class="hud-right">
+      <div class="stats-box">
+        <div class="stat-item"><span class="label">TIME</span><span class="val" id="hud-time">00:00</span></div>
+        <div class="stat-item"><span class="label">PULSE</span><span class="val" id="hud-pulse">0</span></div>
+        <div class="stat-item"><span class="label">BUMPS</span><span class="val" id="hud-bumps">0</span></div>
+        <div class="stat-item energy-wrap">
+          <span class="label">ENERGY</span>
+          <div class="energy-bar-bg"><div class="energy-bar-fill" id="energy-fill"></div></div>
+        </div>
+        <div class="stat-item"><span class="label">WAVE</span><span class="val" id="hud-interference">IDLE</span></div>
+      </div>
+      <button class="hud-btn" id="btn-hud-campaign" title="스테이지 & 난이도 선택">🗺 스테이지</button>
+      <button class="hud-btn" id="btn-debug-toggle" title="디버그 모드 (F1)">🛠 DEBUG</button>
+      <button class="hud-btn" id="btn-pause-hud" title="일시정지 (ESC / P)">⏸ 일시정지</button>
+    </div>
+  </div>
+
+  <!-- 디버그 컨트롤 패널 -->
+  <div id="debug-bar" class="hidden">
+    <div class="debug-header">
+      <span>DEBUGGER v2 [F1]</span>
+      <span id="dbg-active-badge">COLL: ALL | WAVE+BFS+SHIFT</span>
+    </div>
+
+    <div class="debug-section-label">1. 충돌 판정 시각화 (1~4)</div>
+    <div class="debug-modes">
+      <button class="dbg-mode-btn active" data-coll="ALL">ALL</button>
+      <button class="dbg-mode-btn" data-coll="AABB">AABB</button>
+      <button class="dbg-mode-btn" data-coll="CIRCLE">CIRCLE</button>
+      <button class="dbg-mode-btn" data-coll="SAT">SAT</button>
+    </div>
+
+    <div class="debug-section-label">2. 핵심 알고리즘 직관 뷰 (5~7)</div>
+    <div class="debug-algo-modes">
+      <button class="dbg-mode-btn algo-btn active" data-algo="WAVE">WAVE(파동)</button>
+      <button class="dbg-mode-btn algo-btn active" data-algo="BFS">BFS(경로안전)</button>
+      <button class="dbg-mode-btn algo-btn active" data-algo="SHIFT">SHIFT(펄스감응)</button>
+    </div>
+
+    <div class="debug-options">
+      <label><input type="checkbox" id="chk-xray" checked> 숨겨진 전체 맵 X-Ray</label>
+      <label><input type="checkbox" id="chk-vectors" checked> 벡터/경로선 표시</label>
+    </div>
+    <div class="debug-telemetry" id="dbg-telemetry">
+      WaveRays: <strong>0</strong> | Boost(+): <strong>0</strong> | Cancel(-): <strong>0</strong><br>
+      BFS Path: <strong>SAFE</strong> | PulseInRange: <strong>0</strong> | MTV: <strong>(0.0, 0.0)</strong>
+    </div>
+  </div>
+
+  <div id="status-toast"></div>
+
+  <canvas id="gameCanvas" width="960" height="640"></canvas>
+
+  <!-- 하단 범례 & 컨트롤 안내 -->
+  <div id="hud-bottom">
+    <div class="legend">
+      <div class="legend-item"><span class="dot" style="background:#38bdf8; box-shadow:0 0 6px #38bdf8;"></span>반사벽</div>
+      <div class="legend-item"><span class="dot" style="background:#f43f5e; box-shadow:0 0 6px #f43f5e;"></span>흡수체</div>
+      <div class="legend-item"><span class="dot" style="background:#a855f7; box-shadow:0 0 6px #a855f7;"></span>투과 장애물</div>
+      <div class="legend-item"><span class="dot" style="background:#f59e0b; box-shadow:0 0 6px #f59e0b;"></span>감응형 이동체(근접펄스)</div>
+      <div class="legend-item"><span class="dot" style="background:#10b981; box-shadow:0 0 6px #10b981;"></span>탈출 공명점</div>
+    </div>
+    <div class="controls-hint">
+      이동: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> &nbsp;|&nbsp;
+      파장: <kbd>SPACE</kbd> &nbsp;|&nbsp;
+      디버그: <kbd>F1</kbd> &nbsp;|&nbsp;
+      일시정지: <kbd>ESC</kbd>
+    </div>
+  </div>
+
+  <!-- 1. 타이틀 화면 -->
+  <div id="screen-title" class="screen-overlay">
+    <div class="game-logo">침묵의 안내자</div>
+    <div class="game-sub">THE SILENT GUIDE // 12-STAGE CAMPAIGN</div>
+    <div class="briefing-card">
+      시각이 차단된 미로 속에서 <strong>음향 파장의 반사, 흡수, 투과, 위상 간섭</strong>만을 단서로 12개 구역을 공략하세요.
+      <ul>
+        <li><strong>난이도 해금 규칙:</strong> 각 난이도(<strong>EASY → NORMAL → HARD</strong>)는 <strong>12개 스테이지 중 A등급 이상을 일정 개수 달성</strong>해야 다음 난이도가 개방됩니다. (<em>EASY → NORMAL</em>: 12개 중 <strong>6개</strong> A등급 이상 / <em>NORMAL → HARD</em>: 12개 중 <strong>8개</strong> A등급 이상)</li>
+        <li><strong>실질적 난이도 차등:</strong> 난이도가 올라갈수록 미로 루핑 감소·복잡도 상승, 흡수체/투과 장애물/근접 감응 이동체 증가, 펄스 에너지 재생 및 기준 시간(Par Time)이 더 엄격해집니다.</li>
+        <li><strong>안전한 감응 & 슬라이딩:</strong> 이동체는 72px 이내 수동 펄스에만 반응하며 BFS 경로 검증으로 외통수를 막고 9초 뒤 복귀합니다.</li>
+      </ul>
+    </div>
+    <div class="menu-buttons">
+      <button class="btn-primary" id="btn-open-campaign-title">스테이지 & 난이도 선택</button>
+      <button class="btn-secondary" id="btn-quick-continue">현재 진행 이어하기</button>
+      <button class="btn-secondary" id="btn-open-settings-title">환경 설정</button>
+      <button class="btn-danger" id="btn-quit-title">게임 종료</button>
+    </div>
+  </div>
+
+  <!-- 1-B. 스테이지 & 난이도 해금 화면 (12 스테이지 매트릭스) -->
+  <div id="screen-campaign" class="screen-overlay hidden">
+    <div class="campaign-shell">
+      <div class="campaign-top-bar">
+        <div class="campaign-title-group">
+          <h2>캠페인 관제 — 12 스테이지 & 난이도 개방</h2>
+          <p id="campaign-diff-desc">표준 음향 미로 · 다음 난이도(HARD) 해금 조건: A등급 이상 8 / 12 스테이지 달성</p>
+        </div>
+        <div class="diff-tabs">
+          <button class="diff-tab-btn active" data-tab-diff="easy" id="tab-easy">
+            <span>EASY</span>
+          </button>
+          <button class="diff-tab-btn" data-tab-diff="normal" id="tab-normal">
+            <span id="lock-icon-normal">🔓</span><span>NORMAL</span>
+          </button>
+          <button class="diff-tab-btn" data-tab-diff="hard" id="lock-icon-hard-wrap">
+            <span id="lock-icon-hard">🔒</span><span>HARD</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="unlock-banner">
+        <div>
+          <strong style="color:#e0f7ff;" id="unlock-status-title">NORMAL 난이도 개방 현황</strong>
+          <div style="color:#94a3b8; font-size:11px; margin-top:2px;" id="unlock-status-sub">
+            A등급 이상(A, S, S+)을 획득한 스테이지 수로 다음 난이도가 열립니다.
+          </div>
+        </div>
+        <div class="unlock-progress-wrap">
+          <div class="unlock-progress-label">
+            <span id="unlock-count-text">A등급 이상: 0 / 6</span>
+            <span id="unlock-state-badge" style="color:#fbbf24;">LOCKED</span>
+          </div>
+          <div class="unlock-bar-bg">
+            <div class="unlock-bar-fill" id="unlock-bar-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-grid-12" id="stage-grid-12"></div>
+
+      <div class="campaign-footer">
+        <div style="font-size:11.5px; color:#64748b; font-family:'JetBrains Mono', monospace;">
+          TOTAL CAMPAIGN SCORE: <strong id="campaign-total-score" style="color:#38bdf8;">0 PTS</strong>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn-secondary" id="btn-campaign-back">뒤로 가기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. 일시정지 화면 -->
+  <div id="screen-pause" class="screen-overlay hidden">
+    <div class="game-logo" style="font-size:32px;">일시 정지</div>
+    <div class="game-sub">SIMULATION PAUSED</div>
+    <div class="menu-buttons">
+      <button class="btn-primary" id="btn-resume">계속하기</button>
+      <button class="btn-secondary" id="btn-pause-to-campaign">스테이지 / 난이도 선택</button>
+      <button class="btn-secondary" id="btn-regenerate-maze">현재 스테이지 새 미로 생성</button>
+      <button class="btn-secondary" id="btn-open-settings-pause">환경 설정</button>
+      <button class="btn-danger" id="btn-to-title">타이틀로 돌아가기</button>
+    </div>
+  </div>
+
+  <!-- 3. 설정 화면 -->
+  <div id="screen-settings" class="screen-overlay hidden">
+    <div class="settings-panel">
+      <h3>환경 설정 (SETTINGS)</h3>
+
+      <div class="setting-row">
+        <label>
+          <span>효과음 볼륨 (SFX VOLUME)</span>
+          <span id="vol-label">80%</span>
+        </label>
+        <input type="range" id="setting-volume" min="0" max="100" value="80">
+      </div>
+
+      <div class="setting-row">
+        <label>
+          <span>기억 잔상 유지 시간 (MEMORY PERSISTENCE)</span>
+          <span id="mem-label">보통</span>
+        </label>
+        <input type="range" id="setting-memory" min="1" max="3" value="2">
+      </div>
+
+      <div style="font-size:11.5px; color:#94a3b8; background:#090e17; padding:10px 12px; border-radius:5px; border:1px solid #1e293b; line-height:1.5;">
+        난이도 선택 및 해금 진행도는 <strong>[스테이지 & 난이도 선택]</strong> 화면에서 12개 스테이지 A등급 달성 현황과 함께 관리됩니다.
+      </div>
+
+      <div style="margin-top: 22px; text-align: center;">
+        <button class="btn-primary" id="btn-close-settings" style="width: 100%;">설정 저장 및 닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. 스테이지 클리어 점수판 화면 -->
+  <div id="screen-clear" class="screen-overlay hidden">
+    <div class="game-sub" style="margin-bottom:2px;" id="clear-stage-title">NORMAL · STAGE 01/12 CLEARED</div>
+    <div class="game-logo" style="font-size:30px; margin-bottom:2px;">공명 지점 도달</div>
+    <div class="rank-badge" id="clear-rank">S</div>
+    <div class="grade-status-pill ok" id="clear-grade-pill">A등급 이상 달성 — 난이도 개방 카운트 반영됨</div>
+
+    <div class="scoreboard-card">
+      <table class="score-table">
+        <tr>
+          <td>소요 시간 (기준: <span id="sc-par-time">55s</span>)</td>
+          <td id="sc-time">00:00</td>
+        </tr>
+        <tr>
+          <td>파장 사용 횟수 (Pulses)</td>
+          <td id="sc-pulses">0회</td>
+        </tr>
+        <tr>
+          <td>보강 간섭 달성 (Interference)</td>
+          <td id="sc-interference">0회 (+0)</td>
+        </tr>
+        <tr>
+          <td>벽 충돌 페널티 (Collisions)</td>
+          <td id="sc-bumps">0회 (-0)</td>
+        </tr>
+        <tr class="score-total-row">
+          <td>스테이지 점수 (STAGE SCORE)</td>
+          <td id="sc-total">0 PTS</td>
+        </tr>
+      </table>
+      <div style="font-size:11.5px; color:#94a3b8; display:flex; justify-content:space-between;">
+        <span id="sc-unlock-note">NORMAL 개방 진행: 0 / 6</span>
+        <span>누적 총점: <strong id="sc-cumulative" style="color:#38bdf8;">0 PTS</strong></span>
+      </div>
+    </div>
+
+    <div class="menu-buttons" style="width: 320px;">
+      <button class="btn-primary" id="btn-next-stage">다음 스테이지 (02/12)</button>
+      <button class="btn-secondary" id="btn-clear-to-campaign">12 스테이지 관제 화면</button>
+      <button class="btn-secondary" id="btn-clear-to-title">타이틀로 돌아가기</button>
+    </div>
+  </div>
+
+  <!-- 5. 게임 종료 화면 -->
+  <div id="screen-quit" class="screen-overlay hidden">
+    <div class="game-logo" style="font-size:32px;">탐색 종료</div>
+    <div class="game-sub">CONNECTION TERMINATED</div>
+    <p style="color:#94a3b8; font-size:14px; margin-bottom:26px; line-height:1.6;">
+      침묵의 안내자 시뮬레이션이 종료되었습니다.<br>
+      언제든 다시 12개 스테이지의 파동을 탐험할 수 있습니다.
+    </p>
+    <div class="menu-buttons">
+      <button class="btn-primary" id="btn-restart-from-quit">다시 시작하기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/**
+ * 침묵의 안내자 (The Silent Guide) - Final Campaign Edition
+ * - 12개 스테이지 캠페인 (STAGE 01 ~ STAGE 12)
+ * - 난이도(EASY / NORMAL / HARD)별 A등급 이상(A, S, S+) 클리어 수 기반 다음 난이도 해금 UI
+ * - 난이도 및 스테이지 심도에 따른 실질적 난이도 차등(미로 루핑, 기준 시간, 에너지 재생률, 장애물/감응 이동체 밀도)
+ * - 근접 펄스(72px) 감응형 이동체 + 외통수 방지 BFS 경로 검증 + 자동 복귀 + 부드러운 벽 슬라이딩
+ * - 확장 디버그 모드(AABB/CIRCLE/SAT + WAVE/BFS/SHIFT)
+ */
+
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+const TILE_SIZE = 40;
+const COLS = 24;
+const ROWS = 16;
+const TOTAL_STAGES = 12;
+const SHIFT_PULSE_RADIUS = 72;
+const SHIFT_RETURN_DURATION = 9.0;
+
+// 난이도별 스펙 및 다음 난이도 해금 기준(12개 스테이지 중 A등급 이상 달성 수)
+const DIFF_CONFIG = {
+  easy: {
+    key: 'easy',
+    label: 'EASY',
+    krName: '쉬움',
+    desc: '입문 음향 미로 · 통로 분기가 넓고 에너지 재생이 빠릅니다.',
+    nextDiff: 'normal',
+    requiredAGradesForNext: 6, // 12개 중 6개 A등급 이상 시 NORMAL 개방
+    extraOpenings: 20,
+    absorberBase: 6,
+    transBase: 3,
+    shiftBase: 2,
+    energyRegen: 32,
+    parTimeBase: 65,
+    scoreMult: 1.0
+  },
+  normal: {
+    key: 'normal',
+    label: 'NORMAL',
+    krName: '보통',
+    desc: '표준 음향 미로 · 균형 잡힌 장애물과 근접 펄스 퍼즐이 등장합니다.',
+    nextDiff: 'hard',
+    requiredAGradesForNext: 8, // 12개 중 8개 A등급 이상 시 HARD 개방
+    extraOpenings: 12,
+    absorberBase: 11,
+    transBase: 6,
+    shiftBase: 3,
+    energyRegen: 25,
+    parTimeBase: 55,
+    scoreMult: 1.25
+  },
+  hard: {
+    key: 'hard',
+    label: 'HARD',
+    krName: '어려움',
+    desc: '고밀도 음향 미로 · 긴 경로, 많은 흡수체/이동체, 정밀한 파장 운용이 요구됩니다.',
+    nextDiff: null,
+    requiredAGradesForNext: null,
+    extraOpenings: 5,
+    absorberBase: 17,
+    transBase: 9,
+    shiftBase: 5,
+    energyRegen: 19,
+    parTimeBase: 48,
+    scoreMult: 1.55
+  }
+};
+
+const STAGE_NAMES = [
+  '침묵의 입구',
+  '반향의 회랑',
+  '흡수대의 경계',
+  '투과된 파동',
+  '공명 교차로',
+  '가역의 문턱',
+  '위상 간섭실',
+  '미로의 심장',
+  '잔향의 분기점',
+  '중첩된 파면',
+  '심연의 공명',
+  '최종 탈출구'
+];
+
+const GRADE_ORDER = { 'C': 1, 'B': 2, 'A': 3, 'S': 4, 'S+': 5 };
+
+const settings = {
+  volume: 0.8,
+  memoryLevel: 2,
+  activeDifficulty: 'easy',
+  viewingDifficulty: 'easy',
+  currentStage: 1
+};
+
+// 난이도별 12개 스테이지 진행 기록
+// progress[diff][stageIdx] = { cleared: boolean, grade: 'C'|'B'|'A'|'S'|'S+'|null, bestScore: number }
+const progress = {
+  easy: Array.from({ length: TOTAL_STAGES }, () => ({ cleared: false, grade: null, bestScore: 0 })),
+  normal: Array.from({ length: TOTAL_STAGES }, () => ({ cleared: false, grade: null, bestScore: 0 })),
+  hard: Array.from({ length: TOTAL_STAGES }, () => ({ cleared: false, grade: null, bestScore: 0 }))
+};
+
+function isGradeAOrHigher(grade) {
+  if (!grade) return false;
+  return (GRADE_ORDER[grade] || 0) >= GRADE_ORDER['A'];
+}
+
+function countAGrades(diff) {
+  return progress[diff].filter(st => isGradeAOrHigher(st.grade)).length;
+}
+
+function isDifficultyUnlocked(diff) {
+  if (diff === 'easy') return true;
+  if (diff === 'normal') {
+    return countAGrades('easy') >= DIFF_CONFIG.easy.requiredAGradesForNext;
+  }
+  if (diff === 'hard') {
+    return countAGrades('normal') >= DIFF_CONFIG.normal.requiredAGradesForNext;
+  }
+  return false;
+}
+
+function getNextLockedDifficultyInfo(diff) {
+  const cfg = DIFF_CONFIG[diff];
+  if (!cfg || !cfg.nextDiff) return null;
+  const currentA = countAGrades(diff);
+  const reqA = cfg.requiredAGradesForNext;
+  const unlocked = isDifficultyUnlocked(cfg.nextDiff);
+  return {
+    nextDiff: cfg.nextDiff,
+    nextLabel: DIFF_CONFIG[cfg.nextDiff].label,
+    currentA,
+    reqA,
+    unlocked
+  };
+}
+
+function getTotalCampaignScore() {
+  let sum = 0;
+  ['easy', 'normal', 'hard'].forEach(d => {
+    progress[d].forEach(st => {
+      sum += st.bestScore || 0;
+    });
+  });
+  return sum;
+}
+
+const debugState = {
+  enabled: false,
+  collMode: 'ALL',
+  algoViews: {
+    WAVE: true,
+    BFS: true,
+    SHIFT: true
+  },
+  xray: true,
+  showVectors: true,
+  lastTelemetry: {
+    colliding: false,
+    aabbHits: [],
+    circleHits: [],
+    satResults: [],
+    mtv: { x: 0, y: 0 },
+    closestDist: Infinity,
+    bfsPath: [],
+    bfsReachable: true,
+    waveBoosts: 0,
+    waveCancels: 0,
+    shiftEligibleCount: 0
+  }
+};
+
+// 오디오 엔진
+let audioCtx = null;
+function initAudio() {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  if (audioCtx.state === 'suspended') {
+    audioCtx.resume();
+  }
+}
+
+function playSound(type, intensity = 1.0) {
+  if (settings.volume <= 0.01 || !audioCtx) return;
+  const vol = settings.volume * intensity;
+  const now = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+
+  if (type === 'pulse') {
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(540, now);
+    osc.frequency.exponentialRampToValueAtTime(145, now + 0.45);
+    gain.gain.setValueAtTime(0.32 * vol, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.48);
+  } else if (type === 'echo') {
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(920 + Math.random() * 180, now);
+    osc.frequency.exponentialRampToValueAtTime(440, now + 0.07);
+    gain.gain.setValueAtTime(0.04 * vol, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.08);
+  } else if (type === 'goal_ping') {
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(1046.5, now);
+    osc.frequency.exponentialRampToValueAtTime(1318.5, now + 0.22);
+    gain.gain.setValueAtTime(0.11 * vol, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.25);
+  } else if (type === 'absorb') {
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(100, now);
+    osc.frequency.exponentialRampToValueAtTime(42, now + 0.12);
+    gain.gain.setValueAtTime(0.05 * vol, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.13);
+  } else if (type === 'bump') {
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(125, now);
+    osc.frequency.exponentialRampToValueAtTime(48, now + 0.14);
+    gain.gain.setValueAtTime(0.18 * vol, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.15);
+  } else if (type === 'shift') {
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(190, now);
+    osc.frequency.linearRampToValueAtTime(95, now + 0.30);
+    gain.gain.setValueAtTime(0.16 * vol, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.32);
+  } else if (type === 'clear') {
+    [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(freq, now + idx * 0.09);
+      g.gain.setValueAtTime(0.16 * vol, now + idx * 0.09);
+      g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.85);
+      o.connect(g);
+      g.connect(audioCtx.destination);
+      o.start(now + idx * 0.09);
+      o.stop(now + idx * 0.09 + 0.85);
+    });
+  }
+}
+
+// 게임 상태 변수
+let gameState = 'TITLE';
+let prevStateBeforeSubscreen = 'TITLE';
+
+let map = [];
+let memoryGrid = [];
+let revealGrid = [];
+let ripples = [];
+let waveParticles = [];
+let sparkParticles = [];
+let interferenceFlashes = [];
+let shiftingBlocks = [];
+
+let stageTime = 0;
+let pulseCount = 0;
+let bumpCount = 0;
+let interferenceCount = 0;
+let waveIdCounter = 0;
+let goalPingCooldown = 0;
+let toastTimer = 0;
+
+const player = {
+  x: 0,
+  y: 0,
+  radius: 9.5,
+  angle: 0,
+  speed: 170,
+  knockbackX: 0,
+  knockbackY: 0,
+  energy: 100,
+  maxEnergy: 100,
+  pulseCooldown: 0,
+  bumpCooldown: 0,
+  deafenedTimer: 0,
+  trail: []
+};
+
+// DOM 참조
+const screens = {
+  TITLE: document.getElementById('screen-title'),
+  CAMPAIGN: document.getElementById('screen-campaign'),
+  PAUSED: document.getElementById('screen-pause'),
+  SETTINGS: document.getElementById('screen-settings'),
+  CLEAR: document.getElementById('screen-clear'),
+  QUIT: document.getElementById('screen-quit')
+};
+
+const stageLabelEl = document.getElementById('stage-label');
+const hudTimeEl = document.getElementById('hud-time');
+const hudPulseEl = document.getElementById('hud-pulse');
+const hudBumpsEl = document.getElementById('hud-bumps');
+const hudInterferenceEl = document.getElementById('hud-interference');
+const energyFillEl = document.getElementById('energy-fill');
+const statusToastEl = document.getElementById('status-toast');
+const debugBarEl = document.getElementById('debug-bar');
+const btnDebugToggle = document.getElementById('btn-debug-toggle');
+const dbgTelemetryEl = document.getElementById('dbg-telemetry');
+
+function showToast(msg, duration = 2.0) {
+  statusToastEl.textContent = msg;
+  statusToastEl.classList.add('show');
+  toastTimer = duration;
+}
+
+function setScreen(state) {
+  gameState = state;
+  Object.values(screens).forEach(el => el.classList.add('hidden'));
+  if (screens[state]) {
+    screens[state].classList.remove('hidden');
+  }
+  if (state === 'CAMPAIGN') {
+    renderCampaignUI();
+  }
+}
+
+function syncDebugBadge() {
+  const activeAlgos = Object.entries(debugState.algoViews)
+    .filter(([, v]) => v)
+    .map(([k]) => k)
+    .join('+');
+  document.getElementById('dbg-active-badge').textContent =
+    `COLL:${debugState.collMode} | ${activeAlgos || 'NONE'}`;
+}
+
+function toggleDebugMode(forceState) {
+  debugState.enabled = forceState !== undefined ? forceState : !debugState.enabled;
+  if (debugState.enabled) {
+    debugBarEl.classList.remove('hidden');
+    btnDebugToggle.classList.add('debug-active');
+    syncDebugBadge();
+    showToast('디버그 v2 활성화', 1.5);
+  } else {
+    debugBarEl.classList.add('hidden');
+    btnDebugToggle.classList.remove('debug-active');
+    showToast('디버그 모드 비활성화', 1.2);
+  }
+}
+
+function setCollModeType(mode) {
+  debugState.collMode = mode;
+  document.querySelectorAll('.dbg-mode-btn[data-coll]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.coll === mode);
+  });
+  syncDebugBadge();
+  if (!debugState.enabled) toggleDebugMode(true);
+}
+
+function toggleAlgoView(algoKey) {
+  debugState.algoViews[algoKey] = !debugState.algoViews[algoKey];
+  document.querySelectorAll(`.dbg-mode-btn[data-algo="${algoKey}"]`).forEach(btn => {
+    btn.classList.toggle('active', debugState.algoViews[algoKey]);
+  });
+  syncDebugBadge();
+  if (!debugState.enabled) toggleDebugMode(true);
+}
+
+/**
+ * BFS 경로 탐색 및 최단경로 복원 (외통수 방지 및 디버그 경로 시각화용)
+ */
+function findBFSPathToGoal(grid, startR, startC) {
+  if (startR < 0 || startR >= ROWS || startC < 0 || startC >= COLS) {
+    return { reachable: false, path: [] };
+  }
+  const visited = Array.from({ length: ROWS }, () => Array(COLS).fill(false));
+  const parent = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
+  const q = [[startR, startC]];
+  visited[startR][startC] = true;
+
+  let goalPos = null;
+
+  while (q.length > 0) {
+    const [r, c] = q.shift();
+    if (grid[r][c] === 9) {
+      goalPos = [r, c];
+      break;
+    }
+    for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+      const nr = r + dr;
+      const nc = c + dc;
+      if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && !visited[nr][nc]) {
+        const t = grid[nr][nc];
+        if (t === 0 || t === 9) {
+          visited[nr][nc] = true;
+          parent[nr][nc] = [r, c];
+          q.push([nr, nc]);
+        }
+      }
+    }
+  }
+
+  if (!goalPos) {
+    return { reachable: false, path: [] };
+  }
+
+  const path = [];
+  let curr = goalPos;
+  while (curr) {
+    path.push(curr);
+    curr = parent[curr[0]][curr[1]];
+  }
+  path.reverse();
+  return { reachable: true, path };
+}
+
+function isPathReachable(grid, sr, sc) {
+  return findBFSPathToGoal(grid, sr, sc).reachable;
+}
+
+/**
+ * 스테이지(1~12)와 난이도(easy/normal/hard)에 따른 절차적 미로 생성
+ */
+function generateProceduralMaze(stage, diffKey) {
+  const cfg = DIFF_CONFIG[diffKey];
+  const grid = Array.from({ length: ROWS }, () => Array(COLS).fill(1));
+  const maxOddR = 13;
+  const maxOddC = 21;
+
+  function carve(r, c) {
+    grid[r][c] = 0;
+    const dirs = [[-2, 0], [2, 0], [0, -2], [0, 2]].sort(() => Math.random() - 0.5);
+    for (const [dr, dc] of dirs) {
+      const nr = r + dr;
+      const nc = c + dc;
+      if (nr >= 1 && nr <= maxOddR && nc >= 1 && nc <= maxOddC && grid[nr][nc] === 1) {
+        grid[r + dr / 2][c + dc / 2] = 0;
+        carve(nr, nc);
+      }
+    }
+  }
+
+  carve(1, 1);
+
+  // 스테이지가 높아질수록 루핑(우회로)을 줄여 분기 추론 부담 증가
+  const stageLoopFactor = Math.max(0.35, 1 - (stage - 1) * 0.05);
+  const extraOpenings = Math.max(2, Math.round(cfg.extraOpenings * stageLoopFactor));
+  for (let i = 0; i < extraOpenings; i++) {
+    const r = 2 + Math.floor(Math.random() * (ROWS - 4));
+    const c = 2 + Math.floor(Math.random() * (COLS - 4));
+    if (grid[r][c] === 1) {
+      const horizOpen = grid[r][c - 1] === 0 && grid[r][c + 1] === 0;
+      const vertOpen = grid[r - 1][c] === 0 && grid[r + 1][c] === 0;
+      if (horizOpen || vertOpen) grid[r][c] = 0;
+    }
+  }
+
+  const distMap = Array.from({ length: ROWS }, () => Array(COLS).fill(-1));
+  const parentMap = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
+  const queue = [[1, 1]];
+  distMap[1][1] = 0;
+  let farthest = [1, 1];
+  let maxDist = 0;
+
+  while (queue.length > 0) {
+    const [r, c] = queue.shift();
+    if (distMap[r][c] > maxDist) {
+      maxDist = distMap[r][c];
+      farthest = [r, c];
+    }
+    for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+      const nr = r + dr;
+      const nc = c + dc;
+      if (nr > 0 && nr < ROWS - 1 && nc > 0 && nc < COLS - 1 && grid[nr][nc] === 0 && distMap[nr][nc] === -1) {
+        distMap[nr][nc] = distMap[r][c] + 1;
+        parentMap[nr][nc] = [r, c];
+        queue.push([nr, nc]);
+      }
+    }
+  }
+
+  const [goalR, goalC] = farthest;
+  grid[goalR][goalC] = 9;
+
+  const mainPathSet = new Set();
+  let curr = [goalR, goalC];
+  while (curr) {
+    mainPathSet.add(`${curr[0]},${curr[1]}`);
+    curr = parentMap[curr[0]][curr[1]];
+  }
+
+  // 흡수체(2) — 난이도 + 스테이지 스케일링
+  const absorberCount = cfg.absorberBase + Math.floor(stage * 0.7);
+  let placedAbsorbers = 0;
+  let attempts = 0;
+  while (placedAbsorbers < absorberCount && attempts < 350) {
+    attempts++;
+    const r = 1 + Math.floor(Math.random() * (ROWS - 2));
+    const c = 1 + Math.floor(Math.random() * (COLS - 2));
+    if (grid[r][c] === 1 && (r > 2 || c > 2)) {
+      grid[r][c] = 2;
+      placedAbsorbers++;
+    }
+  }
+
+  // 투과 장애물(3)
+  const transCount = cfg.transBase + Math.floor(stage * 0.45);
+  let placedTrans = 0;
+  attempts = 0;
+  while (placedTrans < transCount && attempts < 350) {
+    attempts++;
+    const r = 2 + Math.floor(Math.random() * (ROWS - 4));
+    const c = 2 + Math.floor(Math.random() * (COLS - 4));
+    if (grid[r][c] === 0 && !mainPathSet.has(`${r},${c}`) && (r > 3 || c > 3)) {
+      const horiz = grid[r][c - 1] !== 0 && grid[r][c + 1] !== 0;
+      const vert = grid[r - 1][c] !== 0 && grid[r + 1][c] !== 0;
+      if (horiz || vert) {
+        grid[r][c] = 3;
+        placedTrans++;
+      }
+    }
+  }
+
+  // 감응형 이동체(4) — 외통수 방지(BFS 경로 유지 + 주변 개방도 검증)
+  const newShiftingBlocks = [];
+  const shiftTargetCount = Math.min(7, cfg.shiftBase + Math.floor((stage - 1) / 4));
+  attempts = 0;
+
+  while (newShiftingBlocks.length < shiftTargetCount && attempts < 500) {
+    attempts++;
+    const r = 2 + Math.floor(Math.random() * (ROWS - 4));
+    const c = 2 + Math.floor(Math.random() * (COLS - 4));
+    if (grid[r][c] !== 0 || (r <= 3 && c <= 3)) continue;
+
+    const neighbors = [[-1, 0], [1, 0], [0, -1], [0, 1]].sort(() => Math.random() - 0.5);
+    for (const [dr, dc] of neighbors) {
+      const tr = r + dr;
+      const tc = c + dc;
+      if (tr > 0 && tr < ROWS - 1 && tc > 0 && tc < COLS - 1 && grid[tr][tc] === 0 && !(tr <= 2 && tc <= 2)) {
+        let openAroundTarget = 0;
+        for (const [odr, odc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+          const nr = tr + odr;
+          const nc = tc + odc;
+          if (nr !== r || nc !== c) {
+            if (grid[nr][nc] === 0 || grid[nr][nc] === 9) openAroundTarget++;
+          }
+        }
+        if (openAroundTarget < 2) continue;
+
+        grid[r][c] = 0;
+        grid[tr][tc] = 4;
+        const reachableAfterShift = isPathReachable(grid, 1, 1);
+        grid[tr][tc] = 0;
+
+        if (reachableAfterShift) {
+          grid[r][c] = 4;
+          newShiftingBlocks.push({
+            homeR: r,
+            homeC: c,
+            r,
+            c,
+            targetR: tr,
+            targetC: tc,
+            shifted: false,
+            returnTimer: 0
+          });
+          break;
+        }
+      }
+    }
+  }
+
+  return { grid, shifting: newShiftingBlocks };
+}
+
+function getStageParTime(diffKey, stage) {
+  return DIFF_CONFIG[diffKey].parTimeBase + (stage - 1) * 5;
+}
+
+function initStage(stage, diffKey = settings.activeDifficulty) {
+  settings.activeDifficulty = diffKey;
+  settings.viewingDifficulty = diffKey;
+  settings.currentStage = stage;
+
+  const cfg = DIFF_CONFIG[diffKey];
+  const stTitle = STAGE_NAMES[(stage - 1) % STAGE_NAMES.length];
+  stageLabelEl.textContent = `${cfg.label} // STAGE ${String(stage).padStart(2, '0')}/${TOTAL_STAGES} · ${stTitle}`;
+
+  const generated = generateProceduralMaze(stage, diffKey);
+  map = generated.grid;
+  shiftingBlocks = generated.shifting;
+
+  memoryGrid = Array.from({ length: ROWS }, () =>
+    Array.from({ length: COLS }, () => ({ type: -1, alpha: 0, visited: false }))
+  );
+  revealGrid = Array.from({ length: ROWS }, () =>
+    Array.from({ length: COLS }, () => ({ intensity: 0, type: 0 }))
+  );
+
+  ripples = [];
+  waveParticles = [];
+  sparkParticles = [];
+  interferenceFlashes = [];
+
+  stageTime = 0;
+  pulseCount = 0;
+  bumpCount = 0;
+  interferenceCount = 0;
+  goalPingCooldown = 0;
+
+  hudTimeEl.textContent = '00:00';
+  hudPulseEl.textContent = '0';
+  hudBumpsEl.textContent = '0';
+
+  player.x = 1.5 * TILE_SIZE;
+  player.y = 1.5 * TILE_SIZE;
+  player.angle = 0;
+  player.knockbackX = 0;
+  player.knockbackY = 0;
+  player.energy = player.maxEnergy;
+  player.pulseCooldown = 0;
+  player.bumpCooldown = 0;
+  player.deafenedTimer = 0;
+  player.trail = [];
+
+  markMemory(1, 1, 0, 0.35, true);
+}
+
+/**
+ * 12 스테이지 & 난이도 해금 UI 렌더링
+ */
+function renderCampaignUI() {
+  const viewDiff = settings.viewingDifficulty;
+  const cfg = DIFF_CONFIG[viewDiff];
+  const normalUnlocked = isDifficultyUnlocked('normal');
+  const hardUnlocked = isDifficultyUnlocked('hard');
+
+  const tabEasy = document.getElementById('tab-easy');
+  const tabNormal = document.getElementById('tab-normal');
+  const tabHard = document.getElementById('tab-hard-wrap');
+
+  tabEasy.classList.toggle('active', viewDiff === 'easy');
+  tabNormal.classList.toggle('active', viewDiff === 'normal');
+  tabHard.classList.toggle('active', viewDiff === 'hard');
+
+  tabNormal.classList.toggle('locked', !normalUnlocked);
+  tabHard.classList.toggle('locked', !hardUnlocked);
+
+  document.getElementById('lock-icon-normal').textContent = normalUnlocked ? '🔓' : '🔒';
+  document.getElementById('lock-icon-hard').textContent = hardUnlocked ? '🔓' : '🔒';
+
+  const nextInfo = getNextLockedDifficultyInfo(viewDiff);
+  const descEl = document.getElementById('campaign-diff-desc');
+  const unlockTitleEl = document.getElementById('unlock-status-title');
+  const unlockSubEl = document.getElementById('unlock-status-sub');
+  const unlockCountEl = document.getElementById('unlock-count-text');
+  const unlockBadgeEl = document.getElementById('unlock-state-badge');
+  const unlockBarEl = document.getElementById('unlock-bar-fill');
+
+  if (nextInfo) {
+    descEl.textContent = `${cfg.desc} · ${nextInfo.nextLabel} 해금 조건: A등급 이상 ${nextInfo.reqA} / 12 스테이지 달성`;
+    unlockTitleEl.textContent = `${nextInfo.nextLabel} 난이도 개방 조건 (12 스테이지 중 A등급 이상)`;
+    unlockSubEl.textContent = `A등급 이상(A, S, S+) 클리어 스테이지가 ${nextInfo.reqA}개 이상이면 ${nextInfo.nextLabel} 난이도가 즉시 개방됩니다.`;
+    unlockCountEl.textContent = `A등급 이상: ${nextInfo.currentA} / ${nextInfo.reqA}`;
+    const pct = Math.min(100, Math.round((nextInfo.currentA / nextInfo.reqA) * 100));
+    unlockBarEl.style.width = `${pct}%`;
+
+    if (nextInfo.unlocked) {
+      unlockBadgeEl.textContent = 'UNLOCKED ✓';
+      unlockBadgeEl.style.color = '#34d399';
+    } else {
+      unlockBadgeEl.textContent = `${Math.max(0, nextInfo.reqA - nextInfo.currentA)}개 더 필요`;
+      unlockBadgeEl.style.color = '#fbbf24';
+    }
+  } else {
+    const hardA = countAGrades('hard');
+    descEl.textContent = `${cfg.desc} · 최고 난이도 마스터 진행: A등급 이상 ${hardA} / 12 스테이지`;
+    unlockTitleEl.textContent = 'HARD 난이도 마스터리 달성도 (12 스테이지)';
+    unlockSubEl.textContent = '전 12개 스테이지에서 A등급 이상을 달성하여 최고 공명 랭크에 도전하세요.';
+    unlockCountEl.textContent = `A등급 이상: ${hardA} / ${TOTAL_STAGES}`;
+    unlockBarEl.style.width = `${Math.round((hardA / TOTAL_STAGES) * 100)}%`;
+    unlockBadgeEl.textContent = hardA === TOTAL_STAGES ? 'MASTERED ★' : 'IN PROGRESS';
+    unlockBadgeEl.style.color = '#7ee7ff';
+  }
+
+  const gridEl = document.getElementById('stage-grid-12');
+  gridEl.innerHTML = '';
+
+  const diffUnlocked = isDifficultyUnlocked(viewDiff);
+  // 스테이지 1은 항상 열려 있으며, 이후 스테이지는 이전 스테이지를 클리어(C등급 이상)해야 순차 진입 가능
+  let highestUnlockedStage = 1;
+  for (let i = 1; i < TOTAL_STAGES; i++) {
+    if (progress[viewDiff][i - 1].cleared) {
+      highestUnlockedStage = i + 1;
+    } else {
+      break;
+    }
+  }
+
+  for (let s = 1; s <= TOTAL_STAGES; s++) {
+    const stData = progress[viewDiff][s - 1];
+    const unlocked = diffUnlocked && (s <= highestUnlockedStage);
+    const passA = isGradeAOrHigher(stData.grade);
+
+    const card = document.createElement('button');
+    card.className = 'stage-card' + (!unlocked ? ' locked' : '') + (passA ? ' grade-qualified' : '');
+
+    const gradeText = stData.grade || (unlocked ? 'READY' : 'LOCK');
+    const gradeClass = stData.grade
+      ? (passA ? 'stage-grade-badge pass-a' : 'stage-grade-badge below-a')
+      : 'stage-grade-badge';
+
+    const scoreText = stData.bestScore > 0 ? `BEST ${stData.bestScore.toLocaleString()}` : `PAR ${getStageParTime(viewDiff, s)}s`;
+
+    card.innerHTML = `
+      <div class="stage-card-top">
+        <span class="stage-num">STAGE ${String(s).padStart(2, '0')}</span>
+        <span class="${gradeClass}">${gradeText}</span>
+      </div>
+      <div class="stage-name">${STAGE_NAMES[(s - 1) % STAGE_NAMES.length]}</div>
+      <div class="stage-meta">
+        <span>${unlocked ? (passA ? 'A등급 달성 ✓' : 'A등급 목표') : '잠김'}</span>
+        <span>${scoreText}</span>
+      </div>
+    `;
+
+    if (unlocked) {
+      card.addEventListener('click', () => {
+        initAudio();
+        initStage(s, viewDiff);
+        setScreen('PLAYING');
+        showToast(`${cfg.label} · STAGE ${String(s).padStart(2, '0')}/${TOTAL_STAGES} 진입`, 1.6);
+        setTimeout(() => triggerWave(player.x, player.y, 1.0, 'manual'), 120);
+      });
+    } else {
+      card.addEventListener('click', () => {
+        if (!diffUnlocked) {
+          showToast(`${cfg.label} 난이도는 이전 난이도에서 A등급 이상 달성 시 개방됩니다.`, 2.0);
+        } else {
+          showToast(`STAGE ${String(s - 1).padStart(2, '0')} 클리어 후 개방됩니다.`, 1.6);
+        }
+      });
+    }
+
+    gridEl.appendChild(card);
+  }
+
+  document.getElementById('campaign-total-score').textContent = `${getTotalCampaignScore().toLocaleString()} PTS`;
+}
+
+function resetMemoryOnly() {
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      if (!memoryGrid[r][c].visited) {
+        memoryGrid[r][c].alpha = 0;
+        memoryGrid[r][c].type = -1;
+      }
+    }
+  }
+  showToast('관측 기억이 초기화되었습니다.');
+}
+
+function markMemory(r, c, tileType, strength, visited = false) {
+  if (r < 0 || r >= ROWS || c < 0 || c >= COLS) return;
+  const mem = memoryGrid[r][c];
+  if (visited) {
+    mem.visited = true;
+    mem.type = tileType;
+    mem.alpha = Math.max(mem.alpha, 0.35);
+  } else {
+    mem.type = tileType;
+    mem.alpha = Math.min(0.62, Math.max(mem.alpha, strength * 0.52));
+  }
+}
+
+function revealTile(r, c, tileType, intensity) {
+  if (r < 0 || r >= ROWS || c < 0 || c >= COLS) return;
+  const rev = revealGrid[r][c];
+  rev.intensity = Math.min(1.6, Math.max(rev.intensity, intensity));
+  rev.type = tileType;
+  markMemory(r, c, tileType, intensity, false);
+}
+
+/**
+ * 감응형 이동체 제어:
+ * - 멀리서 감지/이동 시 반응하지 않음
+ * - 플레이어가 근접 반경(72px) 내에서 수동 펄스('manual')를 쏠 때만 이동
+ * - 이동 시 현재 플레이어 위치에서 탈출구(9)까지 BFS 경로가 유지될 때만 이동 실행
+ */
+function activateShiftingBlocksByManualPulse(pulseX, pulseY) {
+  const pr = Math.floor(player.y / TILE_SIZE);
+  const pc = Math.floor(player.x / TILE_SIZE);
+
+  shiftingBlocks.forEach(sb => {
+    if (sb.shifted) return;
+    const bx = (sb.c + 0.5) * TILE_SIZE;
+    const by = (sb.r + 0.5) * TILE_SIZE;
+    const distFromPulse = Math.hypot(pulseX - bx, pulseY - by);
+
+    if (distFromPulse > SHIFT_PULSE_RADIUS) return;
+    if (map[sb.targetR][sb.targetC] !== 0) return;
+
+    const tCenterX = (sb.targetC + 0.5) * TILE_SIZE;
+    const tCenterY = (sb.targetR + 0.5) * TILE_SIZE;
+    const closestX = Math.max(sb.targetC * TILE_SIZE, Math.min(player.x, (sb.targetC + 1) * TILE_SIZE));
+    const closestY = Math.max(sb.targetR * TILE_SIZE, Math.min(player.y, (sb.targetR + 1) * TILE_SIZE));
+    if (Math.hypot(player.x - closestX, player.y - closestY) < player.radius + 3) {
+      showToast('이동체가 가까이 있어 경로를 보류했습니다.', 1.4);
+      return;
+    }
+
+    const prevTileAtCurrent = map[sb.r][sb.c];
+    const prevTileAtTarget = map[sb.targetR][sb.targetC];
+    map[sb.r][sb.c] = 0;
+    map[sb.targetR][sb.targetC] = 4;
+
+    const canEscape = isPathReachable(map, pr, pc);
+
+    if (!canEscape) {
+      map[sb.r][sb.c] = prevTileAtCurrent;
+      map[sb.targetR][sb.targetC] = prevTileAtTarget;
+      showToast('경로 안전 보호: 탈출로를 막지 않도록 이동체가 고정되었습니다.', 1.8);
+      return;
+    }
+
+    sb.shifted = true;
+    sb.returnTimer = SHIFT_RETURN_DURATION;
+    sb.r = sb.targetR;
+    sb.c = sb.targetC;
+
+    playSound('shift');
+    spawnSparks(tCenterX, tCenterY, '#f59e0b', 8);
+    showToast(`근접 펄스 감응! 이동체가 반응했습니다 (${SHIFT_RETURN_DURATION.toFixed(0)}초 후 복귀).`, 1.8);
+    spawnAcousticWave(tCenterX, tCenterY, 0.28, 'shift');
+  });
+}
+
+function updateShiftingBlocks(dt) {
+  const pr = Math.floor(player.y / TILE_SIZE);
+  const pc = Math.floor(player.x / TILE_SIZE);
+
+  shiftingBlocks.forEach(sb => {
+    if (!sb.shifted) return;
+    sb.returnTimer -= dt;
+    if (sb.returnTimer <= 0) {
+      const closestX = Math.max(sb.homeC * TILE_SIZE, Math.min(player.x, (sb.homeC + 1) * TILE_SIZE));
+      const closestY = Math.max(sb.homeR * TILE_SIZE, Math.min(player.y, (sb.homeR + 1) * TILE_SIZE));
+      if (Math.hypot(player.x - closestX, player.y - closestY) < player.radius + 3) {
+        sb.returnTimer = 1.0;
+        return;
+      }
+
+      const prevR = sb.r;
+      const prevC = sb.c;
+      map[prevR][prevC] = 0;
+      map[sb.homeR][sb.homeC] = 4;
+
+      if (!isPathReachable(map, pr, pc)) {
+        map[sb.homeR][sb.homeC] = 0;
+        map[prevR][prevC] = 4;
+        sb.returnTimer = 1.5;
+        return;
+      }
+
+      sb.r = sb.homeR;
+      sb.c = sb.homeC;
+      sb.shifted = false;
+      sb.returnTimer = 0;
+      spawnSparks((sb.c + 0.5) * TILE_SIZE, (sb.r + 0.5) * TILE_SIZE, '#f59e0b', 5);
+    }
+  });
+}
+
+function triggerWave(x, y, power = 1.0, sourceType = 'manual') {
+  if (sourceType === 'manual') {
+    if (player.pulseCooldown > 0) return;
+    if (player.energy < 22) {
+      showToast('공명 에너지가 부족합니다. 잠시 대기하세요.', 1.2);
+      return;
+    }
+    player.energy = Math.max(0, player.energy - 22);
+    player.pulseCooldown = 0.25;
+    pulseCount++;
+    hudPulseEl.textContent = pulseCount;
+
+    const effectivePower = player.deafenedTimer > 0 ? power * 0.55 : power;
+    playSound('pulse', effectivePower);
+    spawnAcousticWave(x, y, effectivePower, sourceType);
+
+    activateShiftingBlocksByManualPulse(x, y);
+  } else {
+    spawnAcousticWave(x, y, power, sourceType);
+  }
+}
+
+function spawnAcousticWave(x, y, power, sourceType) {
+  const waveId = ++waveIdCounter;
+  const phase = (waveId % 2 === 0) ? 1 : -1;
+
+  ripples.push({
+    id: waveId,
+    x,
+    y,
+    radius: 6,
+    maxRadius: 350 * power,
+    speed: 240,
+    alpha: 0.9 * power,
+    phase,
+    sourceType
+  });
+
+  const rayCount = sourceType === 'manual' ? 160 : 48;
+  const speed = 240;
+  for (let i = 0; i < rayCount; i++) {
+    const angle = (Math.PI * 2 * i) / rayCount;
+    waveParticles.push({
+      waveId,
+      x,
+      y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      amp: 1.0 * power,
+      phase,
+      bounces: 0,
+      maxBounces: 2,
+      life: 1.55 * power,
+      interferenceBoost: 0,
+      boostedOnce: false
+    });
+  }
+}
+
+function spawnSparks(x, y, color, count = 4) {
+  for (let i = 0; i < count; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const s = 20 + Math.random() * 55;
+    sparkParticles.push({
+      x,
+      y,
+      vx: Math.cos(a) * s,
+      vy: Math.sin(a) * s,
+      life: 0.22 + Math.random() * 0.22,
+      maxLife: 0.44,
+      color
+    });
+  }
+}
+
+function checkPlayerCollision(nx, ny) {
+  const minCol = Math.floor((nx - player.radius) / TILE_SIZE);
+  const maxCol = Math.floor((nx + player.radius) / TILE_SIZE);
+  const minRow = Math.floor((ny - player.radius) / TILE_SIZE);
+  const maxRow = Math.floor((ny + player.radius) / TILE_SIZE);
+
+  for (let r = minRow; r <= maxRow; r++) {
+    for (let c = minCol; c <= maxCol; c++) {
+      if (r < 0 || r >= ROWS || c < 0 || c >= COLS) {
+        return { collided: true, type: 1, r, c, hitX: nx, hitY: ny, normalX: 0, normalY: 0 };
+      }
+      const tile = map[r][c];
+      if (tile === 1 || tile === 2 || tile === 3 || tile === 4) {
+        const closestX = Math.max(c * TILE_SIZE, Math.min(nx, (c + 1) * TILE_SIZE));
+        const closestY = Math.max(r * TILE_SIZE, Math.min(ny, (r + 1) * TILE_SIZE));
+        const dx = nx - closestX;
+        const dy = ny - closestY;
+        const distSq = dx * dx + dy * dy;
+        if (distSq < player.radius * player.radius) {
+          const dist = Math.sqrt(distSq) || 0.001;
+          const normalX = dx / dist;
+          const normalY = dy / dist;
+          const overlap = player.radius - dist;
+          return {
+            collided: true,
+            type: tile,
+            r,
+            c,
+            hitX: closestX,
+            hitY: closestY,
+            normalX,
+            normalY,
+            overlap
+          };
+        }
+      }
+      if (tile === 9) {
+        const gx = (c + 0.5) * TILE_SIZE;
+        const gy = (r + 0.5) * TILE_SIZE;
+        if (Math.hypot(nx - gx, ny - gy) < player.radius + 13) {
+          return { collided: false, goal: true };
+        }
+      }
+    }
+  }
+  return { collided: false };
+}
+
+/**
+ * 충돌 알고리즘 연산기 (AABB / CIRCLE / SAT)
+ */
+function getPlayerOctagonVertices(cx, cy, radius, angle) {
+  const verts = [];
+  const sides = 8;
+  for (let i = 0; i < sides; i++) {
+    const a = angle + (Math.PI * 2 * i) / sides;
+    verts.push({
+      x: cx + Math.cos(a) * radius,
+      y: cy + Math.sin(a) * radius
+    });
+  }
+  return verts;
+}
+
+function getTileRectVertices(c, r) {
+  const x1 = c * TILE_SIZE;
+  const y1 = r * TILE_SIZE;
+  const x2 = x1 + TILE_SIZE;
+  const y2 = y1 + TILE_SIZE;
+  return [
+    { x: x1, y: y1 },
+    { x: x2, y: y1 },
+    { x: x2, y: y2 },
+    { x: x1, y: y2 }
+  ];
+}
+
+function getPolygonAxes(verts) {
+  const axes = [];
+  for (let i = 0; i < verts.length; i++) {
+    const p1 = verts[i];
+    const p2 = verts[(i + 1) % verts.length];
+    const edgeX = p2.x - p1.x;
+    const edgeY = p2.y - p1.y;
+    const len = Math.hypot(edgeX, edgeY) || 1;
+    axes.push({ x: -edgeY / len, y: edgeX / len });
+  }
+  return axes;
+}
+
+function projectPolygon(verts, axis) {
+  let min = Infinity;
+  let max = -Infinity;
+  for (const v of verts) {
+    const proj = v.x * axis.x + v.y * axis.y;
+    if (proj < min) min = proj;
+    if (proj > max) max = proj;
+  }
+  return { min, max };
+}
+
+function computeSAT(polyA, polyB, centerA, centerB) {
+  const axesA = getPolygonAxes(polyA);
+  const axesB = getPolygonAxes(polyB);
+  const allAxes = [...axesA, ...axesB];
+
+  let minOverlap = Infinity;
+  let smallestAxis = null;
+
+  for (const axis of allAxes) {
+    const projA = projectPolygon(polyA, axis);
+    const projB = projectPolygon(polyB, axis);
+
+    const overlap = Math.min(projA.max, projB.max) - Math.max(projA.min, projB.min);
+    if (overlap <= 0) {
+      return { colliding: false, allAxes };
+    }
+    if (overlap < minOverlap) {
+      minOverlap = overlap;
+      smallestAxis = axis;
+    }
+  }
+
+  const dirX = centerA.x - centerB.x;
+  const dirY = centerA.y - centerB.y;
+  if (dirX * smallestAxis.x + dirY * smallestAxis.y < 0) {
+    smallestAxis = { x: -smallestAxis.x, y: -smallestAxis.y };
+  }
+
+  return {
+    colliding: true,
+    overlap: minOverlap,
+    mtv: { x: smallestAxis.x * minOverlap, y: smallestAxis.y * minOverlap },
+    normal: smallestAxis,
+    allAxes
+  };
+}
+
+function updateDebugTelemetry(constructiveCount = 0, destructiveCount = 0) {
+  if (!debugState.enabled) return;
+
+  const pAABB = {
+    minX: player.x - player.radius,
+    minY: player.y - player.radius,
+    maxX: player.x + player.radius,
+    maxY: player.y + player.radius
+  };
+
+  const playerPoly = getPlayerOctagonVertices(player.x, player.y, player.radius, player.angle);
+
+  const scanRange = 2;
+  const pc = Math.floor(player.x / TILE_SIZE);
+  const pr = Math.floor(player.y / TILE_SIZE);
+
+  const aabbHits = [];
+  const circleHits = [];
+  const satResults = [];
+  let closestDist = Infinity;
+  let totalMtvX = 0;
+  let totalMtvY = 0;
+  let anyCollision = false;
+
+  for (let r = Math.max(0, pr - scanRange); r <= Math.min(ROWS - 1, pr + scanRange); r++) {
+    for (let c = Math.max(0, pc - scanRange); c <= Math.min(COLS - 1, pc + scanRange); c++) {
+      const tile = map[r][c];
+      if (tile === 0) continue;
+
+      const tMinX = c * TILE_SIZE;
+      const tMinY = r * TILE_SIZE;
+      const tMaxX = tMinX + TILE_SIZE;
+      const tMaxY = tMinY + TILE_SIZE;
+
+      const isAABBOverlap = (
+        pAABB.minX <= tMaxX &&
+        pAABB.maxX >= tMinX &&
+        pAABB.minY <= tMaxY &&
+        pAABB.maxY >= tMinY
+      );
+      if (isAABBOverlap) {
+        aabbHits.push({ r, c, tile, minX: tMinX, minY: tMinY, maxX: tMaxX, maxY: tMaxY });
+      }
+
+      const closestX = Math.max(tMinX, Math.min(player.x, tMaxX));
+      const closestY = Math.max(tMinY, Math.min(player.y, tMaxY));
+      const dx = player.x - closestX;
+      const dy = player.y - closestY;
+      const dist = Math.hypot(dx, dy);
+      if (dist < closestDist) closestDist = dist;
+
+      circleHits.push({
+        r, c, tile,
+        closestX, closestY,
+        dist,
+        hit: dist <= player.radius,
+        near: dist <= player.radius + 1.5
+      });
+
+      const tilePoly = getTileRectVertices(c, r);
+      const tileCenter = { x: (tMinX + tMaxX) / 2, y: (tMinY + tMaxY) / 2 };
+      const sat = computeSAT(playerPoly, tilePoly, { x: player.x, y: player.y }, tileCenter);
+
+      if (sat.colliding) {
+        anyCollision = true;
+        totalMtvX += sat.mtv.x;
+        totalMtvY += sat.mtv.y;
+      }
+
+      satResults.push({ r, c, tile, poly: tilePoly, center: tileCenter, sat });
+    }
+  }
+
+  const bfsInfo = findBFSPathToGoal(map, pr, pc);
+
+  let shiftEligibleCount = 0;
+  shiftingBlocks.forEach(sb => {
+    if (sb.shifted) return;
+    const bx = (sb.c + 0.5) * TILE_SIZE;
+    const by = (sb.r + 0.5) * TILE_SIZE;
+    if (Math.hypot(player.x - bx, player.y - by) <= SHIFT_PULSE_RADIUS) {
+      shiftEligibleCount++;
+    }
+  });
+
+  debugState.lastTelemetry = {
+    colliding: anyCollision || aabbHits.length > 0,
+    aabbHits,
+    circleHits,
+    satResults,
+    playerPoly,
+    pAABB,
+    mtv: { x: totalMtvX, y: totalMtvY },
+    closestDist,
+    bfsPath: bfsInfo.path,
+    bfsReachable: bfsInfo.reachable,
+    waveBoosts: constructiveCount,
+    waveCancels: destructiveCount,
+    shiftEligibleCount
+  };
+
+  const distStr = closestDist === Infinity ? '--' : `${closestDist.toFixed(1)}px`;
+  const bfsText = bfsInfo.reachable ? `SAFE (${bfsInfo.path.length}칸)` : 'BLOCKED!';
+  const bfsColor = bfsInfo.reachable ? '#4ade80' : '#f43f5e';
+
+  dbgTelemetryEl.innerHTML = `
+    WaveRays: <strong>${waveParticles.length}</strong> | Boost(+): <strong style="color:#7ee7ff">${constructiveCount}</strong> | Cancel(-): <strong style="color:#f43f5e">${destructiveCount}</strong><br>
+    BFS Path: <strong style="color:${bfsColor}">${bfsText}</strong> | PulseInRange: <strong style="color:#f59e0b">${shiftEligibleCount}</strong><br>
+    ClosestDist: <strong>${distStr}</strong> | MTV: <strong>(${totalMtvX.toFixed(1)}, ${totalMtvY.toFixed(1)})</strong>
+  `;
+}
+
+function handlePlayerBump(res) {
+  if (player.bumpCooldown <= 0) {
+    player.bumpCooldown = 0.55;
+    bumpCount++;
+    hudBumpsEl.textContent = bumpCount;
+    playSound('bump');
+
+    if (res.hitX !== undefined) {
+      const color = res.type === 3 ? '#a855f7' : res.type === 2 ? '#f43f5e' : '#38bdf8';
+      spawnSparks(res.hitX, res.hitY, color, 5);
+
+      const nx = res.normalX || (player.x - res.hitX);
+      const ny = res.normalY || (player.y - res.hitY);
+      const len = Math.hypot(nx, ny) || 1;
+      player.knockbackX = (nx / len) * 46;
+      player.knockbackY = (ny / len) * 46;
+    }
+
+    if (res.type === 2) {
+      player.deafenedTimer = 3.0;
+      showToast('흡수체 충돌! 3초간 음파 출력이 약화됩니다.', 2.2);
+    } else if (res.type === 3) {
+      showToast('투과 장애물 충돌! 파동은 통과하지만 이동은 막힙니다.', 2.0);
+    }
+  }
+}
+
+// 키 입력 처리
+const keys = {};
+window.addEventListener('keydown', (e) => {
+  keys[e.code] = true;
+
+  if (e.code === 'F1') {
+    e.preventDefault();
+    toggleDebugMode();
+  }
+
+  if (debugState.enabled) {
+    if (e.code === 'Digit1') setCollModeType('ALL');
+    if (e.code === 'Digit2') setCollModeType('AABB');
+    if (e.code === 'Digit3') setCollModeType('CIRCLE');
+    if (e.code === 'Digit4') setCollModeType('SAT');
+    if (e.code === 'Digit5') toggleAlgoView('WAVE');
+    if (e.code === 'Digit6') toggleAlgoView('BFS');
+    if (e.code === 'Digit7') toggleAlgoView('SHIFT');
+  }
+
+  if (e.code === 'Escape' || e.code === 'KeyP') {
+    if (gameState === 'PLAYING') {
+      setScreen('PAUSED');
+    } else if (gameState === 'PAUSED') {
+      setScreen('PLAYING');
+    } else if (gameState === 'SETTINGS' || gameState === 'CAMPAIGN') {
+      setScreen(prevStateBeforeSubscreen);
+    }
+  }
+
+  if (gameState === 'PLAYING') {
+    if (e.code === 'Space') {
+      e.preventDefault();
+      triggerWave(player.x, player.y, 1.0, 'manual');
+    }
+    if (e.code === 'KeyR') {
+      resetMemoryOnly();
+    }
+  }
+});
+
+window.addEventListener('keyup', (e) => {
+  keys[e.code] = false;
+});
+
+function formatTime(sec) {
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
+function update(dt) {
+  if (toastTimer > 0) {
+    toastTimer -= dt;
+    if (toastTimer <= 0) statusToastEl.classList.remove('show');
+  }
+
+  if (gameState !== 'PLAYING') return;
+
+  const cfg = DIFF_CONFIG[settings.activeDifficulty];
+
+  stageTime += dt;
+  hudTimeEl.textContent = formatTime(stageTime);
+
+  if (player.pulseCooldown > 0) player.pulseCooldown -= dt;
+  if (player.bumpCooldown > 0) player.bumpCooldown -= dt;
+  if (player.deafenedTimer > 0) player.deafenedTimer -= dt;
+  if (goalPingCooldown > 0) goalPingCooldown -= dt;
+
+  player.energy = Math.min(player.maxEnergy, player.energy + cfg.energyRegen * dt);
+  energyFillEl.style.width = `${(player.energy / player.maxEnergy) * 100}%`;
+  energyFillEl.style.background = player.deafenedTimer > 0
+    ? 'linear-gradient(90deg, #be123c, #f43f5e)'
+    : 'linear-gradient(90deg, #0284c7, #38bdf8, #e0f2fe)';
+
+  // 1. 플레이어 이동
+  let moveX = 0;
+  let moveY = 0;
+  if (keys['KeyW'] || keys['ArrowUp']) moveY -= 1;
+  if (keys['KeyS'] || keys['ArrowDown']) moveY += 1;
+  if (keys['KeyA'] || keys['ArrowLeft']) moveX -= 1;
+  if (keys['KeyD'] || keys['ArrowRight']) moveX += 1;
+
+  if (moveX !== 0 || moveY !== 0) {
+    const len = Math.hypot(moveX, moveY);
+    moveX /= len;
+    moveY /= len;
+    player.angle = Math.atan2(moveY, moveX);
+  }
+
+  const totalVx = moveX * player.speed + player.knockbackX;
+  const totalVy = moveY * player.speed + player.knockbackY;
+  player.knockbackX *= Math.pow(0.008, dt);
+  player.knockbackY *= Math.pow(0.008, dt);
+
+  if (Math.abs(totalVx) > 0.1 || Math.abs(totalVy) > 0.1) {
+    const nextX = player.x + totalVx * dt;
+    const nextY = player.y + totalVy * dt;
+
+    const resX = checkPlayerCollision(nextX, player.y);
+    if (!resX.collided) {
+      player.x = nextX;
+    } else {
+      if (resX.overlap > 0) player.x += resX.normalX * (resX.overlap + 0.3);
+      handlePlayerBump(resX);
+    }
+
+    const resY = checkPlayerCollision(player.x, nextY);
+    if (!resY.collided) {
+      player.y = nextY;
+    } else {
+      if (resY.overlap > 0) player.y += resY.normalY * (resY.overlap + 0.3);
+      handlePlayerBump(resY);
+    }
+
+    if (resX.goal || resY.goal) {
+      handleStageClear();
+      return;
+    }
+
+    if (player.trail.length === 0 || Math.hypot(player.x - player.trail[player.trail.length - 1].x, player.y - player.trail[player.trail.length - 1].y) > 9) {
+      player.trail.push({ x: player.x, y: player.y, alpha: 0.4 });
+      if (player.trail.length > 32) player.trail.shift();
+    }
+
+    const pr = Math.floor(player.y / TILE_SIZE);
+    const pc = Math.floor(player.x / TILE_SIZE);
+    markMemory(pr, pc, 0, 0.35, true);
+  }
+
+  player.trail.forEach(t => t.alpha = Math.max(0, t.alpha - dt * 0.15));
+
+  // 2. 감응형 이동체 복귀 타이머 업데이트
+  updateShiftingBlocks(dt);
+
+  // 3. 원형 파면 업데이트
+  for (let i = ripples.length - 1; i >= 0; i--) {
+    const rp = ripples[i];
+    rp.radius += rp.speed * dt;
+    rp.alpha = Math.max(0, (1 - rp.radius / rp.maxRadius) * 0.72);
+    if (rp.radius >= rp.maxRadius) ripples.splice(i, 1);
+  }
+
+  // 4. 음향 파장 입자 이동
+  for (let i = waveParticles.length - 1; i >= 0; i--) {
+    const p = waveParticles[i];
+    p.life -= dt;
+    if (p.life <= 0 || p.amp <= 0.04) {
+      waveParticles.splice(i, 1);
+      continue;
+    }
+
+    p.amp *= Math.pow(0.56, dt);
+
+    const prevX = p.x;
+    const prevY = p.y;
+    const nextX = p.x + p.vx * dt;
+    const nextY = p.y + p.vy * dt;
+
+    const c = Math.floor(nextX / TILE_SIZE);
+    const r = Math.floor(nextY / TILE_SIZE);
+
+    if (r < 0 || r >= ROWS || c < 0 || c >= COLS) {
+      waveParticles.splice(i, 1);
+      continue;
+    }
+
+    const tile = map[r][c];
+    const effectiveBrightness = p.amp + p.interferenceBoost * 0.6;
+
+    if (tile === 0) {
+      p.x = nextX;
+      p.y = nextY;
+    } else if (tile === 9) {
+      p.x = nextX;
+      p.y = nextY;
+      revealTile(r, c, 9, effectiveBrightness * 1.45);
+      if (goalPingCooldown <= 0) {
+        goalPingCooldown = 0.65;
+        playSound('goal_ping', Math.min(1, effectiveBrightness));
+      }
+    } else if (tile === 3 || tile === 4) {
+      p.x = nextX;
+      p.y = nextY;
+      p.amp *= 0.95;
+      revealTile(r, c, tile, effectiveBrightness * 0.85);
+    } else if (tile === 2) {
+      revealTile(r, c, 2, effectiveBrightness * 0.65);
+      spawnSparks(nextX, nextY, '#f43f5e', 2);
+      if (Math.random() < 0.04) playSound('absorb', p.amp);
+      waveParticles.splice(i, 1);
+      continue;
+    } else if (tile === 1) {
+      revealTile(r, c, 1, effectiveBrightness * 1.15);
+      spawnSparks(prevX, prevY, '#38bdf8', 2);
+      if (Math.random() < 0.03) playSound('echo', p.amp);
+
+      p.bounces++;
+      if (p.bounces > p.maxBounces) {
+        waveParticles.splice(i, 1);
+        continue;
+      }
+
+      const prevC = Math.floor(prevX / TILE_SIZE);
+      const prevR = Math.floor(prevY / TILE_SIZE);
+
+      let bounced = false;
+      if (prevC !== c) { p.vx = -p.vx; bounced = true; }
+      if (prevR !== r) { p.vy = -p.vy; bounced = true; }
+      if (!bounced) { p.vx = -p.vx; p.vy = -p.vy; }
+
+      p.amp *= 0.68;
+      p.x = prevX + p.vx * dt * 0.5;
+      p.y = prevY + p.vy * dt * 0.5;
+    }
+  }
+
+  // 5. 다중 파장 간섭
+  let constructive = 0;
+  let destructive = 0;
+  const step = Math.max(1, Math.floor(waveParticles.length / 180));
+
+  for (let i = 0; i < waveParticles.length; i += step) {
+    const p1 = waveParticles[i];
+    p1.interferenceBoost *= 0.88;
+
+    for (let j = i + step; j < waveParticles.length; j += step) {
+      const p2 = waveParticles[j];
+      if (p1.waveId === p2.waveId) continue;
+
+      const dx = p1.x - p2.x;
+      const dy = p1.y - p2.y;
+      if (dx * dx + dy * dy < 225) {
+        const midX = (p1.x + p2.x) * 0.5;
+        const midY = (p1.y + p2.y) * 0.5;
+        if (p1.phase === p2.phase) {
+          p1.interferenceBoost = Math.min(1.3, p1.interferenceBoost + 0.5);
+          p2.interferenceBoost = Math.min(1.3, p2.interferenceBoost + 0.5);
+          if (!p1.boostedOnce) {
+            p1.boostedOnce = true;
+            p1.amp = Math.min(1.35, p1.amp * 1.25);
+            p1.life += 0.25;
+            interferenceCount++;
+          }
+          constructive++;
+          if (debugState.enabled && interferenceFlashes.length < 36) {
+            interferenceFlashes.push({ x: midX, y: midY, kind: 'BOOST', life: 0.22, maxLife: 0.22 });
+          }
+        } else {
+          p1.amp *= 0.93;
+          p2.amp *= 0.93;
+          destructive++;
+          if (debugState.enabled && interferenceFlashes.length < 36) {
+            interferenceFlashes.push({ x: midX, y: midY, kind: 'CANCEL', life: 0.22, maxLife: 0.22 });
+          }
+        }
+      }
+    }
+  }
+
+  if (constructive > 0 && constructive >= destructive) {
+    hudInterferenceEl.textContent = 'BOOST (+)';
+    hudInterferenceEl.style.color = '#7ee7ff';
+  } else if (destructive > 0) {
+    hudInterferenceEl.textContent = 'CANCEL (-)';
+    hudInterferenceEl.style.color = '#f43f5e';
+  } else {
+    hudInterferenceEl.textContent = ripples.length > 0 ? 'ACTIVE' : 'IDLE';
+    hudInterferenceEl.style.color = ripples.length > 0 ? '#38bdf8' : '#64748b';
+  }
+
+  for (let i = interferenceFlashes.length - 1; i >= 0; i--) {
+    interferenceFlashes[i].life -= dt;
+    if (interferenceFlashes[i].life <= 0) interferenceFlashes.splice(i, 1);
+  }
+
+  // 6. 기억 및 잔상 감쇠
+  const memDecayRate = settings.memoryLevel === 1 ? 0.055 : settings.memoryLevel === 2 ? 0.026 : 0.011;
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      if (revealGrid[r][c].intensity > 0) {
+        revealGrid[r][c].intensity = Math.max(0, revealGrid[r][c].intensity - dt * 0.72);
+      }
+      const mem = memoryGrid[r][c];
+      if (mem.alpha > 0) {
+        const minAlpha = mem.visited ? 0.14 : 0.0;
+        mem.alpha = Math.max(minAlpha, mem.alpha - dt * memDecayRate);
+      }
+    }
+  }
+
+  // 7. 스파크 업데이트
+  for (let i = sparkParticles.length - 1; i >= 0; i--) {
+    const sp = sparkParticles[i];
+    sp.x += sp.vx * dt;
+    sp.y += sp.vy * dt;
+    sp.life -= dt;
+    if (sp.life <= 0) sparkParticles.splice(i, 1);
+  }
+
+  // 8. 디버그 텔레메트리 갱신
+  updateDebugTelemetry(constructive, destructive);
+}
+
+function handleStageClear() {
+  playSound('clear');
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      revealGrid[r][c].intensity = 1.0;
+      revealGrid[r][c].type = map[r][c];
+    }
+  }
+
+  const diffKey = settings.activeDifficulty;
+  const stage = settings.currentStage;
+  const cfg = DIFF_CONFIG[diffKey];
+  const parTime = getStageParTime(diffKey, stage);
+
+  const baseScore = 1000;
+  const timeBonus = Math.max(0, Math.round((parTime + 45 - stageTime) * 7));
+  const pulseEfficiency = Math.max(0, Math.round((24 - pulseCount) * 16));
+  const interferenceBonus = Math.min(600, interferenceCount * 8);
+  const bumpPenalty = bumpCount * 90;
+
+  const rawTotal = Math.max(100, Math.round((baseScore + timeBonus + pulseEfficiency + interferenceBonus - bumpPenalty) * cfg.scoreMult));
+
+  // 등급 산정 (A등급 이상 달성 시 다음 난이도 해금 카운트에 반영)
+  let rank = 'C';
+  if (rawTotal >= 1950 && bumpCount === 0) rank = 'S+';
+  else if (rawTotal >= 1650) rank = 'S';
+  else if (rawTotal >= 1320) rank = 'A';
+  else if (rawTotal >= 950) rank = 'B';
+
+  const stRecord = progress[diffKey][stage - 1];
+  const prevAGrades = countAGrades(diffKey);
+  stRecord.cleared = true;
+  if (!stRecord.grade || GRADE_ORDER[rank] > GRADE_ORDER[stRecord.grade]) {
+    stRecord.grade = rank;
+  }
+  if (rawTotal > stRecord.bestScore) {
+    stRecord.bestScore = rawTotal;
+  }
+
+  const afterAGrades = countAGrades(diffKey);
+  const qualifiedA = isGradeAOrHigher(rank);
+
+  document.getElementById('clear-stage-title').textContent =
+    `${cfg.label} · STAGE ${String(stage).padStart(2, '0')}/${TOTAL_STAGES} CLEARED`;
+
+  const rankEl = document.getElementById('clear-rank');
+  rankEl.textContent = rank;
+  rankEl.style.color = rank.startsWith('S') ? '#38bdf8' : rank === 'A' ? '#10b981' : '#f59e0b';
+
+  const pillEl = document.getElementById('clear-grade-pill');
+  if (qualifiedA) {
+    pillEl.className = 'grade-status-pill ok';
+    pillEl.textContent = `A등급 이상 달성 (${rank}) — ${cfg.label} A등급 ${afterAGrades}/${TOTAL_STAGES} 스테이지`;
+  } else {
+    pillEl.className = 'grade-status-pill retry';
+    pillEl.textContent = `${rank}등급 달성 — 다음 난이도 해금 조건은 A등급(1,320+ PTS) 이상입니다`;
+  }
+
+  document.getElementById('sc-par-time').textContent = `${parTime}s`;
+  document.getElementById('sc-time').textContent = `${formatTime(stageTime)} (+${timeBonus})`;
+  document.getElementById('sc-pulses').textContent = `${pulseCount}회 (+${pulseEfficiency})`;
+  document.getElementById('sc-interference').textContent = `${interferenceCount}회 (+${interferenceBonus})`;
+  document.getElementById('sc-bumps').textContent = `${bumpCount}회 (-${bumpPenalty})`;
+  document.getElementById('sc-total').textContent = `${rawTotal.toLocaleString()} PTS`;
+  document.getElementById('sc-cumulative').textContent = `${getTotalCampaignScore().toLocaleString()} PTS`;
+
+  const unlockNoteEl = document.getElementById('sc-unlock-note');
+  if (cfg.nextDiff) {
+    const nextCfg = DIFF_CONFIG[cfg.nextDiff];
+    const justUnlocked = prevAGrades < cfg.requiredAGradesForNext && afterAGrades >= cfg.requiredAGradesForNext;
+    unlockNoteEl.textContent = justUnlocked
+      ? `🎉 ${nextCfg.label} 난이도가 개방되었습니다! (${afterAGrades}/${cfg.requiredAGradesForNext})`
+      : `${nextCfg.label} 개방 진행: A등급 ${afterAGrades} / ${cfg.requiredAGradesForNext}`;
+  } else {
+    unlockNoteEl.textContent = `HARD A등급 달성: ${afterAGrades} / ${TOTAL_STAGES}`;
+  }
+
+  const btnNext = document.getElementById('btn-next-stage');
+  if (stage < TOTAL_STAGES) {
+    btnNext.disabled = false;
+    btnNext.textContent = `다음 스테이지 (${String(stage + 1).padStart(2, '0')}/${TOTAL_STAGES})`;
+  } else {
+    btnNext.disabled = true;
+    btnNext.textContent = `${cfg.label} 12 스테이지 완주!`;
+  }
+
+  gameState = 'CLEAR_ANIM';
+  setTimeout(() => {
+    setScreen('CLEAR');
+  }, 800);
+}
+
+/**
+ * 확장 디버그 오버레이 렌더러
+ */
+function renderDebugOverlay() {
+  if (!debugState.enabled) return;
+  const collMode = debugState.collMode;
+  const tel = debugState.lastTelemetry;
+
+  ctx.save();
+
+  if (debugState.xray) {
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const t = map[r][c];
+        if (t === 0) continue;
+        const x = c * TILE_SIZE;
+        const y = r * TILE_SIZE;
+
+        let strokeCol = 'rgba(56, 189, 248, 0.25)';
+        let label = 'W';
+        if (t === 2) { strokeCol = 'rgba(244, 63, 94, 0.34)'; label = 'ABS'; }
+        else if (t === 3) { strokeCol = 'rgba(168, 85, 247, 0.36)'; label = 'TRN'; }
+        else if (t === 4) { strokeCol = 'rgba(245, 158, 11, 0.45)'; label = 'SHF'; }
+        else if (t === 9) { strokeCol = 'rgba(16, 185, 129, 0.55)'; label = 'GOAL'; }
+
+        ctx.strokeStyle = strokeCol;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(x + 0.5, y + 0.5, TILE_SIZE - 1, TILE_SIZE - 1);
+
+        ctx.fillStyle = strokeCol;
+        ctx.font = '9px "JetBrains Mono", monospace';
+        ctx.fillText(label, x + 4, y + 11);
+      }
+    }
+  }
+
+  if (debugState.algoViews.BFS && tel.bfsPath && tel.bfsPath.length > 0) {
+    ctx.save();
+    const safeColor = tel.bfsReachable ? 'rgba(16, 185, 129, 0.42)' : 'rgba(244, 63, 94, 0.55)';
+    ctx.strokeStyle = safeColor;
+    ctx.lineWidth = 2;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    tel.bfsPath.forEach(([r, c], idx) => {
+      const cx = (c + 0.5) * TILE_SIZE;
+      const cy = (r + 0.5) * TILE_SIZE;
+      if (idx === 0) ctx.moveTo(cx, cy);
+      else ctx.lineTo(cx, cy);
+    });
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    tel.bfsPath.forEach(([r, c]) => {
+      ctx.fillStyle = tel.bfsReachable ? 'rgba(16, 185, 129, 0.14)' : 'rgba(244, 63, 94, 0.2)';
+      ctx.fillRect(c * TILE_SIZE + 10, r * TILE_SIZE + 10, TILE_SIZE - 20, TILE_SIZE - 20);
+    });
+    ctx.restore();
+  }
+
+  if (debugState.algoViews.SHIFT) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(245, 158, 11, 0.45)';
+    ctx.fillStyle = 'rgba(245, 158, 11, 0.04)';
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.arc(player.x, player.y, SHIFT_PULSE_RADIUS, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = 'rgba(251, 191, 36, 0.75)';
+    ctx.font = '9px "JetBrains Mono", monospace';
+    ctx.fillText(`PULSE-TRIG ${SHIFT_PULSE_RADIUS}px`, player.x - 36, player.y - SHIFT_PULSE_RADIUS - 4);
+    ctx.restore();
+
+    shiftingBlocks.forEach(sb => {
+      const curX = (sb.c + 0.5) * TILE_SIZE;
+      const curY = (sb.r + 0.5) * TILE_SIZE;
+      const targetX = (sb.targetC + 0.5) * TILE_SIZE;
+      const targetY = (sb.targetR + 0.5) * TILE_SIZE;
+
+      const inRange = !sb.shifted && Math.hypot(player.x - curX, player.y - curY) <= SHIFT_PULSE_RADIUS;
+
+      ctx.save();
+      if (!sb.shifted) {
+        ctx.strokeStyle = inRange ? '#fbbf24' : 'rgba(245, 158, 11, 0.5)';
+        ctx.lineWidth = inRange ? 2 : 1.2;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(curX, curY);
+        ctx.lineTo(targetX, targetY);
+        ctx.stroke();
+        ctx.strokeRect(sb.targetC * TILE_SIZE + 5, sb.targetR * TILE_SIZE + 5, TILE_SIZE - 10, TILE_SIZE - 10);
+
+        if (inRange) {
+          ctx.fillStyle = 'rgba(251, 191, 36, 0.22)';
+          ctx.fillRect(sb.c * TILE_SIZE + 2, sb.r * TILE_SIZE + 2, TILE_SIZE - 4, TILE_SIZE - 4);
+          ctx.fillStyle = '#fde047';
+          ctx.font = 'bold 9px "JetBrains Mono", monospace';
+          ctx.fillText('SPACE!', sb.c * TILE_SIZE + 5, sb.r * TILE_SIZE - 3);
+        }
+      } else {
+        ctx.strokeStyle = 'rgba(245, 158, 11, 0.45)';
+        ctx.setLineDash([2, 3]);
+        ctx.strokeRect(sb.homeC * TILE_SIZE + 7, sb.homeR * TILE_SIZE + 7, TILE_SIZE - 14, TILE_SIZE - 14);
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = '9px "JetBrains Mono", monospace';
+        ctx.fillText(`${sb.returnTimer.toFixed(1)}s`, sb.c * TILE_SIZE + 8, sb.r * TILE_SIZE - 3);
+      }
+      ctx.restore();
+    });
+  }
+
+  if (debugState.algoViews.WAVE && interferenceFlashes.length > 0) {
+    ctx.save();
+    interferenceFlashes.forEach(fl => {
+      const alpha = Math.max(0, fl.life / fl.maxLife);
+      if (fl.kind === 'BOOST') {
+        ctx.strokeStyle = `rgba(126, 231, 255, ${alpha})`;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(fl.x, fl.y, 7 * (1.4 - alpha * 0.4), 0, Math.PI * 2);
+        ctx.stroke();
+      } else {
+        ctx.strokeStyle = `rgba(244, 63, 94, ${alpha})`;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(fl.x - 4, fl.y - 4);
+        ctx.lineTo(fl.x + 4, fl.y + 4);
+        ctx.moveTo(fl.x + 4, fl.y - 4);
+        ctx.lineTo(fl.x - 4, fl.y + 4);
+        ctx.stroke();
+      }
+    });
+    ctx.restore();
+  }
+
+  if (collMode === 'ALL' || collMode === 'AABB') {
+    const pBox = tel.pAABB;
+    if (pBox) {
+      ctx.strokeStyle = '#facc15';
+      ctx.fillStyle = 'rgba(250, 204, 21, 0.12)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 3]);
+      ctx.fillRect(pBox.minX, pBox.minY, pBox.maxX - pBox.minX, pBox.maxY - pBox.minY);
+      ctx.strokeRect(pBox.minX, pBox.minY, pBox.maxX - pBox.minX, pBox.maxY - pBox.minY);
+      ctx.setLineDash([]);
+
+      if (debugState.showVectors) {
+        ctx.strokeStyle = 'rgba(250, 204, 21, 0.22)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(pBox.minX, pBox.minY - 14); ctx.lineTo(pBox.minX, pBox.maxY + 14);
+        ctx.moveTo(pBox.maxX, pBox.minY - 14); ctx.lineTo(pBox.maxX, pBox.maxY + 14);
+        ctx.moveTo(pBox.minX - 14, pBox.minY); ctx.lineTo(pBox.maxX + 14, pBox.minY);
+        ctx.moveTo(pBox.minX - 14, pBox.maxY); ctx.lineTo(pBox.maxX + 14, pBox.maxY);
+        ctx.stroke();
+      }
+
+      tel.aabbHits.forEach(hit => {
+        ctx.strokeStyle = '#fb923c';
+        ctx.lineWidth = 1.8;
+        ctx.strokeRect(hit.minX, hit.minY, TILE_SIZE, TILE_SIZE);
+
+        const ix1 = Math.max(pBox.minX, hit.minX);
+        const iy1 = Math.max(pBox.minY, hit.minY);
+        const ix2 = Math.min(pBox.maxX, hit.maxX);
+        const iy2 = Math.min(pBox.maxY, hit.maxY);
+        if (ix2 >= ix1 && iy2 >= iy1) {
+          ctx.fillStyle = 'rgba(244, 63, 94, 0.55)';
+          ctx.fillRect(ix1, iy1, Math.max(2, ix2 - ix1), Math.max(2, iy2 - iy1));
+        }
+      });
+    }
+  }
+
+  if (collMode === 'ALL' || collMode === 'CIRCLE') {
+    ctx.strokeStyle = '#2dd4bf';
+    ctx.fillStyle = 'rgba(45, 212, 191, 0.14)';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.arc(player.x, player.y, player.radius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    tel.circleHits.forEach(ch => {
+      if (!ch.near && ch.dist > 32) return;
+      ctx.strokeStyle = ch.hit ? '#f43f5e' : 'rgba(45, 212, 191, 0.55)';
+      ctx.lineWidth = ch.hit ? 2 : 1.1;
+      ctx.beginPath();
+      ctx.moveTo(player.x, player.y);
+      ctx.lineTo(ch.closestX, ch.closestY);
+      ctx.stroke();
+
+      if (debugState.showVectors && ch.dist <= 26) {
+        ctx.fillStyle = '#99f6e4';
+        ctx.font = '9px "JetBrains Mono", monospace';
+        ctx.fillText(`${ch.dist.toFixed(1)}`, (player.x + ch.closestX) / 2 + 2, (player.y + ch.closestY) / 2 - 2);
+      }
+    });
+  }
+
+  if (collMode === 'ALL' || collMode === 'SAT') {
+    const pPoly = tel.playerPoly;
+    if (pPoly && pPoly.length > 0) {
+      ctx.strokeStyle = '#e879f9';
+      ctx.fillStyle = 'rgba(232, 121, 249, 0.15)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(pPoly[0].x, pPoly[0].y);
+      for (let i = 1; i < pPoly.length; i++) ctx.lineTo(pPoly[i].x, pPoly[i].y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    tel.satResults.forEach(item => {
+      const distToTile = Math.hypot(player.x - item.center.x, player.y - item.center.y);
+      if (distToTile > 50 && !item.sat.colliding) return;
+
+      ctx.strokeStyle = item.sat.colliding ? '#f43f5e' : 'rgba(232, 121, 249, 0.4)';
+      ctx.lineWidth = item.sat.colliding ? 2 : 1;
+      ctx.beginPath();
+      ctx.moveTo(item.poly[0].x, item.poly[0].y);
+      for (let i = 1; i < item.poly.length; i++) ctx.lineTo(item.poly[i].x, item.poly[i].y);
+      ctx.closePath();
+      ctx.stroke();
+
+      if (debugState.showVectors) {
+        const axes = getPolygonAxes(item.poly);
+        axes.forEach(ax => {
+          ctx.strokeStyle = 'rgba(192, 132, 252, 0.32)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(item.center.x, item.center.y);
+          ctx.lineTo(item.center.x + ax.x * 14, item.center.y + ax.y * 14);
+          ctx.stroke();
+        });
+      }
+
+      if (item.sat.colliding && item.sat.mtv) {
+        const scale = 3.5;
+        const endX = player.x + item.sat.mtv.x * scale;
+        const endY = player.y + item.sat.mtv.y * scale;
+        ctx.strokeStyle = '#4ade80';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(player.x, player.y);
+        ctx.lineTo(endX, endY);
+        ctx.stroke();
+      }
+    });
+  }
+
+  ctx.restore();
+}
+
+/**
+ * 렌더링 파이프라인
+ */
+function render() {
+  ctx.fillStyle = '#020306';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.strokeStyle = 'rgba(30, 41, 59, 0.13)';
+  ctx.lineWidth = 1;
+  for (let x = 0; x <= canvas.width; x += TILE_SIZE) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, canvas.height);
+    ctx.stroke();
+  }
+  for (let y = 0; y <= canvas.height; y += TILE_SIZE) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(canvas.width, y);
+    ctx.stroke();
+  }
+
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      const mem = memoryGrid[r][c];
+      if (mem.alpha > 0.01 && mem.type > 0) {
+        drawTileOutline(c * TILE_SIZE, r * TILE_SIZE, mem.type, mem.alpha * 0.45, true);
+      }
+    }
+  }
+
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      const rev = revealGrid[r][c];
+      if (rev.intensity > 0.01 && rev.type > 0) {
+        drawTileOutline(c * TILE_SIZE, r * TILE_SIZE, rev.type, Math.min(1, rev.intensity), false);
+      }
+    }
+  }
+
+  player.trail.forEach(t => {
+    if (t.alpha <= 0) return;
+    ctx.fillStyle = `rgba(126, 231, 255, ${t.alpha * 0.25})`;
+    ctx.beginPath();
+    ctx.arc(t.x, t.y, 2.2, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+
+  ripples.forEach(rp => {
+    ctx.beginPath();
+    ctx.arc(rp.x, rp.y, rp.radius, 0, Math.PI * 2);
+    ctx.strokeStyle = rp.phase > 0
+      ? `rgba(56, 189, 248, ${rp.alpha * 0.3})`
+      : `rgba(129, 140, 248, ${rp.alpha * 0.26})`;
+    ctx.lineWidth = rp.sourceType === 'manual' ? 2.2 : 1.0;
+    ctx.stroke();
+  });
+
+  waveParticles.forEach(p => {
+    const alpha = Math.min(1, p.amp * 0.9 + p.interferenceBoost);
+    if (alpha < 0.04) return;
+    const size = 1.6 + p.interferenceBoost * 2.5;
+    if (p.interferenceBoost > 0.2) {
+      ctx.fillStyle = `rgba(224, 247, 255, ${alpha})`;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, size, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      ctx.fillStyle = p.phase > 0
+        ? `rgba(56, 189, 248, ${alpha * 0.75})`
+        : `rgba(99, 102, 241, ${alpha * 0.65})`;
+      ctx.fillRect(p.x - 1, p.y - 1, 2, 2);
+    }
+  });
+
+  sparkParticles.forEach(sp => {
+    ctx.fillStyle = sp.color;
+    ctx.globalAlpha = sp.life / sp.maxLife;
+    ctx.beginPath();
+    ctx.arc(sp.x, sp.y, 1.8, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  ctx.restore();
+
+  if (gameState !== 'TITLE' && gameState !== 'QUIT') {
+    ctx.save();
+    const auraColor = player.deafenedTimer > 0 ? '244, 63, 94' : '126, 231, 255';
+    const grad = ctx.createRadialGradient(player.x, player.y, 2, player.x, player.y, 24);
+    grad.addColorStop(0, `rgba(${auraColor}, 0.35)`);
+    grad.addColorStop(1, `rgba(${auraColor}, 0)`);
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(player.x, player.y, 24, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = player.deafenedTimer > 0 ? '#fecdd3' : '#e0f7ff';
+    ctx.shadowColor = player.deafenedTimer > 0 ? '#f43f5e' : '#38bdf8';
+    ctx.shadowBlur = 12;
+    ctx.beginPath();
+    ctx.arc(player.x, player.y, player.radius * 0.75, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = player.deafenedTimer > 0 ? '#f43f5e' : '#38bdf8';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(player.x, player.y, player.radius, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    renderDebugOverlay();
+  }
+}
+
+function drawTileOutline(x, y, type, alpha, isMemory) {
+  ctx.save();
+  if (isMemory) ctx.setLineDash([4, 4]);
+
+  const pad = 2;
+  const w = TILE_SIZE - pad * 2;
+  const h = TILE_SIZE - pad * 2;
+
+  if (type === 1) {
+    ctx.strokeStyle = `rgba(56, 189, 248, ${alpha})`;
+    ctx.fillStyle = `rgba(56, 189, 248, ${alpha * 0.08})`;
+    ctx.lineWidth = isMemory ? 1 : 1.8;
+    ctx.fillRect(x + pad, y + pad, w, h);
+    ctx.strokeRect(x + pad, y + pad, w, h);
+  } else if (type === 2) {
+    ctx.strokeStyle = `rgba(244, 63, 94, ${alpha})`;
+    ctx.fillStyle = `rgba(244, 63, 94, ${alpha * 0.08})`;
+    ctx.lineWidth = isMemory ? 1 : 1.5;
+    ctx.fillRect(x + pad, y + pad, w, h);
+    ctx.strokeRect(x + pad, y + pad, w, h);
+    ctx.beginPath();
+    ctx.moveTo(x + 8, y + 8);
+    ctx.lineTo(x + TILE_SIZE - 8, y + TILE_SIZE - 8);
+    ctx.moveTo(x + TILE_SIZE - 8, y + 8);
+    ctx.lineTo(x + 8, y + TILE_SIZE - 8);
+    ctx.stroke();
+  } else if (type === 3) {
+    ctx.strokeStyle = `rgba(168, 85, 247, ${alpha})`;
+    ctx.fillStyle = `rgba(168, 85, 247, ${alpha * 0.1})`;
+    ctx.lineWidth = isMemory ? 1 : 1.5;
+    ctx.setLineDash([3, 3]);
+    ctx.fillRect(x + pad, y + pad, w, h);
+    ctx.strokeRect(x + pad, y + pad, w, h);
+    ctx.beginPath();
+    ctx.moveTo(x + 6, y + TILE_SIZE / 2);
+    ctx.lineTo(x + TILE_SIZE - 6, y + TILE_SIZE / 2);
+    ctx.stroke();
+  } else if (type === 4) {
+    ctx.strokeStyle = `rgba(245, 158, 11, ${alpha})`;
+    ctx.fillStyle = `rgba(245, 158, 11, ${alpha * 0.1})`;
+    ctx.lineWidth = isMemory ? 1 : 1.6;
+    ctx.strokeRect(x + pad, y + pad, w, h);
+    ctx.strokeRect(x + 8, y + 8, TILE_SIZE - 16, TILE_SIZE - 16);
+  } else if (type === 9) {
+    const cx = x + TILE_SIZE / 2;
+    const cy = y + TILE_SIZE / 2;
+    ctx.strokeStyle = `rgba(16, 185, 129, ${alpha})`;
+    ctx.fillStyle = `rgba(16, 185, 129, ${alpha * 0.25})`;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 12, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx, cy, 5, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+// 디버그 UI 이벤트
+btnDebugToggle.addEventListener('click', () => toggleDebugMode());
+document.querySelectorAll('.dbg-mode-btn[data-coll]').forEach(btn => {
+  btn.addEventListener('click', () => setCollModeType(btn.dataset.coll));
+});
+document.querySelectorAll('.dbg-mode-btn[data-algo]').forEach(btn => {
+  btn.addEventListener('click', () => toggleAlgoView(btn.dataset.algo));
+});
+document.getElementById('chk-xray').addEventListener('change', (e) => {
+  debugState.xray = e.target.checked;
+});
+document.getElementById('chk-vectors').addEventListener('change', (e) => {
+  debugState.showVectors = e.target.checked;
+});
+
+// 캠페인 / 난이도 탭 이벤트
+document.querySelectorAll('.diff-tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const targetDiff = btn.dataset.tabDiff;
+    if (!isDifficultyUnlocked(targetDiff)) {
+      const prevDiff = targetDiff === 'normal' ? 'easy' : 'normal';
+      const req = DIFF_CONFIG[prevDiff].requiredAGradesForNext;
+      const cur = countAGrades(prevDiff);
+      showToast(`${targetDiff.toUpperCase()} 개방 조건: ${prevDiff.toUpperCase()}에서 A등급 이상 ${req}개 필요 (현재 ${cur}개)`, 2.2);
+      return;
+    }
+    settings.viewingDifficulty = targetDiff;
+    renderCampaignUI();
+  });
+});
+
+document.getElementById('btn-open-campaign-title').addEventListener('click', () => {
+  initAudio();
+  prevStateBeforeSubscreen = 'TITLE';
+  settings.viewingDifficulty = settings.activeDifficulty;
+  setScreen('CAMPAIGN');
+});
+
+document.getElementById('btn-hud-campaign').addEventListener('click', () => {
+  if (gameState === 'PLAYING') {
+    prevStateBeforeSubscreen = 'PLAYING';
+    settings.viewingDifficulty = settings.activeDifficulty;
+    setScreen('CAMPAIGN');
+  }
+});
+
+document.getElementById('btn-pause-to-campaign').addEventListener('click', () => {
+  prevStateBeforeSubscreen = 'PAUSED';
+  settings.viewingDifficulty = settings.activeDifficulty;
+  setScreen('CAMPAIGN');
+});
+
+document.getElementById('btn-clear-to-campaign').addEventListener('click', () => {
+  prevStateBeforeSubscreen = 'TITLE';
+  settings.viewingDifficulty = settings.activeDifficulty;
+  setScreen('CAMPAIGN');
+});
+
+document.getElementById('btn-campaign-back').addEventListener('click', () => {
+  setScreen(prevStateBeforeSubscreen === 'PLAYING' ? 'PLAYING' : 'TITLE');
+});
+
+document.getElementById('btn-quick-continue').addEventListener('click', () => {
+  initAudio();
+  initStage(settings.currentStage, settings.activeDifficulty);
+  setScreen('PLAYING');
+  setTimeout(() => triggerWave(player.x, player.y, 1.0, 'manual'), 120);
+});
+
+document.getElementById('btn-pause-hud').addEventListener('click', () => {
+  if (gameState === 'PLAYING') setScreen('PAUSED');
+});
+
+document.getElementById('btn-resume').addEventListener('click', () => {
+  setScreen('PLAYING');
+});
+
+document.getElementById('btn-regenerate-maze').addEventListener('click', () => {
+  initStage(settings.currentStage, settings.activeDifficulty);
+  setScreen('PLAYING');
+  showToast(`STAGE ${String(settings.currentStage).padStart(2, '0')} 새 미로 생성 완료`);
+  setTimeout(() => triggerWave(player.x, player.y, 1.0, 'manual'), 120);
+});
+
+document.getElementById('btn-open-settings-title').addEventListener('click', () => {
+  prevStateBeforeSubscreen = 'TITLE';
+  setScreen('SETTINGS');
+});
+
+document.getElementById('btn-open-settings-pause').addEventListener('click', () => {
+  prevStateBeforeSubscreen = 'PAUSED';
+  setScreen('SETTINGS');
+});
+
+document.getElementById('btn-close-settings').addEventListener('click', () => {
+  setScreen(prevStateBeforeSubscreen);
+});
+
+document.getElementById('btn-to-title').addEventListener('click', () => {
+  setScreen('TITLE');
+});
+
+document.getElementById('btn-clear-to-title').addEventListener('click', () => {
+  setScreen('TITLE');
+});
+
+document.getElementById('btn-quit-title').addEventListener('click', () => {
+  setScreen('QUIT');
+});
+
+document.getElementById('btn-restart-from-quit').addEventListener('click', () => {
+  setScreen('TITLE');
+});
+
+document.getElementById('btn-next-stage').addEventListener('click', () => {
+  if (settings.currentStage < TOTAL_STAGES) {
+    initStage(settings.currentStage + 1, settings.activeDifficulty);
+    setScreen('PLAYING');
+    showToast(`STAGE ${String(settings.currentStage).padStart(2, '0')}/${TOTAL_STAGES} 시작`, 1.6);
+    setTimeout(() => triggerWave(player.x, player.y, 1.0, 'manual'), 120);
+  }
+});
+
+// 설정 슬라이더 바인딩
+const volSlider = document.getElementById('setting-volume');
+const volLabel = document.getElementById('vol-label');
+volSlider.addEventListener('input', (e) => {
+  const val = Number(e.target.value);
+  settings.volume = val / 100;
+  volLabel.textContent = `${val}%`;
+});
+
+const memSlider = document.getElementById('setting-memory');
+const memLabel = document.getElementById('mem-label');
+memSlider.addEventListener('input', (e) => {
+  const val = Number(e.target.value);
+  settings.memoryLevel = val;
+  memLabel.textContent = val === 1 ? '짧음' : val === 2 ? '보통' : '길게';
+});
+
+// 메인 게임 루프
+let lastTime = 0;
+function gameLoop(timestamp) {
+  if (!lastTime) lastTime = timestamp;
+  const dt = Math.min(0.05, (timestamp - lastTime) / 1000);
+  lastTime = timestamp;
+
+  update(dt);
+  render();
+  requestAnimationFrame(gameLoop);
+}
+
+initStage(1, 'easy');
+setScreen('TITLE');
+requestAnimationFrame(gameLoop);
+</script>
+</body>
+</html>
