@@ -1,0 +1,31 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.37516.0 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PixelViewerAnim", "PixelViewerAnim.csproj", "{30ADB108-4634-4107-965B-41ABA9207A86}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ConsoleEngine", "..\ConsoleEngine\ConsoleEngine.csproj", "{113144D7-A10C-503A-B846-7A213A59B71D}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{30ADB108-4634-4107-965B-41ABA9207A86}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{30ADB108-4634-4107-965B-41ABA9207A86}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{30ADB108-4634-4107-965B-41ABA9207A86}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{30ADB108-4634-4107-965B-41ABA9207A86}.Release|Any CPU.Build.0 = Release|Any CPU
+		{113144D7-A10C-503A-B846-7A213A59B71D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{113144D7-A10C-503A-B846-7A213A59B71D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{113144D7-A10C-503A-B846-7A213A59B71D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{113144D7-A10C-503A-B846-7A213A59B71D}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {C4A535F1-3A24-48AA-A31C-A121B5D429CC}
+	EndGlobalSection
+EndGlobal
