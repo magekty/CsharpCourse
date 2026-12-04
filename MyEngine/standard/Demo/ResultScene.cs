@@ -22,7 +22,7 @@ class ResultScene : Scene
 
     public override void Render(Screen screen)
     {
-        screen.DrawText(9, 7, _cleared ? "CLEAR!" : "GAME OVER");
+        screen.DrawText(9, 7, _cleared ? "CLEAR!" : "GAME OVER", _cleared ? ConsoleColor.Green : ConsoleColor.Red);
         screen.DrawText(9, 9, $"TIME {_time:0.0}s");
         screen.DrawText(5, 12, "R: retry  ENTER: title");
     }

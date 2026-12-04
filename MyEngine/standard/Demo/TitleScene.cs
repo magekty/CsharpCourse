@@ -13,9 +13,9 @@ class TitleScene : Scene
 
     public override void Render(Screen screen)
     {
-        screen.DrawText(10, 6, "D O D G E");
+        screen.DrawText(10, 6, "D O D G E", ConsoleColor.Yellow);
         screen.DrawText(6, 10, "ENTER: start");
         screen.DrawText(6, 11, "ESC  : quit");
-        screen.DrawText(0, Arena.Height - 1, "engine v" + EngineInfo.Version);
+        screen.DrawText(0, Arena.Height - 1, "engine v" + EngineInfo.Version, ConsoleColor.DarkGray);
     }
 }

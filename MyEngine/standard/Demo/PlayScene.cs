@@ -16,7 +16,7 @@ class PlayScene : Scene
     public PlayScene()
     {
         _player = World.Add(new GameObject("player", Arena.Width / 2, Arena.Height - 1));
-        _player.AddComponent(new CharRenderer('@'));
+        _player.AddComponent(new CharRenderer('@', ConsoleColor.Cyan, 2));
         _player.AddComponent(new BoxCollider());
         _player.AddComponent(new PlayerHit(this));
         AddPillar(6);                                     // 새 규칙: 기둥 두 개
@@ -28,7 +28,7 @@ class PlayScene : Scene
     private void AddPillar(int x)
     {
         GameObject wall = World.Add(new GameObject("wall", x, Arena.Height - 1));
-        wall.AddComponent(new CharRenderer('#'));
+        wall.AddComponent(new CharRenderer('#', ConsoleColor.DarkGray, 1));
         wall.AddComponent(new BoxCollider { IsSolid = true });
     }
 
@@ -78,7 +78,7 @@ class PlayScene : Scene
     {
         _created++;
         var rock = new GameObject("rock");
-        rock.AddComponent(new CharRenderer('*'));
+        rock.AddComponent(new CharRenderer('*', ConsoleColor.Yellow, 1));
         rock.AddComponent(new Mover(0f, RockSpeed));
         rock.AddComponent(new DestroyBelow(Arena.Height));
         rock.AddComponent(new BoxCollider());
@@ -89,8 +89,9 @@ class PlayScene : Scene
 
     public override void Render(Screen screen)            // 오브젝트는 World가 이미 그렸다
     {
-        screen.DrawText(0, 0, $"TIME {(int)_time}/{(int)GoalSeconds}");
-        screen.DrawText(0, 1, $"P: pause  OBJ {World.Count}");
-        screen.DrawText(0, 2, $"NEW {_created} REUSE {_rockPool.ReuseCount}");
+        const int Hud = 10;                                // 글자판은 맨 위 레이어
+        screen.DrawText(0, 0, $"TIME {(int)_time}/{(int)GoalSeconds}", ConsoleColor.White, Hud);
+        screen.DrawText(0, 1, $"P: pause  OBJ {World.Count}", ConsoleColor.DarkGray, Hud);
+        screen.DrawText(0, 2, $"NEW {_created} REUSE {_rockPool.ReuseCount}", ConsoleColor.DarkGray, Hud);
     }
 }
