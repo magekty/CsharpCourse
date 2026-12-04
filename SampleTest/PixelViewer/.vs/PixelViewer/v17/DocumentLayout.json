@@ -1,0 +1,155 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\StudyUnity2026\\KTY\\CsharpCourse\\SampleTest\\PixelViewer\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{DD6EB088-A723-421E-BD8D-DC0A7B21D6E5}|PixelViewer.csproj|c:\\studyunity2026\\kty\\csharpcourse\\sampletest\\pixelviewer\\viewerscene.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{DD6EB088-A723-421E-BD8D-DC0A7B21D6E5}|PixelViewer.csproj|solutionrelative:viewerscene.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{DD6EB088-A723-421E-BD8D-DC0A7B21D6E5}|PixelViewer.csproj|c:\\studyunity2026\\kty\\csharpcourse\\sampletest\\pixelviewer\\pixelviewer.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|",
+      "RelativeMoniker": "D:0:0:{DD6EB088-A723-421E-BD8D-DC0A7B21D6E5}|PixelViewer.csproj|solutionrelative:pixelviewer.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{DD6EB088-A723-421E-BD8D-DC0A7B21D6E5}|PixelViewer.csproj|c:\\studyunity2026\\kty\\csharpcourse\\sampletest\\pixelviewer\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{DD6EB088-A723-421E-BD8D-DC0A7B21D6E5}|PixelViewer.csproj|solutionrelative:program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{DD6EB088-A723-421E-BD8D-DC0A7B21D6E5}|PixelViewer.csproj|c:\\studyunity2026\\kty\\csharpcourse\\sampletest\\pixelviewer\\pixelimage.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{DD6EB088-A723-421E-BD8D-DC0A7B21D6E5}|PixelViewer.csproj|solutionrelative:pixelimage.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{DD6EB088-A723-421E-BD8D-DC0A7B21D6E5}|PixelViewer.csproj|c:\\studyunity2026\\kty\\csharpcourse\\sampletest\\pixelviewer\\bmploader.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{DD6EB088-A723-421E-BD8D-DC0A7B21D6E5}|PixelViewer.csproj|solutionrelative:bmploader.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{DD6EB088-A723-421E-BD8D-DC0A7B21D6E5}|PixelViewer.csproj|c:\\studyunity2026\\kty\\csharpcourse\\sampletest\\pixelviewer\\imagefolder.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{DD6EB088-A723-421E-BD8D-DC0A7B21D6E5}|PixelViewer.csproj|solutionrelative:imagefolder.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{DD6EB088-A723-421E-BD8D-DC0A7B21D6E5}|PixelViewer.csproj|c:\\studyunity2026\\kty\\csharpcourse\\sampletest\\pixelviewer\\consolepalette.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{DD6EB088-A723-421E-BD8D-DC0A7B21D6E5}|PixelViewer.csproj|solutionrelative:consolepalette.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{459AD730-B0B5-4C07-9245-97F626FF6E8C}|..\\Tests\\Tests.csproj|c:\\studyunity2026\\kty\\csharpcourse\\sampletest\\tests\\unittest1.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 0,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "ViewerScene.cs",
+              "DocumentMoniker": "C:\\StudyUnity2026\\KTY\\CsharpCourse\\SampleTest\\PixelViewer\\ViewerScene.cs",
+              "RelativeDocumentMoniker": "ViewerScene.cs",
+              "ToolTip": "C:\\StudyUnity2026\\KTY\\CsharpCourse\\SampleTest\\PixelViewer\\ViewerScene.cs",
+              "RelativeToolTip": "ViewerScene.cs",
+              "ViewState": "AgIAABkAAAAAAAAAAAAYwDEAAAAFAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-04T09:55:29.739Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "BmpLoader.cs",
+              "DocumentMoniker": "C:\\StudyUnity2026\\KTY\\CsharpCourse\\SampleTest\\PixelViewer\\BmpLoader.cs",
+              "RelativeDocumentMoniker": "BmpLoader.cs",
+              "ToolTip": "C:\\StudyUnity2026\\KTY\\CsharpCourse\\SampleTest\\PixelViewer\\BmpLoader.cs",
+              "RelativeToolTip": "BmpLoader.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAQAAAAWAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-04T09:46:44.538Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "Program.cs",
+              "DocumentMoniker": "C:\\StudyUnity2026\\KTY\\CsharpCourse\\SampleTest\\PixelViewer\\Program.cs",
+              "RelativeDocumentMoniker": "Program.cs",
+              "ToolTip": "C:\\StudyUnity2026\\KTY\\CsharpCourse\\SampleTest\\PixelViewer\\Program.cs",
+              "RelativeToolTip": "Program.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAcAAAALAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-04T09:33:48.874Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "PixelViewer.csproj",
+              "DocumentMoniker": "C:\\StudyUnity2026\\KTY\\CsharpCourse\\SampleTest\\PixelViewer\\PixelViewer.csproj",
+              "RelativeDocumentMoniker": "PixelViewer.csproj",
+              "ToolTip": "C:\\StudyUnity2026\\KTY\\CsharpCourse\\SampleTest\\PixelViewer\\PixelViewer.csproj",
+              "RelativeToolTip": "PixelViewer.csproj",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAsAAAA4AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000758|",
+              "WhenOpened": "2026-12-04T09:36:02.433Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "ConsolePalette.cs",
+              "DocumentMoniker": "C:\\StudyUnity2026\\KTY\\CsharpCourse\\SampleTest\\PixelViewer\\ConsolePalette.cs",
+              "RelativeDocumentMoniker": "ConsolePalette.cs",
+              "ToolTip": "C:\\StudyUnity2026\\KTY\\CsharpCourse\\SampleTest\\PixelViewer\\ConsolePalette.cs",
+              "RelativeToolTip": "ConsolePalette.cs",
+              "ViewState": "AgIAAAcAAAAAAAAAAAAiwCwAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-04T09:47:58.41Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "PixelImage.cs",
+              "DocumentMoniker": "C:\\StudyUnity2026\\KTY\\CsharpCourse\\SampleTest\\PixelViewer\\PixelImage.cs",
+              "RelativeDocumentMoniker": "PixelImage.cs",
+              "ToolTip": "C:\\StudyUnity2026\\KTY\\CsharpCourse\\SampleTest\\PixelViewer\\PixelImage.cs",
+              "RelativeToolTip": "PixelImage.cs",
+              "ViewState": "AgIAAAgAAAAAAAAAAADwvykAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-04T09:48:17.561Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "ImageFolder.cs",
+              "DocumentMoniker": "C:\\StudyUnity2026\\KTY\\CsharpCourse\\SampleTest\\PixelViewer\\ImageFolder.cs",
+              "RelativeDocumentMoniker": "ImageFolder.cs",
+              "ToolTip": "C:\\StudyUnity2026\\KTY\\CsharpCourse\\SampleTest\\PixelViewer\\ImageFolder.cs",
+              "RelativeToolTip": "ImageFolder.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABYAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-04T09:48:35.747Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
+              "Title": "UnitTest1.cs",
+              "DocumentMoniker": "C:\\StudyUnity2026\\KTY\\CsharpCourse\\SampleTest\\Tests\\UnitTest1.cs",
+              "RelativeDocumentMoniker": "..\\Tests\\UnitTest1.cs",
+              "ToolTip": "C:\\StudyUnity2026\\KTY\\CsharpCourse\\SampleTest\\Tests\\UnitTest1.cs",
+              "RelativeToolTip": "..\\Tests\\UnitTest1.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-04T09:45:27.89Z",
+              "EditorCaption": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
