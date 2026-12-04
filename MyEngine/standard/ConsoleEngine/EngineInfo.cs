@@ -8,6 +8,6 @@ namespace ConsoleEngine
 {
     public class EngineInfo
     {
-        public const string Version = "0.7.0";
+        public const string Version = "0.8.0";
     }
 }

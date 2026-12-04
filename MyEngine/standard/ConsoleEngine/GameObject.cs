@@ -43,7 +43,16 @@ public class GameObject
     {
         IsDestroyed = true;
     }
-
+    /// <summary>풀에서 꺼낸 오브젝트를 다시 쓴다: 지움 표시를 풀고 위치와 컴포넌트를 처음으로. (v0.8.0)</summary>
+    public void Revive(float x, float y)
+    {
+        IsDestroyed = false;
+        X = x;
+        Y = y;
+        PreviousX = x;
+        PreviousY = y;
+        foreach (Component c in _components) c.Reset();
+    }
     internal void Update(float deltaTime)
     {
         foreach (Component c in _components) c.Update(deltaTime);
@@ -52,6 +61,10 @@ public class GameObject
     internal void Render(Screen screen)
     {
         foreach (Component c in _components) c.Render(screen);
+    }
+    internal void NotifyRemoved()
+    {
+        foreach (Component c in _components) c.OnRemoved();
     }
     internal void NotifyCollision(GameObject other)
     {

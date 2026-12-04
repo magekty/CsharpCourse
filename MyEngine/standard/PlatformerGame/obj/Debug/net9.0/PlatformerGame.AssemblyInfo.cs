@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("PlatformerGame")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+8e4b249453bf07b580efb025a4a6ab15900032f2")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+e9bde80ed5c795f0138c7ca576fa855e05880ab3")]
 [assembly: System.Reflection.AssemblyProductAttribute("PlatformerGame")]
 [assembly: System.Reflection.AssemblyTitleAttribute("PlatformerGame")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
