@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 480" width="1000" height="480">
+  <defs>
+    <style>
+      .bg { fill: #0f172a; }
+      .panel { fill: #1e293b; stroke: #334155; stroke-width: 1.5; rx: 10; }
+      .title { font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; font-size: 20px; font-weight: bold; fill: #f8fafc; }
+      .subtitle { font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; font-size: 13px; fill: #94a3b8; }
+      .cls-head { fill: #0f766e; }
+      .cls-head-mgr { fill: #1d4ed8; }
+      .cls-head-fx { fill: #6d28d9; }
+      .cls-body { fill: #1e293b; stroke: #475569; stroke-width: 1.5; }
+      .cls-name { font-family: 'Consolas', 'Malgun Gothic', sans-serif; font-size: 14px; font-weight: bold; fill: #ffffff; }
+      .cls-text { font-family: 'Consolas', 'Malgun Gothic', sans-serif; font-size: 11.5px; fill: #e2e8f0; }
+      .label { font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; font-size: 12px; fill: #cbd5e1; }
+      .label-bold { font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; font-size: 13px; font-weight: bold; fill: #f8fafc; }
+      .code { font-family: 'Consolas', monospace; font-size: 11.5px; fill: #5eead4; }
+      .badge { font-family: 'Consolas', sans-serif; font-size: 11px; font-weight: bold; fill: #0f172a; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8"/>
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2dd4bf"/>
+    </marker>
+    <marker id="arrow-pink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f472b6"/>
+    </marker>
+    <marker id="arrow-yellow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#facc15"/>
+    </marker>
+    <marker id="diamond" viewBox="0 0 14 10" refX="0" refY="5" markerWidth="10" markerHeight="8" orient="auto">
+      <path d="M 0 5 L 7 1 L 14 5 L 7 9 z" fill="#38bdf8"/>
+    </marker>
+  </defs>
+  <rect width="1000" height="480" class="bg"/>
+
+  <text x="30" y="38" class="title">알고리즘 2: 소프트바디 다중 관절 꼬리 추적 및 눈알 감쇠 스프링 물리</text>
+  <text x="30" y="60" class="subtitle">연쇄 선형 보간(Kinematic Chain)과 훅의 법칙 기반 감쇠 조화 진동자(Damped Harmonic Oscillator)</text>
+
+  <!-- Left: Soft-body & Trail Chain -->
+  <rect x="30" y="85" width="460" height="365" class="panel"/>
+  <text x="50" y="114" class="label-bold">① 다중 관절 꼬리 방울 추적 &amp; 16점 사인파 윤곽선</text>
+
+  <!-- Visual illustration of trail -->
+  <circle cx="360" cy="210" r="38" fill="#14b8a6" fill-opacity="0.85" stroke="#5eead4" stroke-width="2"/>
+  <circle cx="305" cy="232" r="26" fill="#2dd4bf" fill-opacity="0.55"/>
+  <circle cx="258" cy="248" r="21" fill="#2dd4bf" fill-opacity="0.45"/>
+  <circle cx="216" cy="258" r="17" fill="#2dd4bf" fill-opacity="0.35"/>
+  <circle cx="178" cy="264" r="13" fill="#2dd4bf" fill-opacity="0.28"/>
+  <circle cx="145" cy="267" r="10" fill="#2dd4bf" fill-opacity="0.20"/>
+  <circle cx="116" cy="268" r="7" fill="#2dd4bf" fill-opacity="0.14"/>
+
+  <path d="M 116 268 Q 230 255 360 210" fill="none" stroke="#facc15" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrow-yellow)"/>
+  <text x="360" y="160" text-anchor="middle" class="code">Head (x, y)</text>
+  <text x="165" y="232" text-anchor="middle" class="code">trailNodes[0..5]</text>
+
+  <rect x="50" y="295" width="420" height="135" rx="8" fill="#0f172a" stroke="#334155"/>
+  <text x="65" y="318" class="label-bold">수식 및 단계 (시간 복잡도: O(1))</text>
+  <text x="65" y="340" class="code">1. followSpeed = (24 - i * 2.2) * dt</text>
+  <text x="65" y="358" class="code">2. node[i].pos += (prev.pos - node[i].pos) * min(1, followSpeed)</text>
+  <text x="65" y="378" class="label">• 인덱스가 클수록 추적 속도가 느려져 관성 잔상 효과 발생</text>
+  <text x="65" y="398" class="label">• 본체는 16개 각도 샘플에 sin(3a+t) + cos(2a-1.4t) 파동 합성</text>
+  <text x="65" y="418" class="label">• 행렬 변환 순서: translate → rotate → skewX → scale(X+bulge, Y+bulge)</text>
+
+  <!-- Right: Damped Spring Eye Physics -->
+  <rect x="510" y="85" width="460" height="365" class="panel"/>
+  <text x="530" y="114" class="label-bold">② 독립 눈알 2D 감쇠 스프링 물리 (Damped Spring)</text>
+
+  <!-- Spring diagram -->
+  <circle cx="740" cy="205" r="56" fill="#0f766e" stroke="#2dd4bf" stroke-width="2"/>
+  <line x1="740" y1="140" x2="740" y2="270" stroke="#475569" stroke-dasharray="3,3"/>
+  <line x1="675" y1="205" x2="805" y2="205" stroke="#475569" stroke-dasharray="3,3"/>
+
+  <!-- Displaced eyes -->
+  <circle cx="755" cy="192" r="7" fill="#0f172a"/>
+  <circle cx="775" cy="192" r="7" fill="#0f172a"/>
+  <line x1="740" y1="205" x2="765" y2="192" stroke="#fb7185" stroke-width="2" marker-end="url(#arrow-pink)"/>
+  <text x="820" y="182" class="code" fill="#fb7185">offset (Δx, Δy)</text>
+  <text x="820" y="198" class="cls-text">k = 140 (복원력)</text>
+  <text x="820" y="214" class="cls-text">d = 11  (감쇠계수)</text>
+
+  <rect x="530" y="295" width="420" height="135" rx="8" fill="#0f172a" stroke="#334155"/>
+  <text x="545" y="318" class="label-bold">오일러 적분 물리 식 (시간 복잡도: O(1))</text>
+  <text x="545" y="340" class="code">1. ax = -140 * eyeOffsetX - 11 * eyeVelX</text>
+  <text x="545" y="358" class="code">2. eyeVelX += ax * dt;  eyeOffsetX += eyeVelX * dt</text>
+  <text x="545" y="378" class="label">• CHARGE 시 당기는 반대 방향으로 눈알 속도(eyeVel) 충격 부여</text>
+  <text x="545" y="398" class="label">• LAUNCH / WALL_STICK 시 진행 방향·충돌 벽 쪽으로 관성 쏠림</text>
+  <text x="545" y="418" class="label">• 복원력(-k·x)과 감쇠력(-d·v)에 의해 출렁이며 원위치로 수렴</text>
+</svg>

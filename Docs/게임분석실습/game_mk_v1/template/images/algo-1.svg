@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 620" width="1040" height="620">
+  <defs>
+    <style>
+      .bg { fill: #0f172a; }
+      .panel { fill: #1e293b; stroke: #334155; stroke-width: 1.5; rx: 10; }
+      .title { font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; font-size: 20px; font-weight: bold; fill: #f8fafc; }
+      .subtitle { font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; font-size: 13px; fill: #94a3b8; }
+      .cls-head { fill: #0f766e; }
+      .cls-head-mgr { fill: #1d4ed8; }
+      .cls-head-fx { fill: #6d28d9; }
+      .cls-body { fill: #1e293b; stroke: #475569; stroke-width: 1.5; }
+      .cls-name { font-family: 'Consolas', 'Malgun Gothic', sans-serif; font-size: 14px; font-weight: bold; fill: #ffffff; }
+      .cls-text { font-family: 'Consolas', 'Malgun Gothic', sans-serif; font-size: 11.5px; fill: #e2e8f0; }
+      .label { font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; font-size: 12px; fill: #cbd5e1; }
+      .label-bold { font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; font-size: 13px; font-weight: bold; fill: #f8fafc; }
+      .code { font-family: 'Consolas', monospace; font-size: 11.5px; fill: #5eead4; }
+      .badge { font-family: 'Consolas', sans-serif; font-size: 11px; font-weight: bold; fill: #0f172a; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8"/>
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2dd4bf"/>
+    </marker>
+    <marker id="arrow-pink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f472b6"/>
+    </marker>
+    <marker id="arrow-yellow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#facc15"/>
+    </marker>
+    <marker id="diamond" viewBox="0 0 14 10" refX="0" refY="5" markerWidth="10" markerHeight="8" orient="auto">
+      <path d="M 0 5 L 7 1 L 14 5 L 7 9 z" fill="#38bdf8"/>
+    </marker>
+  </defs>
+  <rect width="1040" height="620" class="bg"/>
+
+  <text x="30" y="38" class="title">알고리즘 1: 9단계 젤리 유한 상태 머신 (FSM) 전이 및 벽면 흡착 도약</text>
+  <text x="30" y="60" class="subtitle">입력(드래그 거리 비율), 속도 임계값(260 / 85), 벽면 충돌 및 쿨다운(0.28s)에 따른 결정적 상태 전이</text>
+
+  <!-- State Nodes -->
+  <!-- IDLE -->
+  <rect x="60" y="130" width="170" height="64" rx="12" fill="#064e3b" stroke="#4ade80" stroke-width="2"/>
+  <text x="145" y="157" text-anchor="middle" class="cls-name" fill="#4ade80">IDLE (대기 호흡)</text>
+  <text x="145" y="177" text-anchor="middle" class="cls-text">|diffX| &lt;= 16</text>
+
+  <!-- FLOW -->
+  <rect x="60" y="280" width="170" height="64" rx="12" fill="#134e4a" stroke="#2dd4bf" stroke-width="2"/>
+  <text x="145" y="307" text-anchor="middle" class="cls-name" fill="#2dd4bf">FLOW (흐물 이동)</text>
+  <text x="145" y="327" text-anchor="middle" class="cls-text">|diffX| &gt; 16</text>
+
+  <!-- CHARGE -->
+  <rect x="330" y="130" width="180" height="64" rx="12" fill="#713f12" stroke="#facc15" stroke-width="2"/>
+  <text x="420" y="157" text-anchor="middle" class="cls-name" fill="#facc15">CHARGE (탄성 응축)</text>
+  <text x="420" y="177" text-anchor="middle" class="cls-text">ratio &lt; 0.82</text>
+
+  <!-- OVERCHARGE -->
+  <rect x="330" y="280" width="180" height="64" rx="12" fill="#881337" stroke="#fb7185" stroke-width="2"/>
+  <text x="420" y="307" text-anchor="middle" class="cls-name" fill="#fb7185">OVERCHARGE (임계)</text>
+  <text x="420" y="327" text-anchor="middle" class="cls-text">ratio &gt;= 0.82 + 진동</text>
+
+  <!-- LAUNCH -->
+  <rect x="630" y="130" width="180" height="64" rx="12" fill="#0c4a6e" stroke="#38bdf8" stroke-width="2"/>
+  <text x="720" y="157" text-anchor="middle" class="cls-name" fill="#38bdf8">LAUNCH (가속 도약)</text>
+  <text x="720" y="177" text-anchor="middle" class="cls-text">speed &gt; 260</text>
+
+  <!-- WALL_STICK -->
+  <rect x="845" y="280" width="165" height="64" rx="12" fill="#831843" stroke="#f472b6" stroke-width="2"/>
+  <text x="927" y="307" text-anchor="middle" class="cls-name" fill="#f472b6">WALL_STICK</text>
+  <text x="927" y="327" text-anchor="middle" class="cls-text">0.24s 흡착 후 반사</text>
+
+  <!-- WOBBLE -->
+  <rect x="630" y="280" width="180" height="64" rx="12" fill="#4c1d95" stroke="#a78bfa" stroke-width="2"/>
+  <text x="720" y="307" text-anchor="middle" class="cls-name" fill="#a78bfa">WOBBLE (출렁임)</text>
+  <text x="720" y="327" text-anchor="middle" class="cls-text">85 &lt; speed &lt;= 260</text>
+
+  <!-- RECOVER -->
+  <rect x="330" y="450" width="180" height="64" rx="12" fill="#065f46" stroke="#34d399" stroke-width="2"/>
+  <text x="420" y="477" text-anchor="middle" class="cls-name" fill="#34d399">RECOVER (탄성 복구)</text>
+  <text x="420" y="497" text-anchor="middle" class="cls-text">speed &lt;= 85 (0.55s)</text>
+
+  <!-- SHATTER -->
+  <rect x="750" y="450" width="220" height="64" rx="12" fill="#7f1d1d" stroke="#ef4444" stroke-width="2"/>
+  <text x="860" y="477" text-anchor="middle" class="cls-name" fill="#ef4444">SHATTER (파편 분열)</text>
+  <text x="860" y="497" text-anchor="middle" class="cls-text">가시 충돌 (실드/무적 없음)</text>
+
+  <!-- Transitions -->
+  <!-- IDLE <-> FLOW -->
+  <line x1="125" y1="194" x2="125" y2="280" stroke="#2dd4bf" stroke-width="1.8" marker-end="url(#arrow-teal)"/>
+  <line x1="165" y1="280" x2="165" y2="194" stroke="#4ade80" stroke-width="1.8" marker-end="url(#arrow-teal)"/>
+
+  <!-- IDLE/FLOW -> CHARGE -->
+  <line x1="230" y1="162" x2="330" y2="162" stroke="#facc15" stroke-width="1.8" marker-end="url(#arrow-yellow)"/>
+  <text x="280" y="152" text-anchor="middle" class="cls-text">pointerDown</text>
+
+  <!-- CHARGE <-> OVERCHARGE -->
+  <line x1="400" y1="194" x2="400" y2="280" stroke="#fb7185" stroke-width="1.8" marker-end="url(#arrow-pink)"/>
+  <line x1="440" y1="280" x2="440" y2="194" stroke="#facc15" stroke-width="1.8" marker-end="url(#arrow-yellow)"/>
+
+  <!-- CHARGE -> IDLE (cancel) -->
+  <path d="M 330 142 L 230 142" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+  <text x="280" y="132" text-anchor="middle" class="cls-text">dist &lt;= 14</text>
+
+  <!-- CHARGE / OVERCHARGE -> LAUNCH -->
+  <line x1="510" y1="162" x2="630" y2="162" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="570" y="152" text-anchor="middle" class="cls-text">pointerUp</text>
+  <path d="M 510 300 L 570 300 L 570 175 L 630 175" fill="none" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- LAUNCH <-> WALL_STICK -->
+  <path d="M 810 162 L 927 162 L 927 280" fill="none" stroke="#f472b6" stroke-width="1.8" marker-end="url(#arrow-pink)"/>
+  <text x="875" y="152" text-anchor="middle" class="cls-text">좌우 벽 충돌</text>
+  <path d="M 895 280 L 895 182 L 810 182" fill="none" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <text x="855" y="232" text-anchor="middle" class="cls-text">0.24s 경과</text>
+
+  <!-- LAUNCH -> WOBBLE -->
+  <line x1="720" y1="194" x2="720" y2="280" stroke="#a78bfa" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <text x="672" y="242" class="cls-text">감속 (speed&lt;=260)</text>
+
+  <!-- WOBBLE -> RECOVER -->
+  <path d="M 720 344 L 720 482 L 510 482" fill="none" stroke="#34d399" stroke-width="1.8" marker-end="url(#arrow-teal)"/>
+  <text x="615" y="472" text-anchor="middle" class="cls-text">speed &lt;= 85</text>
+
+  <!-- RECOVER -> IDLE -->
+  <path d="M 330 482 L 145 482 L 145 194" fill="none" stroke="#4ade80" stroke-width="1.8" marker-end="url(#arrow-teal)"/>
+  <text x="235" y="472" text-anchor="middle" class="cls-text">트윈 완료 (0.55s)</text>
+
+  <!-- Footer Note -->
+  <rect x="60" y="545" width="910" height="48" rx="8" fill="#0f172a" stroke="#334155"/>
+  <text x="78" y="574" class="label">※ 오버레이 상태: 아이템 접촉 시 FSM 상태를 중단하지 않고 swallowTimer(0.42s) &amp; swallowBulge 트윈을 독립 병렬 실행 | 복잡도: O(1)</text>
+</svg>

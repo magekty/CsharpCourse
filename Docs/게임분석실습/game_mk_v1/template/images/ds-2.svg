@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" width="960" height="430">
+  <defs>
+    <style>
+      .bg { fill: #0f172a; }
+      .panel { fill: #1e293b; stroke: #334155; stroke-width: 1.5; rx: 10; }
+      .title { font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; font-size: 20px; font-weight: bold; fill: #f8fafc; }
+      .subtitle { font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; font-size: 13px; fill: #94a3b8; }
+      .cls-head { fill: #0f766e; }
+      .cls-head-mgr { fill: #1d4ed8; }
+      .cls-head-fx { fill: #6d28d9; }
+      .cls-body { fill: #1e293b; stroke: #475569; stroke-width: 1.5; }
+      .cls-name { font-family: 'Consolas', 'Malgun Gothic', sans-serif; font-size: 14px; font-weight: bold; fill: #ffffff; }
+      .cls-text { font-family: 'Consolas', 'Malgun Gothic', sans-serif; font-size: 11.5px; fill: #e2e8f0; }
+      .label { font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; font-size: 12px; fill: #cbd5e1; }
+      .label-bold { font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; font-size: 13px; font-weight: bold; fill: #f8fafc; }
+      .code { font-family: 'Consolas', monospace; font-size: 11.5px; fill: #5eead4; }
+      .badge { font-family: 'Consolas', sans-serif; font-size: 11px; font-weight: bold; fill: #0f172a; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8"/>
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2dd4bf"/>
+    </marker>
+    <marker id="arrow-pink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f472b6"/>
+    </marker>
+    <marker id="arrow-yellow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#facc15"/>
+    </marker>
+    <marker id="diamond" viewBox="0 0 14 10" refX="0" refY="5" markerWidth="10" markerHeight="8" orient="auto">
+      <path d="M 0 5 L 7 1 L 14 5 L 7 9 z" fill="#38bdf8"/>
+    </marker>
+  </defs>
+  <rect width="960" height="430" class="bg"/>
+
+  <text x="30" y="38" class="title">자료구조 2: 동적 엔티티 풀 배열 (obstacles, items, particles) 및 역순 제거</text>
+  <text x="30" y="60" class="subtitle">순방향 순회 시 splice()로 인한 인덱스 건너뛰기(Index Shift) 버그를 방지하는 역순 순회 구조</text>
+
+  <!-- Top: Forward bug vs Reverse safe -->
+  <rect x="30" y="85" width="900" height="175" class="panel"/>
+  <text x="50" y="114" class="label-bold">역순 순회 삭제 메커니즘: for (let i = arr.length - 1; i &gt;= 0; i--)</text>
+
+  <!-- Array boxes -->
+  <g transform="translate(60, 138)">
+    <rect x="0" y="0" width="130" height="54" rx="6" fill="#0f172a" stroke="#475569" stroke-width="1.5"/>
+    <text x="65" y="22" text-anchor="middle" class="code">index 0</text>
+    <text x="65" y="41" text-anchor="middle" class="cls-text">Obstacle (y=120)</text>
+
+    <rect x="150" y="0" width="130" height="54" rx="6" fill="#4c0519" stroke="#fb7185" stroke-width="2"/>
+    <text x="215" y="22" text-anchor="middle" class="code">index 1 [삭제대상]</text>
+    <text x="215" y="41" text-anchor="middle" class="cls-text">Obstacle (y=880 &gt; H)</text>
+
+    <rect x="300" y="0" width="130" height="54" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+    <text x="365" y="22" text-anchor="middle" class="code">index 2 [이미 처리]</text>
+    <text x="365" y="41" text-anchor="middle" class="cls-text">Obstacle (y=410)</text>
+
+    <rect x="450" y="0" width="130" height="54" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+    <text x="515" y="22" text-anchor="middle" class="code">index 3 [이미 처리]</text>
+    <text x="515" y="41" text-anchor="middle" class="cls-text">Obstacle (y=55)</text>
+
+    <!-- Arrows showing reverse scan -->
+    <path d="M 515 -10 Q 440 -26 365 -10" fill="none" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)"/>
+    <path d="M 365 -10 Q 290 -26 215 -10" fill="none" stroke="#fb7185" stroke-width="2" marker-end="url(#arrow-pink)"/>
+    <path d="M 215 -10 Q 140 -26 65 -10" fill="none" stroke="#4ade80" stroke-width="2" marker-end="url(#arrow-teal)"/>
+  </g>
+
+  <text x="675" y="158" class="label-bold" fill="#5eead4">왜 역순 순회를 사용하는가?</text>
+  <text x="675" y="180" class="label">• index 1을 splice(1, 1)로 제거하면</text>
+  <text x="675" y="198" class="label">  index 2, 3만 왼쪽으로 한 칸 당겨짐</text>
+  <text x="675" y="216" class="label">• 다음 루프 인덱스인 index 0은</text>
+  <text x="675" y="234" class="label">  위치 변화가 없어 누락 없이 검사 가능</text>
+
+  <!-- Bottom: 4 Active Collections summary -->
+  <rect x="30" y="278" width="210" height="125" class="panel"/>
+  <text x="48" y="305" class="label-bold" fill="#fb7185">obstacles[]</text>
+  <text x="48" y="327" class="cls-text">타입: Obstacle</text>
+  <text x="48" y="346" class="cls-text">조건: 충돌 또는 y &gt; H+60</text>
+  <text x="48" y="365" class="cls-text">갱신/삭제: O(N) / O(N)</text>
+
+  <rect x="260" y="278" width="210" height="125" class="panel"/>
+  <text x="278" y="305" class="label-bold" fill="#facc15">items[]</text>
+  <text x="278" y="327" class="cls-text">타입: CollectItem</text>
+  <text x="278" y="346" class="cls-text">조건: 획득 또는 y &gt; H+60</text>
+  <text x="278" y="365" class="cls-text">갱신/삭제: O(M) / O(M)</text>
+
+  <rect x="490" y="278" width="210" height="125" class="panel"/>
+  <text x="508" y="305" class="label-bold" fill="#38bdf8">flyingItems[]</text>
+  <text x="508" y="327" class="cls-text">타입: FlyingItem</text>
+  <text x="508" y="346" class="cls-text">조건: HUD 슬롯 도착 콜백</text>
+  <text x="508" y="365" class="cls-text">탐색/제거: indexOf + splice</text>
+
+  <rect x="720" y="278" width="210" height="125" class="panel"/>
+  <text x="738" y="305" class="label-bold" fill="#a78bfa">particles[]</text>
+  <text x="738" y="327" class="cls-text">타입: Particle</text>
+  <text x="738" y="346" class="cls-text">조건: life &lt;= 0 소멸</text>
+  <text x="738" y="365" class="cls-text">갱신/삭제: O(P) / O(P)</text>
+</svg>

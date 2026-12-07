@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Animation Lab Platformer - 애니메이션 비교 학습 게임</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Custom Scrollbar for DevTools Dark Theme */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #18181b; }
+        ::-webkit-scrollbar-thumb { background: #3f3f46; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #52525b; }
+        
+        body {
+            user-select: none;
+            background-color: #09090b;
+            color: #f4f4f5;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+
+        .canvas-container {
+            position: relative;
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.8);
+        }
+
+        /* Scanline Overlay effect for retro lab vibe */
+        .scanline-bg {
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
+            background-size: 100% 3px, 6px 100%;
+        }
+
+        .glass-panel {
+            background: rgba(24, 24, 27, 0.85);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(63, 63, 70, 0.5);
+        }
+    </style>
+</head>
+<body class="h-screen w-screen flex flex-col overflow-hidden">
+
+    <!-- TOP HEADER & MODE NAVIGATION -->
+    <header class="h-14 bg-zinc-900 border-b border-zinc-800 px-4 flex items-center justify-between z-20 shrink-0">
+        <div class="flex items-center space-x-3">
+            <div class="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center font-bold text-white shadow-lg shadow-indigo-500/30">
+                <i class="fa-solid fa-[#000] fa-cubes-stacked text-lg"></i>
+            </div>
+            <div>
+                <h1 class="text-base font-bold tracking-wide text-zinc-100 flex items-center gap-2">
+                    Animation Lab Platformer 
+                    <span class="text-xs bg-indigo-950 text-indigo-400 border border-indigo-700/50 px-2 py-0.5 rounded-full font-normal">v1.0 Education Edition</span>
+                </h1>
+            </div>
+        </div>
+
+        <!-- Mode Selector Toggles -->
+        <div class="flex items-center bg-zinc-950 p-1 rounded-xl border border-zinc-800 shadow-inner">
+            <button id="btn-sprite" onclick="switchMode('SPRITE')" class="mode-btn px-4 py-1.5 rounded-lg text-xs font-semibold tracking-wider transition-all duration-200 flex items-center gap-1.5 bg-indigo-600 text-white shadow-md">
+                <i class="fa-solid fa-film"></i> SPRITE
+            </button>
+            <button id="btn-tween" onclick="switchMode('TWEEN')" class="mode-btn px-4 py-1.5 rounded-lg text-xs font-semibold tracking-wider transition-all duration-200 flex items-center gap-1.5 text-zinc-400 hover:text-white">
+                <i class="fa-solid fa-bezier-curve"></i> TWEEN
+            </button>
+            <button id="btn-spine" onclick="switchMode('SPINE')" class="mode-btn px-4 py-1.5 rounded-lg text-xs font-semibold tracking-wider transition-all duration-200 flex items-center gap-1.5 text-zinc-400 hover:text-white">
+                <i class="fa-solid fa-bone"></i> SPINE
+            </button>
+            <div class="w-px h-4 bg-zinc-800 mx-1"></div>
+            <button id="btn-compare" onclick="switchMode('COMPARE')" class="mode-btn px-4 py-1.5 rounded-lg text-xs font-bold tracking-wider transition-all duration-200 flex items-center gap-1.5 text-amber-400 hover:bg-amber-400/10 border border-amber-400/30">
+                <i class="fa-solid fa-columns"></i> COMPARE ALL
+            </button>
+        </div>
+
+        <!-- Quick Info / Status -->
+        <div class="flex items-center space-x-4 text-xs">
+            <div class="flex items-center gap-2 text-zinc-400 bg-zinc-800/60 px-3 py-1.5 rounded-lg border border-zinc-700/40">
+                <span>FPS: <strong id="fps-counter" class="text-emerald-400 font-mono">60</strong></span>
+                <span class="text-zinc-600">|</span>
+                <span>State: <strong id="state-display" class="text-indigo-400 font-mono">IDLE</strong></span>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN MAIN LAYOUT (GAME VIEWPORT + RIGHT INSPECTOR PANEL) -->
+    <div class="flex-1 flex overflow-hidden relative">
+        
+        <!-- MAIN GAME VIEWPORT CANVAS -->
+        <div class="flex-1 relative bg-zinc-950 flex flex-col justify-between overflow-hidden canvas-container">
+            <!-- Canvas Rendering Target -->
+            <div id="canvas-wrapper" class="w-full flex-1 relative flex items-center justify-center overflow-hidden">
+                <canvas id="gameCanvas" class="w-full h-full block"></canvas>
+
+                <!-- Comparison Triple Canvas View Overlay (Hidden by Default) -->
+                <div id="compare-overlay" class="hidden absolute inset-0 bg-zinc-950/95 grid grid-cols-3 gap-2 p-4 z-10">
+                    <!-- Sprite View -->
+                    <div class="flex flex-col bg-zinc-900 border border-zinc-800 rounded-xl overflow-hidden shadow-2xl">
+                        <div class="bg-zinc-800/80 px-3 py-2 text-xs font-bold text-indigo-400 border-b border-zinc-700 flex justify-between items-center">
+                            <span><i class="fa-solid fa-film mr-1"></i> SPRITE ANIMATION</span>
+                            <span class="text-[10px] text-zinc-400 font-normal">Frame Step</span>
+                        </div>
+                        <div class="flex-1 relative flex items-center justify-center bg-zinc-950">
+                            <canvas id="compareSpriteCanvas" class="w-full h-full"></canvas>
+                        </div>
+                        <div class="p-2 bg-zinc-900 border-t border-zinc-800 text-[11px] text-zinc-400">
+                            특징: 프레임 시퀀스 개별 교체, 도트/픽셀 감성
+                        </div>
+                    </div>
+                    <!-- Tween View -->
+                    <div class="flex flex-col bg-zinc-900 border border-zinc-800 rounded-xl overflow-hidden shadow-2xl">
+                        <div class="bg-zinc-800/80 px-3 py-2 text-xs font-bold text-cyan-400 border-b border-zinc-700 flex justify-between items-center">
+                            <span><i class="fa-solid fa-bezier-curve mr-1"></i> TWEEN ANIMATION</span>
+                            <span class="text-[10px] text-zinc-400 font-normal">Math Interpolation</span>
+                        </div>
+                        <div class="flex-1 relative flex items-center justify-center bg-zinc-950">
+                            <canvas id="compareTweenCanvas" class="w-full h-full"></canvas>
+                        </div>
+                        <div class="p-2 bg-zinc-900 border-t border-zinc-800 text-[11px] text-zinc-400">
+                            특징: 위치/크기/회전 보간 (Squash & Stretch)
+                        </div>
+                    </div>
+                    <!-- Spine View -->
+                    <div class="flex flex-col bg-zinc-900 border border-zinc-800 rounded-xl overflow-hidden shadow-2xl">
+                        <div class="bg-zinc-800/80 px-3 py-2 text-xs font-bold text-emerald-400 border-b border-zinc-700 flex justify-between items-center">
+                            <span><i class="fa-solid fa-bone mr-1"></i> SPINE (SKELETAL)</span>
+                            <span class="text-[10px] text-zinc-400 font-normal">FK Bone Rigging</span>
+                        </div>
+                        <div class="flex-1 relative flex items-center justify-center bg-zinc-950">
+                            <canvas id="compareSpineCanvas" class="w-full h-full"></canvas>
+                        </div>
+                        <div class="p-2 bg-zinc-900 border-t border-zinc-800 text-[11px] text-zinc-400">
+                            특징: 계층적 관절 구조 (Forward Kinematics)
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Floating Game HUD & Controls Guide -->
+            <div class="absolute bottom-4 left-4 right-4 flex items-center justify-between pointer-events-none z-10">
+                <div class="glass-panel px-4 py-2.5 rounded-xl flex items-center gap-4 text-xs font-medium text-zinc-300 pointer-events-auto border border-zinc-700/50 shadow-xl">
+                    <div class="flex items-center gap-1.5"><span class="bg-zinc-800 border border-zinc-600 px-1.5 py-0.5 rounded text-[10px] font-mono">A</span><span class="bg-zinc-800 border border-zinc-600 px-1.5 py-0.5 rounded text-[10px] font-mono">D</span> / <span class="bg-zinc-800 border border-zinc-600 px-1.5 py-0.5 rounded text-[10px] font-mono">←</span><span class="bg-zinc-800 border border-zinc-600 px-1.5 py-0.5 rounded text-[10px] font-mono">→</span> 이동</div>
+                    <div class="flex items-center gap-1.5"><span class="bg-zinc-800 border border-zinc-600 px-1.5 py-0.5 rounded text-[10px] font-mono">W</span> / <span class="bg-zinc-800 border border-zinc-600 px-1.5 py-0.5 rounded text-[10px] font-mono">↑</span> / <span class="bg-zinc-800 border border-zinc-600 px-1.5 py-0.5 rounded text-[10px] font-mono">Space</span> 점프</div>
+                    <div class="flex items-center gap-1.5"><span class="bg-zinc-800 border border-zinc-600 px-1.5 py-0.5 rounded text-[10px] font-mono">J</span> / <span class="bg-zinc-800 border border-zinc-600 px-1.5 py-0.5 rounded text-[10px] font-mono">Z</span> 공격</div>
+                    <div class="flex items-center gap-1.5"><span class="bg-zinc-800 border border-zinc-600 px-1.5 py-0.5 rounded text-[10px] font-mono">K</span> / <span class="bg-zinc-800 border border-zinc-600 px-1.5 py-0.5 rounded text-[10px] font-mono">X</span> 피격 테스트</div>
+                </div>
+
+                <div class="glass-panel px-4 py-2.5 rounded-xl flex items-center gap-3 text-xs text-zinc-300 pointer-events-auto border border-zinc-700/50 shadow-xl">
+                    <span class="flex items-center gap-1 text-amber-400 font-bold"><i class="fa-solid fa-coins"></i> 코인: <span id="coin-counter">0</span></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT SIDEBAR: LEARNING & DEBUG PANEL -->
+        <aside class="w-96 bg-zinc-900 border-l border-zinc-800 flex flex-col shrink-0 overflow-y-auto">
+            
+            <!-- Tab Header -->
+            <div class="flex bg-zinc-950 border-b border-zinc-800 p-1 text-xs font-semibold">
+                <button id="tab-btn-inspector" onclick="switchTab('inspector')" class="flex-1 py-2 text-center rounded-lg bg-zinc-800 text-indigo-400">
+                    <i class="fa-solid fa-sliders mr-1"></i> 실시간 제어
+                </button>
+                <button id="tab-btn-learning" onclick="switchTab('learning')" class="flex-1 py-2 text-center rounded-lg text-zinc-400 hover:text-white">
+                    <i class="fa-solid fa-book-open mr-1"></i> 원리 및 비교
+                </button>
+            </div>
+
+            <!-- TAB 1: REAL-TIME INSPECTOR & DEBUG CONTROLLER -->
+            <div id="tab-content-inspector" class="p-4 space-y-5">
+                
+                <!-- Current Active Mode Overview Card -->
+                <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-3.5 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs text-zinc-400 font-semibold tracking-wide">ACTIVE MODE</span>
+                        <span id="active-mode-badge" class="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-500/20 text-indigo-400 border border-indigo-500/40">SPRITE</span>
+                    </div>
+                    <div id="mode-short-desc" class="text-xs text-zinc-300 leading-relaxed font-normal">
+                        스프라이트 시트 기반 이미지 프레임을 빠르게 교체하여 애니메이션을 표현합니다.
+                    </div>
+                </div>
+
+                <!-- Live State Override Manual Controls -->
+                <div class="space-y-2">
+                    <label class="text-xs font-bold text-zinc-400 uppercase tracking-wider block">강제 애니메이션 재생</label>
+                    <div class="grid grid-cols-4 gap-1.5">
+                        <button onclick="forceState('IDLE')" class="px-2 py-1.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs rounded-lg border border-zinc-700 font-medium">Idle</button>
+                        <button onclick="forceState('RUN')" class="px-2 py-1.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs rounded-lg border border-zinc-700 font-medium">Run</button>
+                        <button onclick="forceState('JUMP')" class="px-2 py-1.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs rounded-lg border border-zinc-700 font-medium">Jump</button>
+                        <button onclick="forceState('ATTACK')" class="px-2 py-1.5 bg-indigo-950 hover:bg-indigo-900 text-indigo-300 text-xs rounded-lg border border-indigo-700/60 font-medium">Attack</button>
+                    </div>
+                </div>
+
+                <!-- Global Playback Speed & Controls -->
+                <div class="space-y-3 bg-zinc-950/60 border border-zinc-800 p-3 rounded-xl">
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="text-zinc-400 font-medium">재생 속도 (Speed Scale)</span>
+                        <span id="speed-val" class="font-mono text-indigo-400 font-bold">1.0x</span>
+                    </div>
+                    <input id="speed-slider" type="range" min="0.1" max="3.0" step="0.1" value="1.0" oninput="updateSpeed(this.value)" class="w-full accent-indigo-500 h-1.5 bg-zinc-800 rounded-lg appearance-none cursor-pointer">
+
+                    <div class="flex items-center justify-between pt-1">
+                        <button id="btn-pause" onclick="togglePause()" class="px-3 py-1.5 bg-zinc-800 hover:bg-zinc-700 text-xs text-zinc-200 rounded-lg flex items-center gap-1.5">
+                            <i class="fa-solid fa-pause text-amber-400"></i> 일시정지
+                        </button>
+                        <button onclick="resetAnimation()" class="px-3 py-1.5 bg-zinc-800 hover:bg-zinc-700 text-xs text-zinc-200 rounded-lg flex items-center gap-1.5">
+                            <i class="fa-solid fa-rotate-left text-zinc-400"></i> 애니메이션 리셋
+                        </button>
+                    </div>
+                </div>
+
+                <!-- MODE SPECIFIC PARAMETERS & VISUAL DEBUG INSPECTOR -->
+                <div class="space-y-3">
+                    <h3 class="text-xs font-bold text-zinc-400 uppercase tracking-wider flex items-center gap-1.5">
+                        <i class="fa-solid fa-microscope text-indigo-400"></i> 실시간 시각화 파라미터
+                    </h3>
+
+                    <!-- SPRITE SPECIFIC PARAMS -->
+                    <div id="inspector-sprite-params" class="space-y-3 bg-zinc-950 border border-zinc-800 p-3 rounded-xl">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="text-zinc-400">Sprite FPS (프레임 속도)</span>
+                            <span id="sprite-fps-val" class="font-mono text-indigo-400 font-bold">12 FPS</span>
+                        </div>
+                        <input type="range" min="2" max="24" step="1" value="12" oninput="updateSpriteFPS(this.value)" class="w-full accent-indigo-500 h-1.5 bg-zinc-800 rounded-lg appearance-none cursor-pointer">
+
+                        <div class="pt-2">
+                            <div class="text-[11px] text-zinc-400 mb-1">스프라이트 프레임 시트 뷰어</div>
+                            <!-- Live Frame Strip Visualizer -->
+                            <div id="sprite-frame-strip" class="flex gap-1 overflow-x-auto p-1.5 bg-zinc-900 border border-zinc-800 rounded-lg">
+                                <!-- Dynamic Frame Thumbnails rendered via JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TWEEN SPECIFIC PARAMS -->
+                    <div id="inspector-tween-params" class="hidden space-y-3 bg-zinc-950 border border-zinc-800 p-3 rounded-xl">
+                        <div class="space-y-1 text-xs">
+                            <span class="text-zinc-400 block">이징 함수 (Easing Function)</span>
+                            <select id="tween-easing-select" onchange="updateTweenEasing(this.value)" class="w-full bg-zinc-900 border border-zinc-700 text-zinc-200 text-xs rounded-lg p-2 focus:outline-none">
+                                <option value="easeInOutSine">Sine (부드러움)</option>
+                                <option value="easeInOutQuad">Quad (가속/감속)</option>
+                                <option value="easeOutElastic">Elastic (탄성 스쿼시)</option>
+                                <option value="easeOutBounce">Bounce (바운스)</option>
+                            </select>
+                        </div>
+                        
+                        <!-- Live Math Interpolation Monitors -->
+                        <div class="bg-zinc-900 p-2.5 rounded-lg border border-zinc-800 space-y-1.5 text-[11px] font-mono">
+                            <div class="flex justify-between">
+                                <span class="text-zinc-500">Scale X/Y:</span>
+                                <span id="tween-scale-val" class="text-cyan-400">1.00 / 1.00</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-zinc-500">Rotation (Deg):</span>
+                                <span id="tween-rot-val" class="text-cyan-400">0.0°</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-zinc-500">OffsetY:</span>
+                                <span id="tween-y-val" class="text-cyan-400">0.0px</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SPINE SPECIFIC PARAMS -->
+                    <div id="inspector-spine-params" class="hidden space-y-3 bg-zinc-950 border border-zinc-800 p-3 rounded-xl">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="text-zinc-400">Bone 와이어프레임 디버그</span>
+                            <input type="checkbox" id="spine-bone-toggle" checked onchange="toggleSpineBones(this.checked)" class="accent-emerald-500 w-4 h-4 rounded cursor-pointer">
+                        </div>
+                        <div class="bg-zinc-900 p-2.5 rounded-lg border border-zinc-800 space-y-1 text-[11px]">
+                            <div class="flex justify-between font-semibold text-emerald-400">
+                                <span>계층적 본 (Skeletal FK)</span>
+                                <span>9 Joint Slots</span>
+                            </div>
+                            <div class="text-[10px] text-zinc-400">Root → Pelvis → Torso → Head / Arms / Legs</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: EDUCATIONAL COMPARISON & ARCHITECTURE INFO -->
+            <div id="tab-content-learning" class="hidden p-4 space-y-5">
+                
+                <!-- Detailed Mode Architecture Guide -->
+                <div class="space-y-3">
+                    <h3 class="text-xs font-bold text-indigo-400 uppercase tracking-wider flex items-center gap-1.5">
+                        <i class="fa-solid fa-graduation-cap"></i> <span id="learn-title">Sprite Animation 원리</span>
+                    </h3>
+                    <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-3.5 space-y-2 text-xs leading-relaxed">
+                        <div>
+                            <span class="text-zinc-400 font-semibold block mb-1">■ 동작 원리</span>
+                            <p id="learn-principle" class="text-zinc-300">정지된 개별 이미지를 프레임 단위로 빠르게 교체하여 착시를 일으키는 클래식 2D 기법.</p>
+                        </div>
+                        <div class="pt-2 border-t border-zinc-800/80">
+                            <span class="text-emerald-400 font-semibold block mb-1">✔ 장점</span>
+                            <p id="learn-pros" class="text-zinc-300">원화가의 아티스틱한 표현을 100% 반영할 수 있으며 프레임별 독특한 픽셀 그래픽 구현 가능.</p>
+                        </div>
+                        <div class="pt-2 border-t border-zinc-800/80">
+                            <span class="text-rose-400 font-semibold block mb-1">✖ 단점 및 한계</span>
+                            <p id="learn-cons" class="text-zinc-300">애니메이션이 많아질수록 스프라이트 시트 텍스처 용량이 비례하여 커지며 부드러운 보간이 불가능.</p>
+                        </div>
+                        <div class="pt-2 border-t border-zinc-800/80">
+                            <span class="text-amber-400 font-semibold block mb-1">🎮 대표 활용 사례</span>
+                            <p id="learn-usecases" class="text-zinc-300">메탈슬러그, 레트로 픽셀 플랫폼 및 2D 격투 게임.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3-WAY COMPARISON MATRIX TABLE -->
+                <div class="space-y-2">
+                    <h3 class="text-xs font-bold text-zinc-400 uppercase tracking-wider">3가지 방식 비교표</h3>
+                    <div class="overflow-hidden border border-zinc-800 rounded-xl bg-zinc-950">
+                        <table class="w-full text-left text-[11px] text-zinc-300 border-collapse">
+                            <thead>
+                                <tr class="bg-zinc-900 border-b border-zinc-800 text-zinc-400 font-semibold">
+                                    <th class="p-2 border-r border-zinc-800">항목</th>
+                                    <th class="p-2 border-r border-zinc-800 text-indigo-400">Sprite</th>
+                                    <th class="p-2 border-r border-zinc-800 text-cyan-400">Tween</th>
+                                    <th class="p-2 text-emerald-400">Spine</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-zinc-800/60 font-normal">
+                                <tr>
+                                    <td class="p-2 border-r border-zinc-800 bg-zinc-900/40 font-medium text-zinc-400">구현 원리</td>
+                                    <td class="p-2 border-r border-zinc-800">프레임 교체</td>
+                                    <td class="p-2 border-r border-zinc-800">속성값 보간</td>
+                                    <td class="p-2">본 기반 변형</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-2 border-r border-zinc-800 bg-zinc-900/40 font-medium text-zinc-400">관절 표현</td>
+                                    <td class="p-2 border-r border-zinc-800 text-rose-400">제한적</td>
+                                    <td class="p-2 border-r border-zinc-800 text-amber-400">단순 결합</td>
+                                    <td class="p-2 text-emerald-400">우수 (FK/IK)</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-2 border-r border-zinc-800 bg-zinc-900/40 font-medium text-zinc-400">용량 효율</td>
+                                    <td class="p-2 border-r border-zinc-800 text-rose-400">크림 (텍스처)</td>
+                                    <td class="p-2 border-r border-zinc-800 text-emerald-400">최상 (코드)</td>
+                                    <td class="p-2 text-indigo-400">우수 (데이터)</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-2 border-r border-zinc-800 bg-zinc-900/40 font-medium text-zinc-400">재생 부드러움</td>
+                                    <td class="p-2 border-r border-zinc-800">FPS 의존</td>
+                                    <td class="p-2 border-r border-zinc-800 text-emerald-400">60 FPS 실시간</td>
+                                    <td class="p-2 text-emerald-400">60 FPS 실시간</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+
+        </aside>
+    </div>
+
+    <!-- MAIN GAME & ANIMATION LOGIC SCRIPT -->
+    <script>
+        /**
+         * ============================================================================
+         * 1. GLOBAL GAME ENGINE & STATE ARCHITECTURE
+         * ============================================================================
+         */
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Comparison Canvases
+        const compSpriteCanvas = document.getElementById('compareSpriteCanvas');
+        const compTweenCanvas = document.getElementById('compareTweenCanvas');
+        const compSpineCanvas = document.getElementById('compareSpineCanvas');
+        
+        let compCtxSprite, compCtxTween, compCtxSpine;
+
+        // Decoupled Game Logic State (Decoupled from render mode!)
+        const gameState = {
+            player: {
+                x: 150,
+                y: 300,
+                vx: 0,
+                vy: 0,
+                width: 40,
+                height: 60,
+                isGrounded: false,
+                facingRight: true,
+                action: 'IDLE', // IDLE, RUN, JUMP, FALL, ATTACK, HIT, DEATH
+                coins: 0,
+                attackTimer: 0,
+                hitTimer: 0
+            },
+            camera: { x: 0, y: 0 },
+            gravity: 0.5,
+            keys: {},
+            activeMode: 'SPRITE', // SPRITE, TWEEN, SPINE, COMPARE
+            playbackSpeed: 1.0,
+            isPaused: false
+        };
+
+        // Platform & World Level Data
+        const level = {
+            width: 2400,
+            height: 800,
+            platforms: [
+                { x: 0, y: 550, w: 2400, h: 100 }, // Floor
+                { x: 300, y: 430, w: 180, h: 20 },
+                { x: 550, y: 340, w: 160, h: 20 },
+                { x: 800, y: 440, w: 200, h: 20 },
+                { x: 1100, y: 330, w: 220, h: 20 },
+                { x: 1450, y: 420, w: 180, h: 20 },
+                { x: 1750, y: 310, w: 200, h: 20 }
+            ],
+            coins: [
+                { x: 350, y: 390, collected: false },
+                { x: 400, y: 390, collected: false },
+                { x: 600, y: 300, collected: false },
+                { x: 850, y: 400, collected: false },
+                { x: 1200, y: 290, collected: false },
+                { x: 1800, y: 270, collected: false }
+            ],
+            spikes: [
+                { x: 700, y: 530, w: 60, h: 20 },
+                { x: 1350, y: 530, w: 80, h: 20 }
+            ]
+        };
+
+        /**
+         * ============================================================================
+         * 2. PROCEDURAL CHARACTER ARTWORK GENERATOR
+         * Vector/Canvas drawing utilities for shared character features
+         * ============================================================================
+         */
+        const CharacterGraphics = {
+            // Draws Head with helmet/visor
+            drawHead(ctx, x, y, size = 16) {
+                ctx.save();
+                ctx.translate(x, y);
+                // Head base
+                ctx.fillStyle = '#6366f1'; // Indigo 500
+                ctx.beginPath();
+                ctx.arc(0, 0, size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = '#312e81';
+                ctx.stroke();
+
+                // Visor / Face
+                ctx.fillStyle = '#38bdf8'; // Sky blue visor
+                ctx.beginPath();
+                ctx.ellipse(size * 0.3, -size * 0.1, size * 0.4, size * 0.25, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            },
+
+            // Draws Torso Body
+            drawTorso(ctx, x, y, w = 22, h = 28) {
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.fillStyle = '#4f46e5';
+                ctx.beginPath();
+                ctx.roundRect(-w/2, -h/2, w, h, 6);
+                ctx.fill();
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = '#312e81';
+                ctx.stroke();
+                
+                // Chest emblem
+                ctx.fillStyle = '#f59e0b';
+                ctx.fillRect(-w/4, -h/4, w/2, 4);
+                ctx.restore();
+            },
+
+            // Draws Limb (Arm or Leg Segment)
+            drawLimb(ctx, x1, y1, x2, y2, color = '#4338ca', width = 6) {
+                ctx.save();
+                ctx.strokeStyle = color;
+                ctx.lineWidth = width;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(x1, y1);
+                ctx.lineTo(x2, y2);
+                ctx.stroke();
+                ctx.restore();
+            },
+
+            // Draws Sword for Attack Animation
+            drawSword(ctx, x, y, angle = 0) {
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.rotate(angle);
+                ctx.fillStyle = '#e2e8f0';
+                ctx.beginPath();
+                ctx.moveTo(0, -3);
+                ctx.lineTo(30, -1);
+                ctx.lineTo(35, 0);
+                ctx.lineTo(30, 1);
+                ctx.lineTo(0, 3);
+                ctx.closePath();
+                ctx.fill();
+                ctx.fillStyle = '#b91c1c';
+                ctx.fillRect(-6, -4, 6, 8);
+                ctx.restore();
+            }
+        };
+
+        /**
+         * ============================================================================
+         * 3. POLYMORPHIC ANIMATION CONTROLLERS (SPRITE, TWEEN, SPINE)
+         * ============================================================================
+         */
+
+        // Base Interface Class
+        class AnimationControllerBase {
+            constructor() {
+                this.currentAnim = 'IDLE';
+                this.time = 0;
+            }
+            play(animName) { this.currentAnim = animName; }
+            setSpeed(speed) {}
+            update(dt) { this.time += dt * gameState.playbackSpeed; }
+            render(ctx, x, y, facingRight) {}
+        }
+
+        /* ----------------------------------------------------------------------------
+         * A. SPRITE ANIMATION CONTROLLER (Frame-based Procedural Sprite Sheet System)
+         * ---------------------------------------------------------------------------- */
+        class SpriteAnimationController extends AnimationControllerBase {
+            constructor() {
+                super();
+                this.fps = 12;
+                this.frameTime = 0;
+                this.currentFrame = 0;
+                
+                // Pre-bake frame canvas buffer for high performance
+                this.frames = {
+                    IDLE: [0, 1, 2, 1],
+                    RUN: [0, 1, 2, 3, 4, 5],
+                    JUMP: [0, 1],
+                    ATTACK: [0, 1, 2],
+                    HIT: [0, 1]
+                };
+
+                this.generateSpriteSheetCache();
+            }
+
+            // Bake sprite keyframe vectors into canvas frame strips
+            generateSpriteSheetCache() {
+                this.bakedFrames = {};
+                const actions = ['IDLE', 'RUN', 'JUMP', 'ATTACK', 'HIT'];
+                
+                actions.forEach(action => {
+                    this.bakedFrames[action] = [];
+                    const frameCount = 6;
+                    for (let f = 0; f < frameCount; f++) {
+                        const offCanvas = document.createElement('canvas');
+                        offCanvas.width = 60;
+                        offCanvas.height = 70;
+                        const octx = offCanvas.getContext('2d');
+                        
+                        octx.translate(30, 45);
+                        const progress = f / frameCount;
+
+                        if (action === 'IDLE') {
+                            const breath = Math.sin(progress * Math.PI * 2) * 2;
+                            CharacterGraphics.drawLimb(octx, -8, 0, -8, 18, '#3730a3', 6);
+                            CharacterGraphics.drawLimb(octx, 8, 0, 8, 18, '#3730a3', 6);
+                            CharacterGraphics.drawTorso(octx, 0, -10 + breath, 20, 26);
+                            CharacterGraphics.drawHead(octx, 0, -28 + breath);
+                        } else if (action === 'RUN') {
+                            const legAngle = Math.sin(progress * Math.PI * 2) * 15;
+                            CharacterGraphics.drawLimb(octx, 0, 0, -legAngle, 18, '#3730a3', 6);
+                            CharacterGraphics.drawLimb(octx, 0, 0, legAngle, 18, '#3730a3', 6);
+                            CharacterGraphics.drawTorso(octx, 0, -10, 20, 26);
+                            CharacterGraphics.drawHead(octx, 0, -28);
+                        } else if (action === 'JUMP') {
+                            CharacterGraphics.drawLimb(octx, -6, 0, -12, 12, '#3730a3', 6);
+                            CharacterGraphics.drawLimb(octx, 6, 0, 12, 12, '#3730a3', 6);
+                            CharacterGraphics.drawTorso(octx, 0, -12, 20, 26);
+                            CharacterGraphics.drawHead(octx, 0, -30);
+                        } else if (action === 'ATTACK') {
+                            CharacterGraphics.drawLimb(octx, -6, 0, -6, 18, '#3730a3', 6);
+                            CharacterGraphics.drawLimb(octx, 6, 0, 8, 18, '#3730a3', 6);
+                            CharacterGraphics.drawTorso(octx, 0, -10, 20, 26);
+                            CharacterGraphics.drawHead(octx, 0, -28);
+                            CharacterGraphics.drawSword(octx, 10, -15, (progress - 0.5) * Math.PI);
+                        } else if (action === 'HIT') {
+                            octx.fillStyle = '#ef4444';
+                            CharacterGraphics.drawTorso(octx, (Math.random()-0.5)*6, -10, 20, 26);
+                            CharacterGraphics.drawHead(octx, (Math.random()-0.5)*6, -28);
+                        }
+                        this.bakedFrames[action].push(offCanvas);
+                    }
+                });
+                
+                this.updateFrameStripUI();
+            }
+
+            updateFrameStripUI() {
+                const stripContainer = document.getElementById('sprite-frame-strip');
+                if (!stripContainer) return;
+                stripContainer.innerHTML = '';
+                const frames = this.bakedFrames[this.currentAnim] || this.bakedFrames['IDLE'];
+                frames.forEach((fCanvas, idx) => {
+                    const img = document.createElement('img');
+                    img.src = fCanvas.toDataURL();
+                    img.className = `w-8 h-8 rounded border ${idx === this.currentFrame ? 'border-indigo-500 bg-indigo-950' : 'border-zinc-800 bg-zinc-950'}`;
+                    stripContainer.appendChild(img);
+                });
+            }
+
+            update(dt) {
+                if (gameState.isPaused) return;
+                super.update(dt);
+                this.frameTime += dt * gameState.playbackSpeed;
+                const interval = 1 / this.fps;
+                if (this.frameTime >= interval) {
+                    this.frameTime -= interval;
+                    const frames = this.bakedFrames[this.currentAnim] || this.bakedFrames['IDLE'];
+                    this.currentFrame = (this.currentFrame + 1) % frames.length;
+                    
+                    // Highlight Active Frame strip thumbnail
+                    const strip = document.getElementById('sprite-frame-strip');
+                    if (strip && strip.children[this.currentFrame]) {
+                        Array.from(strip.children).forEach((c, idx) => {
+                            c.className = `w-8 h-8 rounded border ${idx === this.currentFrame ? 'border-indigo-500 bg-indigo-950 shadow' : 'border-zinc-800 bg-zinc-950'}`;
+                        });
+                    }
+                }
+            }
+
+            render(targetCtx, x, y, facingRight) {
+                targetCtx.save();
+                targetCtx.translate(x, y);
+                if (!facingRight) targetCtx.scale(-1, 1);
+
+                const frames = this.bakedFrames[this.currentAnim] || this.bakedFrames['IDLE'];
+                const frameImg = frames[this.currentFrame % frames.length];
+                targetCtx.drawImage(frameImg, -30, -50);
+                
+                targetCtx.restore();
+            }
+        }
+
+        /* ----------------------------------------------------------------------------
+         * B. TWEEN ANIMATION CONTROLLER (Property Interpolation Engine: Scale, Rot, Pos)
+         * ---------------------------------------------------------------------------- */
+        class TweenAnimationController extends AnimationControllerBase {
+            constructor() {
+                super();
+                this.easingFunc = 'easeInOutSine';
+            }
+
+            // Math Easing Calculations
+            ease(t) {
+                if (this.easingFunc === 'easeInOutQuad') return t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
+                if (this.easingFunc === 'easeOutElastic') return Math.sin(-13 * (t + 1) * Math.PI / 2) * Math.pow(2, -10 * t) + 1;
+                if (this.easingFunc === 'easeOutBounce') {
+                    const n1 = 7.5625, d1 = 2.75;
+                    if (t < 1 / d1) return n1 * t * t;
+                    else if (t < 2 / d1) return n1 * (t -= 1.5 / d1) * t + 0.75;
+                    else if (t < 2.5 / d1) return n1 * (t -= 2.25 / d1) * t + 0.9375;
+                    else return n1 * (t -= 2.625 / d1) * t + 0.984375;
+                }
+                // Default Sine
+                return -(Math.cos(Math.PI * t) - 1) / 2;
+            }
+
+            render(targetCtx, x, y, facingRight) {
+                targetCtx.save();
+                targetCtx.translate(x, y);
+                if (!facingRight) targetCtx.scale(-1, 1);
+
+                let scaleX = 1.0, scaleY = 1.0, rot = 0, offsetY = 0;
+                const t = (Math.sin(this.time * 6) + 1) / 2; // Normalized 0..1 pulse
+                const easedT = this.ease(t);
+
+                if (this.currentAnim === 'IDLE') {
+                    // Subtle breathing squash & stretch
+                    scaleY = 1.0 + easedT * 0.08;
+                    scaleX = 1.0 - easedT * 0.05;
+                    offsetY = -easedT * 3;
+                } else if (this.currentAnim === 'RUN') {
+                    // Dynamic body tilt and stride squash
+                    rot = Math.sin(this.time * 12) * 0.15;
+                    scaleY = 0.95 + Math.abs(Math.sin(this.time * 12)) * 0.1;
+                    offsetY = -Math.abs(Math.sin(this.time * 12)) * 8;
+                } else if (this.currentAnim === 'JUMP') {
+                    // Vertical stretch
+                    scaleY = 1.25;
+                    scaleX = 0.8;
+                    offsetY = -5;
+                } else if (this.currentAnim === 'ATTACK') {
+                    rot = -0.3 + easedT * 0.6;
+                    scaleX = 1.2;
+                } else if (this.currentAnim === 'HIT') {
+                    rot = (Math.random() - 0.5) * 0.4;
+                    targetCtx.filter = 'brightness(2) sepia(1) hue-rotate(-50deg)';
+                }
+
+                // Update DevTools Inspector readout
+                if (gameState.activeMode === 'TWEEN') {
+                    document.getElementById('tween-scale-val').innerText = `${scaleX.toFixed(2)} / ${scaleY.toFixed(2)}`;
+                    document.getElementById('tween-rot-val').innerText = `${(rot * 180 / Math.PI).toFixed(1)}°`;
+                    document.getElementById('tween-y-val').innerText = `${offsetY.toFixed(1)}px`;
+                }
+
+                targetCtx.translate(0, offsetY);
+                targetCtx.scale(scaleX, scaleY);
+                targetCtx.rotate(rot);
+
+                // Draw Composite Character
+                CharacterGraphics.drawLimb(targetCtx, -8, 0, -8, 18, '#3730a3', 6);
+                CharacterGraphics.drawLimb(targetCtx, 8, 0, 8, 18, '#3730a3', 6);
+                CharacterGraphics.drawTorso(targetCtx, 0, -10, 20, 26);
+                CharacterGraphics.drawHead(targetCtx, 0, -28);
+
+                if (this.currentAnim === 'ATTACK') {
+                    CharacterGraphics.drawSword(targetCtx, 12, -15, rot * 2);
+                }
+
+                targetCtx.restore();
+            }
+        }
+
+        /* ----------------------------------------------------------------------------
+         * C. SPINE ANIMATION CONTROLLER (2D Skeletal Rigging with Forward Kinematics)
+         * ---------------------------------------------------------------------------- */
+        class SpineAnimationController extends AnimationControllerBase {
+            constructor() {
+                super();
+                this.showBones = true;
+                
+                // Hierarchical Bone Structure Definitions
+                this.bones = {
+                    root: { x: 0, y: 0, angle: 0 },
+                    hip: { x: 0, y: -15, angle: 0 },
+                    torso: { x: 0, y: -16, angle: 0 },
+                    head: { x: 0, y: -18, angle: 0 },
+                    upperArmR: { x: 8, y: -12, angle: 0, length: 12 },
+                    foreArmR: { x: 0, y: 12, angle: 0, length: 10 },
+                    upperLegR: { x: 6, y: 0, angle: 0, length: 14 },
+                    lowerLegR: { x: 0, y: 14, angle: 0, length: 12 },
+                    upperLegL: { x: -6, y: 0, angle: 0, length: 14 },
+                    lowerLegL: { x: 0, y: 14, angle: 0, length: 12 }
+                };
+            }
+
+            updateFK(dt) {
+                const t = this.time * 8;
+
+                if (this.currentAnim === 'IDLE') {
+                    this.bones.torso.angle = Math.sin(t * 0.5) * 0.05;
+                    this.bones.head.angle = -Math.sin(t * 0.5) * 0.03;
+                    this.bones.upperArmR.angle = Math.sin(t * 0.5) * 0.1 + 0.2;
+                    this.bones.foreArmR.angle = 0.2;
+                    this.bones.upperLegR.angle = 0.05;
+                    this.bones.upperLegL.angle = -0.05;
+                } else if (this.currentAnim === 'RUN') {
+                    const cycle = Math.sin(t * 1.5);
+                    this.bones.torso.angle = 0.1;
+                    this.bones.upperLegR.angle = cycle * 0.8;
+                    this.bones.lowerLegR.angle = cycle > 0 ? cycle * 0.6 : 0;
+                    this.bones.upperLegL.angle = -cycle * 0.8;
+                    this.bones.lowerLegL.angle = -cycle < 0 ? -cycle * 0.6 : 0;
+                    this.bones.upperArmR.angle = -cycle * 0.7;
+                    this.bones.head.angle = -0.05;
+                } else if (this.currentAnim === 'JUMP') {
+                    this.bones.upperLegR.angle = 0.6;
+                    this.bones.lowerLegR.angle = 0.8;
+                    this.bones.upperLegL.angle = -0.4;
+                    this.bones.upperArmR.angle = -1.2;
+                } else if (this.currentAnim === 'ATTACK') {
+                    this.bones.torso.angle = 0.3;
+                    this.bones.upperArmR.angle = -Math.PI / 2 + Math.sin(t * 2) * 1.2;
+                    this.bones.foreArmR.angle = -0.4;
+                }
+            }
+
+            render(targetCtx, x, y, facingRight) {
+                this.updateFK(0.016);
+
+                targetCtx.save();
+                targetCtx.translate(x, y);
+                if (!facingRight) targetCtx.scale(-1, 1);
+
+                // Helper to render connected bone segments
+                const renderBoneHierarchy = (parentX, parentY, bone, drawSlot) => {
+                    targetCtx.save();
+                    targetCtx.translate(parentX, parentY);
+                    targetCtx.rotate(bone.angle);
+
+                    // Slot Texture Rendering
+                    if (drawSlot) drawSlot(targetCtx);
+
+                    // Bone Wireframe Debug Overlay
+                    if (this.showBones) {
+                        targetCtx.strokeStyle = '#10b981'; // Emerald bone color
+                        targetCtx.lineWidth = 1.5;
+                        targetCtx.beginPath();
+                        targetCtx.moveTo(0, 0);
+                        targetCtx.lineTo(0, bone.length || 15);
+                        targetCtx.stroke();
+
+                        targetCtx.fillStyle = '#f59e0b'; // Joint node
+                        targetCtx.beginPath();
+                        targetCtx.arc(0, 0, 2.5, 0, Math.PI * 2);
+                        targetCtx.fill();
+                    }
+
+                    targetCtx.restore();
+                };
+
+                // Render Back Limbs
+                renderBoneHierarchy(this.bones.hip.x, this.bones.hip.y, this.bones.upperLegL, (c) => {
+                    CharacterGraphics.drawLimb(c, 0, 0, 0, 14, '#312e81', 6);
+                });
+
+                // Torso & Head
+                renderBoneHierarchy(this.bones.root.x, this.bones.root.y, this.bones.torso, (c) => {
+                    CharacterGraphics.drawTorso(c, 0, -10, 20, 26);
+                });
+                renderBoneHierarchy(this.bones.torso.x, this.bones.torso.y + this.bones.head.y, this.bones.head, (c) => {
+                    CharacterGraphics.drawHead(c, 0, -10);
+                });
+
+                // Render Front Limbs & Sword
+                renderBoneHierarchy(this.bones.hip.x, this.bones.hip.y, this.bones.upperLegR, (c) => {
+                    CharacterGraphics.drawLimb(c, 0, 0, 0, 14, '#4338ca', 6);
+                });
+
+                renderBoneHierarchy(this.bones.torso.x + 6, this.bones.torso.y - 10, this.bones.upperArmR, (c) => {
+                    CharacterGraphics.drawLimb(c, 0, 0, 0, 12, '#6366f1', 5);
+                    if (this.currentAnim === 'ATTACK') {
+                        CharacterGraphics.drawSword(c, 0, 12, 0);
+                    }
+                });
+
+                targetCtx.restore();
+            }
+        }
+
+        // Controller Instantiation
+        const controllers = {
+            SPRITE: new SpriteAnimationController(),
+            TWEEN: new TweenAnimationController(),
+            SPINE: new SpineAnimationController()
+        };
+
+        /**
+         * ============================================================================
+         * 4. GAME ENGINE LOGIC & INPUT HANDLING
+         * ============================================================================
+         */
+        function handleInput() {
+            const p = gameState.player;
+            if (p.action === 'DEATH') return;
+
+            // Horizontal Movement
+            if (gameState.keys['ArrowRight'] || gameState.keys['KeyD']) {
+                p.vx = 4;
+                p.facingRight = true;
+                if (p.isGrounded && p.action !== 'ATTACK') p.action = 'RUN';
+            } else if (gameState.keys['ArrowLeft'] || gameState.keys['KeyA']) {
+                p.vx = -4;
+                p.facingRight = false;
+                if (p.isGrounded && p.action !== 'ATTACK') p.action = 'RUN';
+            } else {
+                p.vx = 0;
+                if (p.isGrounded && p.action !== 'ATTACK') p.action = 'IDLE';
+            }
+
+            // Jump
+            if ((gameState.keys['ArrowUp'] || gameState.keys['KeyW'] || gameState.keys['Space']) && p.isGrounded) {
+                p.vy = -11;
+                p.isGrounded = false;
+                p.action = 'JUMP';
+            }
+
+            // Attack Trigger
+            if ((gameState.keys['KeyJ'] || gameState.keys['KeyZ']) && p.attackTimer <= 0) {
+                p.action = 'ATTACK';
+                p.attackTimer = 25;
+            }
+
+            // Hit Manual Test Trigger
+            if (gameState.keys['KeyK'] || gameState.keys['KeyX']) {
+                p.action = 'HIT';
+                p.hitTimer = 15;
+            }
+        }
+
+        function updatePhysics() {
+            const p = gameState.player;
+
+            // Attack / Hit Timers
+            if (p.attackTimer > 0) {
+                p.attackTimer--;
+                if (p.attackTimer === 0) p.action = 'IDLE';
+            }
+            if (p.hitTimer > 0) {
+                p.hitTimer--;
+                if (p.hitTimer === 0) p.action = 'IDLE';
+            }
+
+            // Apply Velocity & Gravity
+            p.x += p.vx;
+            p.vy += gameState.gravity;
+            p.y += p.vy;
+
+            // Collision Detection with Platforms
+            p.isGrounded = false;
+            level.platforms.forEach(plat => {
+                if (p.x + p.width/2 > plat.x && 
+                    p.x - p.width/2 < plat.x + plat.w &&
+                    p.y >= plat.y && 
+                    p.y - p.vy <= plat.y) {
+                    p.y = plat.y;
+                    p.vy = 0;
+                    p.isGrounded = true;
+                }
+            });
+
+            // Fall Off World / Death Reset
+            if (p.y > level.height + 100) {
+                p.x = 150;
+                p.y = 300;
+                p.vy = 0;
+            }
+
+            // Coin Collect Detection
+            level.coins.forEach(c => {
+                if (!c.collected && Math.hypot(p.x - c.x, (p.y - 25) - c.y) < 25) {
+                    c.collected = true;
+                    p.coins++;
+                    document.getElementById('coin-counter').innerText = p.coins;
+                }
+            });
+
+            // Smooth Camera Follow
+            gameState.camera.x += (p.x - canvas.width / 2 - gameState.camera.x) * 0.1;
+            gameState.camera.y += (p.y - canvas.height / 2 - gameState.camera.y) * 0.1;
+
+            // Update Active Controller Animation State
+            const activeCtrl = controllers[gameState.activeMode === 'COMPARE' ? 'SPRITE' : gameState.activeMode];
+            if (activeCtrl) {
+                activeCtrl.play(p.action);
+                activeCtrl.update(0.016);
+            }
+
+            // Update all controllers if in COMPARE mode
+            if (gameState.activeMode === 'COMPARE') {
+                Object.values(controllers).forEach(ctrl => {
+                    ctrl.play(p.action);
+                    ctrl.update(0.016);
+                });
+            }
+
+            // UI HUD State update
+            document.getElementById('state-display').innerText = p.action;
+        }
+
+        /**
+         * ============================================================================
+         * 5. RENDERING PIPELINE
+         * ============================================================================
+         */
+        function renderWorld(targetCtx, activeModeToRender) {
+            targetCtx.save();
+            targetCtx.translate(-gameState.camera.x, -gameState.camera.y);
+
+            // Draw Parallax Background Lines
+            targetCtx.strokeStyle = '#27272a';
+            targetCtx.lineWidth = 1;
+            for (let x = 0; x < level.width; x += 80) {
+                targetCtx.beginPath();
+                targetCtx.moveTo(x, 0);
+                targetCtx.lineTo(x, level.height);
+                targetCtx.stroke();
+            }
+
+            // Draw Platforms
+            level.platforms.forEach(plat => {
+                targetCtx.fillStyle = '#27272a';
+                targetCtx.fillRect(plat.x, plat.y, plat.w, plat.h);
+                targetCtx.fillStyle = '#4f46e5';
+                targetCtx.fillRect(plat.x, plat.y, plat.w, 4); // Top highlight edge
+            });
+
+            // Draw Coins
+            level.coins.forEach(c => {
+                if (!c.collected) {
+                    targetCtx.fillStyle = '#f59e0b';
+                    targetCtx.beginPath();
+                    targetCtx.arc(c.x, c.y, 8, 0, Math.PI * 2);
+                    targetCtx.fill();
+                    targetCtx.strokeStyle = '#fef08a';
+                    targetCtx.stroke();
+                }
+            });
+
+            // Render Character via selected Animation Controller
+            const p = gameState.player;
+            const ctrl = controllers[activeModeToRender || gameState.activeMode];
+            if (ctrl) {
+                ctrl.render(targetCtx, p.x, p.y, p.facingRight);
+            }
+
+            targetCtx.restore();
+        }
+
+        function gameLoop() {
+            handleInput();
+            updatePhysics();
+
+            // Clear & Render Main View Canvas
+            ctx.fillStyle = '#09090b';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            if (gameState.activeMode === 'COMPARE') {
+                // Render across 3 sync comparison view canvases
+                [
+                    { ctx: compCtxSprite, mode: 'SPRITE' },
+                    { ctx: compCtxTween, mode: 'TWEEN' },
+                    { ctx: compCtxSpine, mode: 'SPINE' }
+                ].forEach(item => {
+                    item.ctx.fillStyle = '#09090b';
+                    item.ctx.fillRect(0, 0, compSpriteCanvas.width, compSpriteCanvas.height);
+                    renderWorld(item.ctx, item.mode);
+                });
+            } else {
+                renderWorld(ctx, gameState.activeMode);
+            }
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        /**
+         * ============================================================================
+         * 6. UI & EDUCATIONAL DEVTOOLS CONTROLLER
+         * ============================================================================
+         */
+        function switchMode(mode) {
+            gameState.activeMode = mode;
+
+            // Highlight Toggle Buttons
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.className = "mode-btn px-4 py-1.5 rounded-lg text-xs font-semibold tracking-wider transition-all duration-200 flex items-center gap-1.5 text-zinc-400 hover:text-white";
+            });
+
+            const activeBtn = document.getElementById(`btn-${mode.toLowerCase()}`);
+            if (activeBtn) {
+                activeBtn.className = "mode-btn px-4 py-1.5 rounded-lg text-xs font-semibold tracking-wider transition-all duration-200 flex items-center gap-1.5 bg-indigo-600 text-white shadow-md";
+            }
+
+            // Toggle Compare Overlay
+            const overlay = document.getElementById('compare-overlay');
+            if (mode === 'COMPARE') {
+                overlay.classList.remove('hidden');
+                resizeComparisonCanvases();
+            } else {
+                overlay.classList.add('hidden');
+            }
+
+            // Update DevTools Inspector Panels
+            document.getElementById('active-mode-badge').innerText = mode;
+            ['sprite', 'tween', 'spine'].forEach(m => {
+                const paramEl = document.getElementById(`inspector-${m}-params`);
+                if (paramEl) paramEl.classList.toggle('hidden', m !== mode.toLowerCase());
+            });
+
+            updateLearningGuideText(mode);
+        }
+
+        function updateLearningGuideText(mode) {
+            const info = {
+                SPRITE: {
+                    desc: "스프라이트 시트 기반 이미지 프레임을 빠르게 교체하여 애니메이션을 표현합니다.",
+                    title: "Sprite Animation 원리",
+                    principle: "정지된 개별 픽셀/수평 프레임 시트를 시퀀스로 교체하여 연속 동작 착시 구현.",
+                    pros: "원화가의 독창적인 도트/아티스틱 스타일 그대로 100% 렌더링 가능.",
+                    cons: "프레임이 많아질수록 메인 메모리 및 텍스처 아틀라스 용량 급증.",
+                    usecases: "레트로 픽셀 게임, 2D 격투 게임, 이펙트 시퀀스."
+                },
+                TWEEN: {
+                    desc: "단일 텍스처의 위치, 회전, 크기, 투명도 등의 속성값을 시간에 따라 보간(Interpolation)합니다.",
+                    title: "Tween Animation 원리",
+                    principle: "시작값과 끝값 사이를 수학적 이징(Easing) 함수를 통해 프레임 간 60 FPS 보간.",
+                    pros: "별도의 추가 텍스처 프레임 불필요, 파일 용량이 매우 적고 부드러움.",
+                    cons: "복잡한 신체 관절의 자연스러운 굽힘이나 입체적 회전 표현 불가능.",
+                    usecases: "UI 팝업 효과, 몬스터 피격 흔들림, 캐주얼 바운스 애니메이션."
+                },
+                SPINE: {
+                    desc: "계층 구조(Hierarchical Parent-Child)를 가진 Bone 관절에 슬롯 이미지를 연결하여 변형합니다.",
+                    title: "Spine (Skeletal) Animation 원리",
+                    principle: "부모-자식 관계의 뼈대(Forward Kinematics) 움직임에 따라 피부/슬롯이 추종 변형.",
+                    pros: "최소한의 리소스로 최고 수준의 부드러운 관절 표현, 애니메이션 믹싱/블렌딩 가능.",
+                    cons: "스파인 전용 런타임 라이브러리 연동 필요 및 초기 리깅 작업 난이도 존재.",
+                    usecases: "고품질 2D 수집형 RPG, 액션 플랫포머 캐릭터."
+                }
+            };
+
+            const data = info[mode] || info['SPRITE'];
+            document.getElementById('mode-short-desc').innerText = data.desc;
+            document.getElementById('learn-title').innerText = data.title;
+            document.getElementById('learn-principle').innerText = data.principle;
+            document.getElementById('learn-pros').innerText = data.pros;
+            document.getElementById('learn-cons').innerText = data.cons;
+            document.getElementById('learn-usecases').innerText = data.usecases;
+        }
+
+        function forceState(stateName) {
+            gameState.player.action = stateName;
+        }
+
+        function updateSpeed(val) {
+            gameState.playbackSpeed = parseFloat(val);
+            document.getElementById('speed-val').innerText = `${val}x`;
+        }
+
+        function togglePause() {
+            gameState.isPaused = !gameState.isPaused;
+            document.getElementById('btn-pause').innerHTML = gameState.isPaused ? 
+                '<i class="fa-solid fa-play text-emerald-400"></i> 재개' : 
+                '<i class="fa-solid fa-pause text-amber-400"></i> 일시정지';
+        }
+
+        function resetAnimation() {
+            Object.values(controllers).forEach(c => c.time = 0);
+        }
+
+        function updateSpriteFPS(val) {
+            controllers.SPRITE.fps = parseInt(val);
+            document.getElementById('sprite-fps-val').innerText = `${val} FPS`;
+        }
+
+        function updateTweenEasing(val) {
+            controllers.TWEEN.easingFunc = val;
+        }
+
+        function toggleSpineBones(checked) {
+            controllers.SPINE.showBones = checked;
+        }
+
+        function switchTab(tab) {
+            document.getElementById('tab-content-inspector').classList.toggle('hidden', tab !== 'inspector');
+            document.getElementById('tab-content-learning').classList.toggle('hidden', tab !== 'learning');
+            
+            document.getElementById('tab-btn-inspector').className = `flex-1 py-2 text-center rounded-lg ${tab === 'inspector' ? 'bg-zinc-800 text-indigo-400' : 'text-zinc-400 hover:text-white'}`;
+            document.getElementById('tab-btn-learning').className = `flex-1 py-2 text-center rounded-lg ${tab === 'learning' ? 'bg-zinc-800 text-indigo-400' : 'text-zinc-400 hover:text-white'}`;
+        }
+
+        /**
+         * ============================================================================
+         * 7. RESIZE & INITIALIZATION
+         * ============================================================================
+         */
+        function handleResize() {
+            const wrapper = document.getElementById('canvas-wrapper');
+            canvas.width = wrapper.clientWidth;
+            canvas.height = wrapper.clientHeight;
+
+            resizeComparisonCanvases();
+        }
+
+        function resizeComparisonCanvases() {
+            [compSpriteCanvas, compTweenCanvas, compSpineCanvas].forEach(c => {
+                if (c && c.parentElement) {
+                    c.width = c.parentElement.clientWidth;
+                    c.height = c.parentElement.clientHeight;
+                }
+            });
+        }
+
+        window.onload = () => {
+            // Setup Contexts
+            compCtxSprite = compSpriteCanvas.getContext('2d');
+            compCtxTween = compTweenCanvas.getContext('2d');
+            compCtxSpine = compSpineCanvas.getContext('2d');
+
+            window.addEventListener('resize', handleResize);
+            handleResize();
+
+            // Keyboard Listeners
+            window.addEventListener('keydown', (e) => gameState.keys[e.code] = true);
+            window.addEventListener('keyup', (e) => gameState.keys[e.code] = false);
+
+            // FPS Counter Calculator Loop
+            let frameCount = 0;
+            let lastTime = performance.now();
+            setInterval(() => {
+                const now = performance.now();
+                const fps = Math.round((frameCount * 1000) / (now - lastTime));
+                document.getElementById('fps-counter').innerText = fps || 60;
+                frameCount = 0;
+                lastTime = now;
+            }, 1000);
+
+            // Hook animation frame count
+            const originalRender = renderWorld;
+            renderWorld = function(...args) {
+                frameCount++;
+                originalRender.apply(this, args);
+            };
+
+            // Start Main Game Engine
+            switchMode('SPRITE');
+            gameLoop();
+        };
+    </script>
+</body>
+</html>

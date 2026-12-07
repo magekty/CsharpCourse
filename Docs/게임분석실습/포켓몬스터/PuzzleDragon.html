@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>구슬 마스터 : 퍼즐 & 드래곤</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts (Noto Sans KR) -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.1);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 3px;
+        }
+
+        /* Orb glow & animations */
+        .orb {
+            transition: transform 0.1s ease-out, box-shadow 0.2s ease;
+            cursor: grab;
+        }
+        .orb:active {
+            cursor: grabbing;
+        }
+        .orb-dragging {
+            z-index: 50;
+            transform: scale(1.25);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            pointer-events: none; /* Allows elementFromPoint to see underlying grid */
+        }
+        .orb-pop {
+            animation: orbPopAnim 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes orbPopAnim {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.3); opacity: 0.8; filter: brightness(1.5); }
+            100% { transform: scale(0); opacity: 0; }
+        }
+
+        /* Gacha capsule animation */
+        @keyframes gachaDrop {
+            0% { transform: translateY(-100px) rotate(0deg); opacity: 0; }
+            60% { transform: translateY(20px) rotate(180deg); opacity: 1; }
+            80% { transform: translateY(-10px) rotate(220deg); }
+            100% { transform: translateY(0) rotate(360deg); }
+        }
+        .gacha-anim {
+            animation: gachaDrop 0.8s ease-out forwards;
+        }
+
+        /* Glassmorphism panel */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .dark .glass-panel {
+            background: rgba(18, 24, 38, 0.75);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        /* Particle Canvas overlay */
+        #particleCanvas {
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-indigo-900 via-purple-900 to-slate-900 min-h-screen text-white flex flex-col items-center justify-center p-2 sm:p-4 overflow-x-hidden transition-colors duration-300">
+
+    <!-- Particle Canvas for visual effects -->
+    <canvas id="particleCanvas" class="fixed inset-0 w-full h-full z-40"></canvas>
+
+    <!-- Main Game Container -->
+    <div id="app" class="w-full max-w-md bg-slate-800/80 rounded-3xl shadow-2xl overflow-hidden border border-white/10 flex flex-col relative min-h-[640px] max-h-[920px] h-[95vh]">
+        
+        <!-- Header Bar -->
+        <header class="p-4 bg-slate-900/80 flex items-center justify-between border-b border-white/10 z-10">
+            <div class="flex items-center space-x-2">
+                <i class="fa-solid fa-gem text-amber-400 text-xl"></i>
+                <span id="goldDisplay" class="font-extrabold text-amber-400 text-lg">0</span>
+            </div>
+            <div class="text-center font-black tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-indigo-300">
+                ORB MATCH
+            </div>
+            <button id="btnPause" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 transition active:scale-95 text-sm">
+                <i class="fa-solid fa-bars text-lg"></i>
+            </button>
+        </header>
+
+        <!-- Dynamic Screen Content Wrapper -->
+        <div class="flex-1 relative overflow-hidden flex flex-col">
+
+            <!-- 1. TITLE SCREEN -->
+            <div id="screenTitle" class="absolute inset-0 z-20 flex flex-col items-center justify-center p-6 text-center space-y-6 bg-gradient-to-b from-indigo-950/90 to-slate-900/95">
+                <div class="relative">
+                    <div class="w-24 h-24 rounded-3xl bg-gradient-to-tr from-rose-500 via-amber-400 to-emerald-400 mx-auto shadow-lg shadow-indigo-500/30 flex items-center justify-center animate-bounce">
+                        <i class="fa-solid fa-dragon text-5xl text-slate-900"></i>
+                    </div>
+                    <h1 class="text-4xl font-black mt-4 text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-pink-400 to-cyan-300 drop-shadow">
+                        구슬 마스터
+                    </h1>
+                    <p class="text-xs text-indigo-200 mt-1 tracking-widest font-semibold uppercase">Puzzle & Dragons Style</p>
+                </div>
+
+                <div class="w-full space-y-3 pt-4 max-w-xs">
+                    <button id="btnStartGame" class="w-full py-4 rounded-2xl font-black text-lg bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 shadow-lg shadow-emerald-600/30 transform active:scale-95 transition">
+                        <i class="fa-solid fa-play mr-2"></i>게임 시작
+                    </button>
+                    <button id="btnOpenShopTitle" class="w-full py-3.5 rounded-2xl font-bold bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 shadow-lg shadow-amber-600/30 transform active:scale-95 transition">
+                        <i class="fa-solid fa-store mr-2"></i>상 점
+                    </button>
+                    <button id="btnOpenSettingsTitle" class="w-full py-3.5 rounded-2xl font-bold bg-white/10 hover:bg-white/20 border border-white/10 transform active:scale-95 transition">
+                        <i class="fa-solid fa-gear mr-2"></i>설 정
+                    </button>
+                </div>
+
+                <div class="text-xs text-slate-400 mt-8">
+                    드래그하여 구슬을 연쇄 이동시키고<br>3개 이상 맞춰 콤보를 만들어보세요!
+                </div>
+            </div>
+
+            <!-- 2. GAMEPLAY SCREEN -->
+            <div id="screenGame" class="absolute inset-0 z-10 flex flex-col justify-between p-3 hidden">
+                <!-- Top Info Panel -->
+                <div class="grid grid-cols-3 gap-2 text-center bg-slate-900/60 p-3 rounded-2xl border border-white/5">
+                    <div class="bg-white/5 p-2 rounded-xl">
+                        <span class="text-[10px] text-slate-400 block font-bold">스테이지</span>
+                        <span id="levelDisplay" class="text-lg font-black text-emerald-400">Lv.1</span>
+                    </div>
+                    <div class="bg-white/5 p-2 rounded-xl">
+                        <span class="text-[10px] text-slate-400 block font-bold">목표 점수</span>
+                        <span id="targetScoreDisplay" class="text-lg font-black text-yellow-400">1,000</span>
+                    </div>
+                    <div class="bg-white/5 p-2 rounded-xl">
+                        <span class="text-[10px] text-slate-400 block font-bold">남은 시간</span>
+                        <span id="timerDisplay" class="text-lg font-black text-rose-400">30s</span>
+                    </div>
+                </div>
+
+                <!-- Current Score & Active Buffs -->
+                <div class="flex items-center justify-between px-2 py-1">
+                    <div>
+                        <span class="text-xs text-slate-400">현재 점수:</span>
+                        <span id="scoreDisplay" class="text-xl font-black text-white ml-1">0</span>
+                    </div>
+                    <div id="buffBadgeContainer" class="flex space-x-1">
+                        <!-- Active buff icons populated here -->
+                    </div>
+                </div>
+
+                <!-- Puzzle Board Container -->
+                <div class="flex-1 flex items-center justify-center py-2">
+                    <div id="boardContainer" class="relative bg-slate-950/80 p-2 rounded-2xl border-2 border-slate-700 shadow-2xl touch-none select-none w-full aspect-[5/6] max-w-[340px] flex items-center justify-center">
+                        <div id="gridBoard" class="grid grid-cols-5 gap-1.5 w-full h-full">
+                            <!-- Orbs generated dynamically -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Turn Drag Timer Bar -->
+                <div class="w-full bg-slate-950 rounded-full h-3 overflow-hidden p-0.5 border border-white/10">
+                    <div id="dragProgressBar" class="bg-gradient-to-r from-emerald-400 via-yellow-400 to-rose-500 h-full rounded-full w-full transition-all duration-75"></div>
+                </div>
+                <div class="text-center text-[11px] text-slate-400 mt-1">
+                    <span id="comboDisplay" class="font-bold text-cyan-400 text-sm">0 COMBO!</span>
+                </div>
+            </div>
+
+            <!-- 3. SHOP SCREEN -->
+            <div id="screenShop" class="absolute inset-0 z-20 bg-slate-900/95 flex flex-col p-4 hidden">
+                <div class="flex items-center justify-between border-b border-white/10 pb-3 mb-4">
+                    <h2 class="text-xl font-black text-amber-400"><i class="fa-solid fa-store mr-2"></i>행운의 뽑기 상점</h2>
+                    <button class="btnCloseShop text-slate-400 hover:text-white p-2">
+                        <i class="fa-solid fa-xmark text-xl"></i>
+                    </button>
+                </div>
+
+                <!-- Gacha Showcase Box -->
+                <div class="bg-gradient-to-b from-indigo-900/50 to-purple-900/50 p-4 rounded-2xl border border-indigo-500/30 text-center relative overflow-hidden mb-4">
+                    <div id="gachaDisplay" class="w-20 h-20 mx-auto bg-slate-800 rounded-full border-4 border-amber-400/80 flex items-center justify-center text-3xl shadow-lg my-2">
+                        <i class="fa-solid fa-gift text-amber-300"></i>
+                    </div>
+                    <p id="gachaResultText" class="text-sm font-bold text-amber-200 mt-2">100 골드로 보너스 가챠를 뽑으세요!</p>
+
+                    <button id="btnSpinGacha" class="mt-4 px-6 py-3 bg-gradient-to-r from-amber-500 to-orange-500 font-extrabold text-slate-950 rounded-xl shadow-lg hover:from-amber-400 hover:to-orange-400 active:scale-95 transition">
+                        가챠 뽑기 (100 <i class="fa-solid fa-gem"></i>)
+                    </button>
+                </div>
+
+                <!-- Active Buff Inventory -->
+                <h3 class="text-sm font-bold text-slate-300 mb-2"><i class="fa-solid fa-box-open mr-1"></i>획득한 특수 버프/아이템</h3>
+                <div class="flex-1 overflow-y-auto space-y-2 pr-1">
+                    <div class="p-3 bg-white/5 rounded-xl border border-white/5 flex items-center justify-between">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 rounded-lg bg-rose-500/20 text-rose-400 flex items-center justify-center text-lg">
+                                <i class="fa-solid fa-bolt"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-sm font-bold">점수 배율 폭증 (x1.5)</h4>
+                                <p class="text-xs text-slate-400">모든 퍼즐 매치 점수 50% 증가</p>
+                            </div>
+                        </div>
+                        <span id="countBuffScore" class="font-extrabold text-amber-400">x0</span>
+                    </div>
+
+                    <div class="p-3 bg-white/5 rounded-xl border border-white/5 flex items-center justify-between">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 rounded-lg bg-cyan-500/20 text-cyan-400 flex items-center justify-center text-lg">
+                                <i class="fa-solid fa-clock"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-sm font-bold">시간 연장 (+10초)</h4>
+                                <p class="text-xs text-slate-400">스테이지 제한 시간 10초 추가</p>
+                            </div>
+                        </div>
+                        <span id="countBuffTime" class="font-extrabold text-amber-400">x0</span>
+                    </div>
+
+                    <div class="p-3 bg-white/5 rounded-xl border border-white/5 flex items-center justify-between">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-lg">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-sm font-bold">드래그 시간 연장</h4>
+                                <p class="text-xs text-slate-400">구슬 이동 시간 +2초 증가</p>
+                            </div>
+                        </div>
+                        <span id="countBuffDrag" class="font-extrabold text-amber-400">x0</span>
+                    </div>
+                </div>
+
+                <button class="btnCloseShop w-full py-3 mt-3 bg-white/10 rounded-xl font-bold hover:bg-white/20 transition">
+                    닫기
+                </button>
+            </div>
+
+            <!-- 4. RESULT SCREEN -->
+            <div id="screenResult" class="absolute inset-0 z-30 bg-slate-900/95 flex flex-col items-center justify-center p-6 text-center space-y-4 hidden">
+                <div id="resultHeader" class="text-2xl font-black text-emerald-400">STAGE CLEAR!</div>
+                
+                <div class="w-32 h-32 rounded-full border-4 border-amber-400/50 bg-slate-800 flex items-center justify-center my-2 shadow-2xl relative">
+                    <span id="resultRank" class="text-6xl font-black text-transparent bg-clip-text bg-gradient-to-br from-yellow-300 to-amber-500">
+                        S
+                    </span>
+                </div>
+
+                <div class="bg-white/5 p-4 rounded-2xl w-full max-w-xs space-y-2 border border-white/10 text-sm">
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">달성 점수</span>
+                        <span id="resultScore" class="font-bold text-white">0</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">최대 콤보</span>
+                        <span id="resultMaxCombo" class="font-bold text-cyan-400">0 Combo</span>
+                    </div>
+                    <div class="flex justify-between border-t border-white/10 pt-2">
+                        <span class="text-slate-400">획득 보너스 골드</span>
+                        <span id="resultGold" class="font-black text-amber-400">+0 <i class="fa-solid fa-gem"></i></span>
+                    </div>
+                </div>
+
+                <div class="w-full space-y-2 max-w-xs pt-2">
+                    <button id="btnNextStage" class="w-full py-3.5 rounded-xl font-bold bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 shadow-lg active:scale-95 transition">
+                        다음 스테이지 진행
+                    </button>
+                    <button id="btnOpenShopResult" class="w-full py-3.5 rounded-xl font-bold bg-amber-600 hover:bg-amber-500 shadow-lg active:scale-95 transition">
+                        상점 방문하기
+                    </button>
+                    <button id="btnToTitleResult" class="w-full py-3 rounded-xl font-bold bg-white/10 hover:bg-white/20 border border-white/10 transition">
+                        타이틀로 이동
+                    </button>
+                </div>
+            </div>
+
+            <!-- 5. PAUSE / SETTINGS MODAL -->
+            <div id="modalSettings" class="absolute inset-0 z-40 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 hidden">
+                <div class="bg-slate-900 border border-white/15 w-full max-w-xs rounded-2xl p-5 space-y-5 shadow-2xl">
+                    <h3 class="text-lg font-black text-center border-b border-white/10 pb-3"><i class="fa-solid fa-sliders mr-2"></i>일시정지 & 설정</h3>
+
+                    <div class="space-y-4 text-sm">
+                        <!-- Dark Mode Toggle -->
+                        <div class="flex items-center justify-between">
+                            <span class="font-medium text-slate-200">다크 모드</span>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" id="toggleDarkMode" class="sr-only peer" checked>
+                                <div class="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
+                            </label>
+                        </div>
+
+                        <!-- Sound SFX Toggle -->
+                        <div class="flex items-center justify-between">
+                            <span class="font-medium text-slate-200">효과음 (SFX)</span>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" id="toggleSound" class="sr-only peer" checked>
+                                <div class="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2 pt-2">
+                        <button id="btnResume" class="w-full py-3 rounded-xl font-bold bg-indigo-600 hover:bg-indigo-500 transition active:scale-95">
+                            일시정지 해제 (게임 계속)
+                        </button>
+                        <button id="btnExitToTitle" class="w-full py-2.5 rounded-xl font-bold bg-rose-600/80 hover:bg-rose-600 transition text-xs active:scale-95">
+                            게임 종료 (타이틀로)
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- In-Game Alert Toast -->
+            <div id="toast" class="absolute top-16 left-1/2 -translate-x-1/2 z-50 bg-slate-900/90 border border-white/20 text-amber-300 text-xs font-bold px-4 py-2 rounded-full shadow-lg pointer-events-none opacity-0 transition-opacity duration-300">
+                메시지 예시
+            </div>
+
+        </div>
+    </div>
+
+    <!-- GAME LOGIC SCRIPT -->
+    <script>
+        /**
+         * Web Audio Synthesizer for SFX
+         */
+        class SoundFX {
+            constructor() {
+                this.ctx = null;
+                this.enabled = true;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+            }
+
+            playTone(freq, type = 'sine', duration = 0.1, gainVal = 0.1) {
+                if (!this.enabled) return;
+                this.init();
+                try {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                    gain.gain.setValueAtTime(gainVal, this.ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + duration);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start();
+                    osc.stop(this.ctx.currentTime + duration);
+                } catch (e) {}
+            }
+
+            playPop(combo = 1) {
+                const baseFreq = 300 + Math.min(combo * 60, 600);
+                this.playTone(baseFreq, 'triangle', 0.15, 0.2);
+            }
+
+            playSwap() {
+                this.playTone(180, 'sine', 0.05, 0.05);
+            }
+
+            playGacha() {
+                this.playTone(523.25, 'sine', 0.1, 0.15); // C5
+                setTimeout(() => this.playTone(659.25, 'sine', 0.1, 0.15), 100); // E5
+                setTimeout(() => this.playTone(783.99, 'sine', 0.2, 0.2), 200); // G5
+            }
+
+            playClear() {
+                [400, 500, 600, 800].forEach((f, i) => {
+                    setTimeout(() => this.playTone(f, 'sine', 0.2, 0.15), i * 120);
+                });
+            }
+
+            playFail() {
+                [300, 250, 200].forEach((f, i) => {
+                    setTimeout(() => this.playTone(f, 'sawtooth', 0.2, 0.1), i * 150);
+                });
+            }
+        }
+
+        const sfx = new SoundFX();
+
+        /**
+         * Canvas Particle System
+         */
+        const canvas = document.getElementById('particleCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function createParticles(x, y, color, count = 12) {
+            for (let i = 0; i < count; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 4 + 2;
+                particles.push({
+                    x, y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    size: Math.random() * 6 + 3,
+                    color,
+                    alpha: 1,
+                    life: Math.random() * 20 + 20
+                });
+            }
+        }
+
+        function updateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.alpha -= 1 / p.life;
+                p.size *= 0.96;
+
+                if (p.alpha <= 0) {
+                    particles.splice(i, 1);
+                    continue;
+                }
+
+                ctx.save();
+                ctx.globalAlpha = p.alpha;
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+            requestAnimationFrame(updateParticles);
+        }
+        updateParticles();
+
+        /**
+         * Game Engine & Puzzle Mechanics
+         */
+        const ROWS = 6;
+        const COLS = 5;
+        const ORB_TYPES = [
+            { id: 0, name: 'Red', color: '#ef4444', border: '#b91c1c', icon: 'fa-fire' },
+            { id: 1, name: 'Blue', color: '#3b82f6', border: '#1d4ed8', icon: 'fa-droplet' },
+            { id: 2, name: 'Green', color: '#10b981', border: '#047857', icon: 'fa-leaf' },
+            { id: 3, name: 'Yellow', color: '#eab308', border: '#a16207', icon: 'fa-bolt' }
+        ];
+
+        let state = {
+            gold: 100,
+            level: 1,
+            score: 0,
+            targetScore: 1000,
+            timeLeft: 30,
+            maxTime: 30,
+            dragTimeMax: 5.0, // seconds allowed per drag turn
+            isDragging: false,
+            dragTimer: null,
+            dragTimeLeft: 5.0,
+            grid: [], // 2D array [row][col]
+            selectedOrb: null, // { r, c }
+            comboCount: 0,
+            maxCombo: 0,
+            isProcessing: false,
+            gameTimerInterval: null,
+            isPaused: false,
+            buffs: {
+                scoreMult: 0,
+                bonusTime: 0,
+                extraDrag: 0
+            }
+        };
+
+        // UI Element References
+        const elements = {
+            goldDisplay: document.getElementById('goldDisplay'),
+            levelDisplay: document.getElementById('levelDisplay'),
+            targetScoreDisplay: document.getElementById('targetScoreDisplay'),
+            scoreDisplay: document.getElementById('scoreDisplay'),
+            timerDisplay: document.getElementById('timerDisplay'),
+            comboDisplay: document.getElementById('comboDisplay'),
+            gridBoard: document.getElementById('gridBoard'),
+            dragProgressBar: document.getElementById('dragProgressBar'),
+            buffBadgeContainer: document.getElementById('buffBadgeContainer'),
+            
+            // Screens
+            screenTitle: document.getElementById('screenTitle'),
+            screenGame: document.getElementById('screenGame'),
+            screenShop: document.getElementById('screenShop'),
+            screenResult: document.getElementById('screenResult'),
+            modalSettings: document.getElementById('modalSettings'),
+            toast: document.getElementById('toast'),
+
+            // Shop counts
+            countBuffScore: document.getElementById('countBuffScore'),
+            countBuffTime: document.getElementById('countBuffTime'),
+            countBuffDrag: document.getElementById('countBuffDrag'),
+            gachaDisplay: document.getElementById('gachaDisplay'),
+            gachaResultText: document.getElementById('gachaResultText')
+        };
+
+        // Initialize App
+        function initApp() {
+            updateGoldUI();
+            setupEventListeners();
+        }
+
+        function showToast(msg) {
+            elements.toast.textContent = msg;
+            elements.toast.classList.remove('opacity-0');
+            setTimeout(() => {
+                elements.toast.classList.add('opacity-0');
+            }, 2000);
+        }
+
+        function updateGoldUI() {
+            elements.goldDisplay.textContent = state.gold.toLocaleString();
+        }
+
+        function switchScreen(screen) {
+            elements.screenTitle.classList.add('hidden');
+            elements.screenGame.classList.add('hidden');
+            elements.screenShop.classList.add('hidden');
+            elements.screenResult.classList.add('hidden');
+            elements.modalSettings.classList.add('hidden');
+
+            if (screen) screen.classList.remove('hidden');
+        }
+
+        /**
+         * Game Gameplay Logic
+         */
+        function startLevel(levelNum) {
+            state.level = levelNum;
+            state.score = 0;
+            state.targetScore = 1000 + (levelNum - 1) * 850;
+            state.maxTime = 30 + (state.buffs.bonusTime * 10);
+            state.timeLeft = state.maxTime;
+            state.dragTimeMax = 4.5 + (state.buffs.extraDrag * 2.0);
+            state.comboCount = 0;
+            state.maxCombo = 0;
+            state.isProcessing = false;
+            state.isDragging = false;
+
+            // UI updates
+            elements.levelDisplay.textContent = `Lv.${state.level}`;
+            elements.targetScoreDisplay.textContent = state.targetScore.toLocaleString();
+            elements.scoreDisplay.textContent = '0';
+            elements.timerDisplay.textContent = `${state.timeLeft}s`;
+            elements.comboDisplay.textContent = `0 COMBO!`;
+            elements.dragProgressBar.style.width = '100%';
+
+            updateBuffBadges();
+            generateGrid();
+            switchScreen(elements.screenGame);
+
+            startStageTimer();
+        }
+
+        function updateBuffBadges() {
+            elements.buffBadgeContainer.innerHTML = '';
+            if (state.buffs.scoreMult > 0) {
+                elements.buffBadgeContainer.innerHTML += `<span class="px-2 py-0.5 bg-rose-500/20 text-rose-400 border border-rose-500/30 rounded-full text-[10px] font-bold"><i class="fa-solid fa-bolt mr-1"></i>x${(1 + state.buffs.scoreMult * 0.5).toFixed(1)}</span>`;
+            }
+            if (state.buffs.bonusTime > 0) {
+                elements.buffBadgeContainer.innerHTML += `<span class="px-2 py-0.5 bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 rounded-full text-[10px] font-bold"><i class="fa-solid fa-clock mr-1"></i>+${state.buffs.bonusTime * 10}s</span>`;
+            }
+            if (state.buffs.extraDrag > 0) {
+                elements.buffBadgeContainer.innerHTML += `<span class="px-2 py-0.5 bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 rounded-full text-[10px] font-bold"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i>+${state.buffs.extraDrag * 2}s</span>`;
+            }
+        }
+
+        function startStageTimer() {
+            clearInterval(state.gameTimerInterval);
+            state.gameTimerInterval = setInterval(() => {
+                if (state.isPaused || state.isProcessing) return;
+
+                state.timeLeft--;
+                elements.timerDisplay.textContent = `${state.timeLeft}s`;
+
+                if (state.timeLeft <= 5) {
+                    elements.timerDisplay.classList.add('text-rose-500', 'animate-pulse');
+                } else {
+                    elements.timerDisplay.classList.remove('text-rose-500', 'animate-pulse');
+                }
+
+                if (state.timeLeft <= 0) {
+                    clearInterval(state.gameTimerInterval);
+                    finishStage(false);
+                }
+            }, 1000);
+        }
+
+        // Generate Board Grid
+        function generateGrid() {
+            elements.gridBoard.innerHTML = '';
+            state.grid = [];
+
+            for (let r = 0; r < ROWS; r++) {
+                state.grid[r] = [];
+                for (let c = 0; c < COLS; c++) {
+                    let typeId;
+                    // Avoid initial 3-matches on spawn
+                    do {
+                        typeId = Math.floor(Math.random() * ORB_TYPES.length);
+                    } while (
+                        (r >= 2 && state.grid[r - 1][c] === typeId && state.grid[r - 2][c] === typeId) ||
+                        (c >= 2 && state.grid[r][c - 1] === typeId && state.grid[r][c - 2] === typeId)
+                    );
+
+                    state.grid[r][c] = typeId;
+                }
+            }
+            renderBoard();
+        }
+
+        // Render Orbs to DOM
+        function renderBoard() {
+            elements.gridBoard.innerHTML = '';
+            for (let r = 0; r < ROWS; r++) {
+                for (let c = 0; c < COLS; c++) {
+                    const orbType = ORB_TYPES[state.grid[r][c]];
+                    const orbEl = document.createElement('div');
+                    orbEl.dataset.row = r;
+                    orbEl.dataset.col = c;
+                    orbEl.className = `orb w-full h-full rounded-full flex items-center justify-center text-white text-xl shadow-md border-2 select-none relative`;
+                    orbEl.style.backgroundColor = orbType.color;
+                    orbEl.style.borderColor = orbType.border;
+                    orbEl.innerHTML = `<i class="fa-solid ${orbType.icon} drop-shadow"></i>`;
+                    
+                    elements.gridBoard.appendChild(orbEl);
+                }
+            }
+        }
+
+        /**
+         * Orb Dragging & Path Swap Mechanism (Puzzle & Dragons mechanic)
+         */
+        let dragOrbEl = null;
+        let startR = -1, startC = -1;
+        let currentR = -1, currentC = -1;
+        let dragInterval = null;
+
+        function setupEventListeners() {
+            const board = elements.gridBoard;
+
+            // Touch & Mouse Event Listener Handlers
+            const onPointerDown = (e) => {
+                if (state.isProcessing || state.isPaused) return;
+                const target = e.target.closest('.orb');
+                if (!target) return;
+
+                sfx.init();
+                state.isDragging = true;
+                dragOrbEl = target;
+
+                startR = parseInt(dragOrbEl.dataset.row);
+                startC = parseInt(dragOrbEl.dataset.col);
+                currentR = startR;
+                currentC = startC;
+
+                dragOrbEl.classList.add('orb-dragging');
+                
+                // Start drag countdown timer
+                state.dragTimeLeft = state.dragTimeMax;
+                elements.dragProgressBar.style.width = '100%';
+                
+                clearInterval(dragInterval);
+                dragInterval = setInterval(() => {
+                    if (!state.isDragging) return;
+                    state.dragTimeLeft -= 0.05;
+                    const pct = Math.max(0, (state.dragTimeLeft / state.dragTimeMax) * 100);
+                    elements.dragProgressBar.style.width = `${pct}%`;
+
+                    if (state.dragTimeLeft <= 0) {
+                        onPointerUp();
+                    }
+                }, 50);
+            };
+
+            const onPointerMove = (e) => {
+                if (!state.isDragging || !dragOrbEl) return;
+
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+
+                // Move element floating visual if desired, or track target element under pointer
+                const elemBelow = document.elementFromPoint(clientX, clientY);
+                if (!elemBelow) return;
+
+                const orbBelow = elemBelow.closest('.orb');
+                if (orbBelow && orbBelow !== dragOrbEl) {
+                    const targetR = parseInt(orbBelow.dataset.row);
+                    const targetC = parseInt(orbBelow.dataset.col);
+
+                    if (targetR !== currentR || targetC !== currentC) {
+                        // Swap values in grid array
+                        swapOrbs(currentR, currentC, targetR, targetC);
+                        sfx.playSwap();
+
+                        currentR = targetR;
+                        currentC = targetC;
+                        renderBoard();
+
+                        // Maintain active styling on the currently dragged position
+                        const newDraggedDOM = elements.gridBoard.children[currentR * COLS + currentC];
+                        if (newDraggedDOM) {
+                            dragOrbEl = newDraggedDOM;
+                            dragOrbEl.classList.add('orb-dragging');
+                        }
+                    }
+                }
+            };
+
+            const onPointerUp = () => {
+                if (!state.isDragging) return;
+                state.isDragging = false;
+                clearInterval(dragInterval);
+                elements.dragProgressBar.style.width = '100%';
+
+                if (dragOrbEl) {
+                    dragOrbEl.classList.remove('orb-dragging');
+                    dragOrbEl = null;
+                }
+
+                // Trigger Match evaluation sequence
+                processMatches();
+            };
+
+            board.addEventListener('mousedown', onPointerDown);
+            window.addEventListener('mousemove', onPointerMove);
+            window.addEventListener('mouseup', onPointerUp);
+
+            board.addEventListener('touchstart', onPointerDown, { passive: false });
+            window.addEventListener('touchmove', onPointerMove, { passive: false });
+            window.addEventListener('touchend', onPointerUp);
+
+            // Title Buttons
+            document.getElementById('btnStartGame').onclick = () => startLevel(1);
+            document.getElementById('btnOpenShopTitle').onclick = () => {
+                updateShopUI();
+                switchScreen(elements.screenShop);
+            };
+            document.getElementById('btnOpenSettingsTitle').onclick = () => {
+                elements.modalSettings.classList.remove('hidden');
+            };
+
+            // Settings Modal
+            document.getElementById('btnPause').onclick = () => {
+                state.isPaused = true;
+                elements.modalSettings.classList.remove('hidden');
+            };
+            document.getElementById('btnResume').onclick = () => {
+                state.isPaused = false;
+                elements.modalSettings.classList.add('hidden');
+            };
+            document.getElementById('btnExitToTitle').onclick = () => {
+                state.isPaused = false;
+                clearInterval(state.gameTimerInterval);
+                switchScreen(elements.screenTitle);
+            };
+
+            // Toggle Dark Mode
+            document.getElementById('toggleDarkMode').onchange = (e) => {
+                if (e.target.checked) {
+                    document.body.classList.add('dark');
+                    document.body.classList.replace('from-indigo-900', 'from-slate-950');
+                } else {
+                    document.body.classList.remove('dark');
+                    document.body.classList.replace('from-slate-950', 'from-indigo-900');
+                }
+            };
+
+            // Toggle Sound
+            document.getElementById('toggleSound').onchange = (e) => {
+                sfx.enabled = e.target.checked;
+            };
+
+            // Shop Buttons
+            document.querySelectorAll('.btnCloseShop').forEach(btn => {
+                btn.onclick = () => switchScreen(elements.screenGame.classList.contains('hidden') ? elements.screenTitle : elements.screenGame);
+            });
+            document.getElementById('btnSpinGacha').onclick = handleGachaSpin;
+
+            // Result Screen Buttons
+            document.getElementById('btnNextStage').onclick = () => startLevel(state.level + 1);
+            document.getElementById('btnOpenShopResult').onclick = () => {
+                updateShopUI();
+                switchScreen(elements.screenShop);
+            };
+            document.getElementById('btnToTitleResult').onclick = () => switchScreen(elements.screenTitle);
+        }
+
+        function swapOrbs(r1, c1, r2, c2) {
+            const temp = state.grid[r1][c1];
+            state.grid[r1][c1] = state.grid[r2][c2];
+            state.grid[r2][c2] = temp;
+        }
+
+        /**
+         * Match-3/4/5 Algorithm & Combo Chain Processing
+         */
+        async function processMatches() {
+            state.isProcessing = true;
+            state.comboCount = 0;
+
+            let matches = findMatches();
+            
+            while (matches.length > 0) {
+                state.comboCount++;
+                if (state.comboCount > state.maxCombo) {
+                    state.maxCombo = state.comboCount;
+                }
+                
+                elements.comboDisplay.textContent = `${state.comboCount} COMBO!`;
+                sfx.playPop(state.comboCount);
+
+                // Animate Pops & Spawn Particles
+                await animateAndRemoveMatches(matches);
+
+                // Apply Gravity & Drop New Orbs
+                applyGravity();
+                renderBoard();
+                await new Promise(r => setTimeout(r, 200));
+
+                // Re-evaluate for cascade matches
+                matches = findMatches();
+            }
+
+            state.isProcessing = false;
+
+            // Check if level clear or failure
+            if (state.score >= state.targetScore) {
+                clearInterval(state.gameTimerInterval);
+                setTimeout(() => finishStage(true), 400);
+            }
+        }
+
+        function findMatches() {
+            const matched = Array.from({ length: ROWS }, () => Array(COLS).fill(false));
+            const matchSet = [];
+
+            // Horizontal Matches
+            for (let r = 0; r < ROWS; r++) {
+                for (let c = 0; c < COLS - 2; c++) {
+                    const type = state.grid[r][c];
+                    if (type !== null && type === state.grid[r][c + 1] && type === state.grid[r][c + 2]) {
+                        matched[r][c] = true;
+                        matched[r][c + 1] = true;
+                        matched[r][c + 2] = true;
+                    }
+                }
+            }
+
+            // Vertical Matches
+            for (let r = 0; r < ROWS - 2; r++) {
+                for (let c = 0; c < COLS; c++) {
+                    const type = state.grid[r][c];
+                    if (type !== null && type === state.grid[r + 1][c] && type === state.grid[r + 2][c]) {
+                        matched[r][c] = true;
+                        matched[r + 1][c] = true;
+                        matched[r + 2][c] = true;
+                    }
+                }
+            }
+
+            // Collect match positions
+            for (let r = 0; r < ROWS; r++) {
+                for (let c = 0; c < COLS; c++) {
+                    if (matched[r][c]) {
+                        matchSet.push({ r, c, type: state.grid[r][c] });
+                    }
+                }
+            }
+
+            return matchSet;
+        }
+
+        async function animateAndRemoveMatches(matches) {
+            let pts = matches.length * 100 * state.comboCount;
+            // Apply score buff multiplier if active
+            if (state.buffs.scoreMult > 0) {
+                pts = Math.floor(pts * (1 + state.buffs.scoreMult * 0.5));
+            }
+            state.score += pts;
+            elements.scoreDisplay.textContent = state.score.toLocaleString();
+
+            // Trigger Pop Visuals & Particles
+            matches.forEach(({ r, c, type }) => {
+                const idx = r * COLS + c;
+                const orbDom = elements.gridBoard.children[idx];
+                if (orbDom) {
+                    orbDom.classList.add('orb-pop');
+                    const rect = orbDom.getBoundingClientRect();
+                    createParticles(rect.left + rect.width / 2, rect.top + rect.height / 2, ORB_TYPES[type].color, 10);
+                }
+                state.grid[r][c] = null;
+            });
+
+            await new Promise(r => setTimeout(r, 350));
+        }
+
+        function applyGravity() {
+            for (let c = 0; c < COLS; c++) {
+                let emptyRow = ROWS - 1;
+                for (let r = ROWS - 1; r >= 0; r--) {
+                    if (state.grid[r][c] !== null) {
+                        state.grid[emptyRow][c] = state.grid[r][c];
+                        if (emptyRow !== r) {
+                            state.grid[r][c] = null;
+                        }
+                        emptyRow--;
+                    }
+                }
+                // Fill top empty spaces with new random orbs
+                for (let r = emptyRow; r >= 0; r--) {
+                    state.grid[r][c] = Math.floor(Math.random() * ORB_TYPES.length);
+                }
+            }
+        }
+
+        /**
+         * Stage Finish & Evaluation
+         */
+        function finishStage(isSuccess) {
+            switchScreen(elements.screenResult);
+
+            const resultHeader = document.getElementById('resultHeader');
+            const resultRank = document.getElementById('resultRank');
+            const resultScore = document.getElementById('resultScore');
+            const resultMaxCombo = document.getElementById('resultMaxCombo');
+            const resultGold = document.getElementById('resultGold');
+
+            resultScore.textContent = state.score.toLocaleString();
+            resultMaxCombo.textContent = `${state.maxCombo} Combo`;
+
+            if (isSuccess) {
+                sfx.playClear();
+                resultHeader.textContent = `STAGE ${state.level} CLEAR!`;
+                resultHeader.className = "text-2xl font-black text-emerald-400";
+
+                // Rank Calculation
+                let rank = 'D';
+                let goldReward = 50 + state.level * 20;
+
+                const timeRatio = state.timeLeft / state.maxTime;
+                if (timeRatio >= 0.6 && state.maxCombo >= 5) {
+                    rank = 'S';
+                    goldReward += 100;
+                } else if (timeRatio >= 0.4 && state.maxCombo >= 4) {
+                    rank = 'A';
+                    goldReward += 60;
+                } else if (timeRatio >= 0.2) {
+                    rank = 'B';
+                    goldReward += 30;
+                } else {
+                    rank = 'C';
+                }
+
+                resultRank.textContent = rank;
+                resultGold.textContent = `+${goldReward} `;
+
+                state.gold += goldReward;
+                updateGoldUI();
+            } else {
+                sfx.playFail();
+                resultHeader.textContent = "STAGE FAILED";
+                resultHeader.className = "text-2xl font-black text-rose-500";
+                resultRank.textContent = 'F';
+                resultGold.textContent = "+0 ";
+            }
+        }
+
+        /**
+         * Shop & Gacha Mechanics
+         */
+        function updateShopUI() {
+            elements.countBuffScore.textContent = `x${state.buffs.scoreMult}`;
+            elements.countBuffTime.textContent = `x${state.buffs.bonusTime}`;
+            elements.countBuffDrag.textContent = `x${state.buffs.extraDrag}`;
+        }
+
+        function handleGachaSpin() {
+            if (state.gold < 100) {
+                showToast("골드가 부족합니다!");
+                return;
+            }
+
+            state.gold -= 100;
+            updateGoldUI();
+            sfx.playGacha();
+
+            // Animate Gacha Box
+            elements.gachaDisplay.classList.add('gacha-anim');
+            elements.gachaResultText.textContent = "뽑는 중...";
+
+            setTimeout(() => {
+                elements.gachaDisplay.classList.remove('gacha-anim');
+                
+                // Random item selection
+                const rand = Math.random();
+                let itemMsg = "";
+
+                if (rand < 0.35) {
+                    state.buffs.scoreMult++;
+                    itemMsg = "🎉 [점수 배율 폭증] 획득!";
+                    elements.gachaDisplay.innerHTML = `<i class="fa-solid fa-bolt text-rose-400"></i>`;
+                } else if (rand < 0.70) {
+                    state.buffs.bonusTime++;
+                    itemMsg = "⏱️ [시간 연장 (+10초)] 획득!";
+                    elements.gachaDisplay.innerHTML = `<i class="fa-solid fa-clock text-cyan-400"></i>`;
+                } else {
+                    state.buffs.extraDrag++;
+                    itemMsg = "✨ [드래그 시간 연장 (+2초)] 획득!";
+                    elements.gachaDisplay.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles text-emerald-400"></i>`;
+                }
+
+                elements.gachaResultText.textContent = itemMsg;
+                showToast(itemMsg);
+                updateShopUI();
+            }, 800);
+        }
+
+        // Initialize Application on Window Load
+        window.onload = function() {
+            initApp();
+        };
+    </script>
+</body>
+</html>

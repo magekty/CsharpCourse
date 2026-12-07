@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 460" width="960" height="460">
+  <defs>
+    <style>
+      .bg { fill: #0f172a; }
+      .panel { fill: #1e293b; stroke: #334155; stroke-width: 1.5; rx: 10; }
+      .title { font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; font-size: 20px; font-weight: bold; fill: #f8fafc; }
+      .subtitle { font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; font-size: 13px; fill: #94a3b8; }
+      .cls-head { fill: #0f766e; }
+      .cls-head-mgr { fill: #1d4ed8; }
+      .cls-head-fx { fill: #6d28d9; }
+      .cls-body { fill: #1e293b; stroke: #475569; stroke-width: 1.5; }
+      .cls-name { font-family: 'Consolas', 'Malgun Gothic', sans-serif; font-size: 14px; font-weight: bold; fill: #ffffff; }
+      .cls-text { font-family: 'Consolas', 'Malgun Gothic', sans-serif; font-size: 11.5px; fill: #e2e8f0; }
+      .label { font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; font-size: 12px; fill: #cbd5e1; }
+      .label-bold { font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; font-size: 13px; font-weight: bold; fill: #f8fafc; }
+      .code { font-family: 'Consolas', monospace; font-size: 11.5px; fill: #5eead4; }
+      .badge { font-family: 'Consolas', sans-serif; font-size: 11px; font-weight: bold; fill: #0f172a; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8"/>
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2dd4bf"/>
+    </marker>
+    <marker id="arrow-pink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f472b6"/>
+    </marker>
+    <marker id="arrow-yellow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#facc15"/>
+    </marker>
+    <marker id="diamond" viewBox="0 0 14 10" refX="0" refY="5" markerWidth="10" markerHeight="8" orient="auto">
+      <path d="M 0 5 L 7 1 L 14 5 L 7 9 z" fill="#38bdf8"/>
+    </marker>
+  </defs>
+  <rect width="960" height="460" class="bg"/>
+
+  <text x="30" y="38" class="title">자료구조 1: 다중 관절 꼬리 배열(trailNodes) 및 활성 트윈 리스트(tweens)</text>
+  <text x="30" y="60" class="subtitle">고정 길이 순차 배열(O(1) 인덱스 접근)을 통한 관절 추적과 동적 트윈 큐 관리</text>
+
+  <!-- Left Panel: trailNodes -->
+  <rect x="30" y="85" width="440" height="345" class="panel"/>
+  <text x="50" y="115" class="label-bold">① JellyPlayer.trailNodes (고정 길이 6 객체 배열)</text>
+  <text x="50" y="136" class="subtitle">머리(Head) 좌표를 인덱스 0 → 5 순서로 순차 보간(Lerp) 추적</text>
+
+  <!-- Head node -->
+  <circle cx="95" cy="215" r="26" fill="#14b8a6" stroke="#ccfbf1" stroke-width="2"/>
+  <text x="95" y="219" text-anchor="middle" class="badge">Head</text>
+
+  <!-- Trail nodes 0..5 -->
+  <g transform="translate(155, 195)">
+    <rect x="0" y="0" width="46" height="58" rx="6" fill="#0f172a" stroke="#2dd4bf" stroke-width="1.5"/>
+    <text x="23" y="18" text-anchor="middle" class="code">[0]</text>
+    <text x="23" y="34" text-anchor="middle" class="cls-text">r: 18.7</text>
+    <text x="23" y="49" text-anchor="middle" class="cls-text">spd:24</text>
+
+    <rect x="52" y="0" width="46" height="58" rx="6" fill="#0f172a" stroke="#2dd4bf" stroke-width="1.5"/>
+    <text x="75" y="18" text-anchor="middle" class="code">[1]</text>
+    <text x="75" y="34" text-anchor="middle" class="cls-text">r: 16.4</text>
+    <text x="75" y="49" text-anchor="middle" class="cls-text">spd:21.8</text>
+
+    <rect x="104" y="0" width="46" height="58" rx="6" fill="#0f172a" stroke="#2dd4bf" stroke-width="1.5"/>
+    <text x="127" y="18" text-anchor="middle" class="code">[2]</text>
+    <text x="127" y="34" text-anchor="middle" class="cls-text">r: 14.0</text>
+    <text x="127" y="49" text-anchor="middle" class="cls-text">spd:19.6</text>
+
+    <rect x="156" y="0" width="46" height="58" rx="6" fill="#0f172a" stroke="#2dd4bf" stroke-width="1.5"/>
+    <text x="179" y="18" text-anchor="middle" class="code">[3]</text>
+    <text x="179" y="34" text-anchor="middle" class="cls-text">r: 11.7</text>
+    <text x="179" y="49" text-anchor="middle" class="cls-text">spd:17.4</text>
+
+    <rect x="208" y="0" width="46" height="58" rx="6" fill="#0f172a" stroke="#2dd4bf" stroke-width="1.5"/>
+    <text x="231" y="18" text-anchor="middle" class="code">[4]</text>
+    <text x="231" y="34" text-anchor="middle" class="cls-text">r: 9.4</text>
+    <text x="231" y="49" text-anchor="middle" class="cls-text">spd:15.2</text>
+
+    <rect x="260" y="0" width="46" height="58" rx="6" fill="#0f172a" stroke="#2dd4bf" stroke-width="1.5"/>
+    <text x="283" y="18" text-anchor="middle" class="code">[5]</text>
+    <text x="283" y="34" text-anchor="middle" class="cls-text">r: 7.0</text>
+    <text x="283" y="49" text-anchor="middle" class="cls-text">spd:13.0</text>
+  </g>
+
+  <line x1="121" y1="215" x2="152" y2="215" stroke="#5eead4" stroke-width="2" marker-end="url(#arrow-teal)"/>
+
+  <rect x="50" y="280" width="400" height="130" rx="8" fill="#0f172a" stroke="#334155"/>
+  <text x="65" y="305" class="label-bold">핵심 특징 및 복잡도</text>
+  <text x="65" y="328" class="label">• 각 원소는 { x, y, r } 구조체로 반지름 r = 26 × (0.72 - 0.09i)</text>
+  <text x="65" y="350" class="label">• 업데이트(0 → 5): 앞 관절 좌표를 감쇠 추적 (O(N), N=6 → O(1))</text>
+  <text x="65" y="372" class="label">• 렌더링(5 → 0): 먼 꼬리부터 역순으로 그려 본체와 자연스럽게 겹침</text>
+  <text x="65" y="394" class="code">시간 복잡도: 접근 O(1) / 전체 순회 O(1) (고정 크기 6)</text>
+
+  <!-- Right Panel: TweenManager.tweens -->
+  <rect x="490" y="85" width="440" height="345" class="panel"/>
+  <text x="510" y="115" class="label-bold">② TweenManager.tweens (태그 기반 활성 트윈 배열)</text>
+  <text x="510" y="136" class="subtitle">상태 전환 시 충돌 방지를 위해 동일 tag 트윈을 필터링 후 삽입</text>
+
+  <g transform="translate(510, 165)">
+    <rect x="0" y="0" width="125" height="90" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+    <text x="62" y="20" text-anchor="middle" class="code">tweens[0]</text>
+    <text x="10" y="38" class="cls-text">tag: 'body'</text>
+    <text x="10" y="54" class="cls-text">scaleX: 1→1.48</text>
+    <text x="10" y="70" class="cls-text">ease: OutQuad</text>
+
+    <rect x="137" y="0" width="125" height="90" rx="6" fill="#0f172a" stroke="#f472b6" stroke-width="1.5"/>
+    <text x="199" y="20" text-anchor="middle" class="code">tweens[1]</text>
+    <text x="147" y="38" class="cls-text">tag: 'eye'</text>
+    <text x="147" y="54" class="cls-text">eyeScaleY: 1.25</text>
+    <text x="147" y="70" class="cls-text">ease: OutQuad</text>
+
+    <rect x="274" y="0" width="125" height="90" rx="6" fill="#0f172a" stroke="#4ade80" stroke-width="1.5"/>
+    <text x="336" y="20" text-anchor="middle" class="code">tweens[2]</text>
+    <text x="284" y="38" class="cls-text">tag: 'swallow'</text>
+    <text x="284" y="54" class="cls-text">bulge: 0.36→0</text>
+    <text x="284" y="70" class="cls-text">ease: OutElastic</text>
+  </g>
+
+  <rect x="510" y="280" width="400" height="130" rx="8" fill="#0f172a" stroke="#334155"/>
+  <text x="525" y="305" class="label-bold">핵심 특징 및 복잡도</text>
+  <text x="525" y="328" class="label">• 채널 분리: 'body', 'eye', 'heat', 'swallow' 태그로 독립 보간</text>
+  <text x="525" y="350" class="label">• cancelByTag(tag): 동일 채널 기존 애니메이션 덮어쓰기 (O(T))</text>
+  <text x="525" y="372" class="label">• 완료된 트윈은 배열 끝(T-1)에서 0 방향으로 역순 splice 제거</text>
+  <text x="525" y="394" class="code">시간 복잡도: 삽입 O(T) / 매 프레임 갱신 O(T) (T: 동시 트윈 수)</text>
+</svg>

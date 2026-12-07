@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Jelly Sling Pro v3 - Soft-body FSM Game</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+  }
+  body {
+    background: #090d16;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    overflow: hidden;
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    color: #fff;
+  }
+  #game-wrapper {
+    position: relative;
+    width: 100%;
+    max-width: 480px;
+    height: 100vh;
+    max-height: 860px;
+    background: radial-gradient(circle at 50% 25%, #19253e 0%, #0b101d 100%);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85);
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .hud {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    right: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    pointer-events: none;
+    z-index: 10;
+  }
+  .score-panel {
+    background: rgba(13, 19, 34, 0.72);
+    backdrop-filter: blur(10px);
+    padding: 9px 14px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    min-width: 138px;
+  }
+  .score-label {
+    font-size: 10px;
+    color: #8ba0c4;
+    letter-spacing: 1.2px;
+    font-weight: 700;
+  }
+  .score-val {
+    font-size: 24px;
+    font-weight: 900;
+    color: #ffffff;
+    line-height: 1.1;
+    margin-top: 2px;
+  }
+  .fsm-badge {
+    margin-top: 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: rgba(56, 239, 125, 0.16);
+    color: #4ade80;
+    border: 1px solid rgba(74, 222, 128, 0.35);
+    transition: all 0.15s ease;
+  }
+  .fsm-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 6px currentColor;
+  }
+  .slots-panel {
+    display: flex;
+    gap: 10px;
+  }
+  .slot-box {
+    width: 54px;
+    height: 54px;
+    background: rgba(13, 19, 34, 0.72);
+    backdrop-filter: blur(10px);
+    border-radius: 15px;
+    border: 1.5px solid rgba(255, 255, 255, 0.15);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s;
+  }
+  .slot-box.active-shield {
+    border-color: #38bdf8;
+    box-shadow: 0 0 18px rgba(56, 189, 248, 0.45);
+  }
+  .slot-icon {
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .slot-count {
+    font-size: 11px;
+    font-weight: 800;
+    color: #e2e8f0;
+    margin-top: 2px;
+  }
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(8, 12, 22, 0.84);
+    backdrop-filter: blur(10px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 20;
+    padding: 28px;
+    text-align: center;
+    transition: opacity 0.25s ease;
+  }
+  .overlay.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .title {
+    font-size: 34px;
+    font-weight: 900;
+    background: linear-gradient(135deg, #5eead4 0%, #38bdf8 50%, #c084fc 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 10px;
+    letter-spacing: -0.5px;
+  }
+  .subtitle {
+    font-size: 14px;
+    color: #94a3b8;
+    line-height: 1.65;
+    margin-bottom: 24px;
+    max-width: 330px;
+  }
+  .fsm-guide {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 16px;
+    padding: 14px 16px;
+    margin-bottom: 26px;
+    text-align: left;
+    font-size: 12px;
+    color: #cbd5e1;
+    line-height: 1.75;
+    width: 100%;
+    max-width: 340px;
+  }
+  .fsm-guide b {
+    color: #5eead4;
+  }
+  .btn {
+    background: linear-gradient(135deg, #10b981 0%, #0ea5e9 100%);
+    color: #fff;
+    border: none;
+    padding: 16px 42px;
+    font-size: 17px;
+    font-weight: 800;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: 0 10px 28px rgba(14, 165, 233, 0.4);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .btn:active {
+    transform: scale(0.95);
+  }
+  .final-score {
+    font-size: 52px;
+    font-weight: 900;
+    color: #fde047;
+    margin: 8px 0 22px;
+    text-shadow: 0 4px 24px rgba(253, 224, 71, 0.35);
+  }
+</style>
+</head>
+<body>
+
+<div id="game-wrapper">
+  <canvas id="gameCanvas"></canvas>
+
+  <div class="hud">
+    <div class="score-panel">
+      <div class="score-label">DISTANCE</div>
+      <div class="score-val" id="scoreVal">0m</div>
+      <div class="fsm-badge" id="fsmBadge">
+        <span class="fsm-dot"></span>
+        <span id="fsmText">IDLE (대기)</span>
+      </div>
+    </div>
+
+    <div class="slots-panel">
+      <div class="slot-box" id="slotGem">
+        <div class="slot-icon" id="gemSlotIcon"></div>
+        <div class="slot-count" id="gemCount">0</div>
+      </div>
+      <div class="slot-box" id="slotShield">
+        <div class="slot-icon" id="shieldSlotIcon"></div>
+        <div class="slot-count" id="shieldCount">0</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="startScreen">
+    <div class="title">JELLY SLING PRO</div>
+    <div class="subtitle">다중 관절 소프트바디 & 8단계 상태 머신 액션</div>
+    <div class="fsm-guide">
+      • <b>CHARGE / OVERCHARGE</b>: 길게 당기면 붉게 달아오르며 진동<br>
+      • <b>LAUNCH / WOBBLE</b>: 궤적을 따라 늘어나며 꼬리 방울이 추적<br>
+      • <b>WALL STICK</b>: 벽에 닿으면 찰싹 붙어 미끄러진 후 반동 도약<br>
+      • <b>SWALLOW & SLOT</b>: 아이템을 꿀꺽 삼키며 상단 슬롯으로 흡수
+    </div>
+    <button class="btn" id="startBtn">게임 시작</button>
+  </div>
+
+  <div class="overlay hidden" id="gameOverScreen">
+    <div class="title" style="background: linear-gradient(135deg, #fb7185, #f97316); -webkit-background-clip: text;">SPLAT!</div>
+    <div class="subtitle">젤리가 가시에 부딪혀 산산조각 났습니다!</div>
+    <div class="final-score" id="finalScore">0m</div>
+    <button class="btn" id="retryBtn">다시 도전하기</button>
+  </div>
+</div>
+
+<script>
+const Easing = {
+  linear: t => t,
+  easeOutQuad: t => 1 - (1 - t) * (1 - t),
+  easeInQuad: t => t * t,
+  easeOutCubic: t => 1 - Math.pow(1 - t, 3),
+  easeInBack: t => {
+    const c1 = 1.70158;
+    const c3 = c1 + 1;
+    return c3 * t * t * t - c1 * t * t;
+  },
+  easeOutBack: t => {
+    const c1 = 1.70158;
+    const c3 = c1 + 1;
+    return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+  },
+  easeOutElastic: t => {
+    const c4 = (2 * Math.PI) / 3;
+    return t === 0 ? 0 : t === 1 ? 1 : Math.pow(2, -10 * t) * Math.sin((t * 10 - 0.75) * c4) + 1;
+  }
+};
+
+class TweenManager {
+  constructor() {
+    this.tweens = [];
+  }
+  to(target, props, duration, ease = Easing.easeOutQuad, onComplete = null, tag = null) {
+    if (tag) this.cancelByTag(tag);
+    const startProps = {};
+    for (let k in props) {
+      startProps[k] = target[k];
+    }
+    this.tweens.push({
+      target, startProps, endProps: props,
+      duration: Math.max(0.001, duration),
+      elapsed: 0, ease, onComplete, tag
+    });
+  }
+  cancelByTag(tag) {
+    this.tweens = this.tweens.filter(tw => tw.tag !== tag);
+  }
+  clear() {
+    this.tweens = [];
+  }
+  update(dt) {
+    for (let i = this.tweens.length - 1; i >= 0; i--) {
+      const tw = this.tweens[i];
+      tw.elapsed += dt;
+      const progress = Math.min(1, tw.elapsed / tw.duration);
+      const eased = tw.ease(progress);
+      for (let k in tw.endProps) {
+        tw.target[k] = tw.startProps[k] + (tw.endProps[k] - tw.startProps[k]) * eased;
+      }
+      if (progress >= 1) {
+        this.tweens.splice(i, 1);
+        if (tw.onComplete) tw.onComplete();
+      }
+    }
+  }
+}
+
+const Sprites = {};
+function createOffscreen(w, h, drawFn) {
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  drawFn(c.getContext('2d'), w, h);
+  return c;
+}
+
+function initSprites() {
+  Sprites.gem = createOffscreen(64, 64, (ctx, w, h) => {
+    const cx = w / 2, cy = h / 2;
+    ctx.save();
+    ctx.shadowColor = '#facc15';
+    ctx.shadowBlur = 14;
+    const grad = ctx.createLinearGradient(12, 12, 52, 52);
+    grad.addColorStop(0, '#fef08a');
+    grad.addColorStop(0.5, '#f59e0b');
+    grad.addColorStop(1, '#b45309');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(cx, 10);
+    ctx.lineTo(52, cy);
+    ctx.lineTo(cx, 54);
+    ctx.lineTo(12, cy);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = 'rgba(255,255,255,0.65)';
+    ctx.beginPath();
+    ctx.moveTo(cx, 15);
+    ctx.lineTo(42, cy);
+    ctx.lineTo(cx, cy - 3);
+    ctx.lineTo(22, cy);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  });
+
+  Sprites.shield = createOffscreen(64, 64, (ctx, w, h) => {
+    const cx = w / 2, cy = h / 2;
+    ctx.save();
+    ctx.shadowColor = '#38bdf8';
+    ctx.shadowBlur = 14;
+    const grad = ctx.createRadialGradient(cx - 6, cy - 6, 4, cx, cy, 24);
+    grad.addColorStop(0, '#e0f2fe');
+    grad.addColorStop(0.45, '#38bdf8');
+    grad.addColorStop(1, '#0369a1');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 22, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 13, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  });
+
+  Sprites.spike = createOffscreen(80, 80, (ctx, w, h) => {
+    const cx = w / 2, cy = h / 2;
+    ctx.save();
+    ctx.shadowColor = '#f43f5e';
+    ctx.shadowBlur = 12;
+    const spikes = 8;
+    const outerR = 34, innerR = 16;
+    const grad = ctx.createRadialGradient(cx, cy, 5, cx, cy, outerR);
+    grad.addColorStop(0, '#fda4af');
+    grad.addColorStop(0.5, '#e11d48');
+    grad.addColorStop(1, '#881337');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    for (let i = 0; i < spikes * 2; i++) {
+      const r = i % 2 === 0 ? outerR : innerR;
+      const a = (i * Math.PI) / spikes;
+      const x = cx + Math.cos(a) * r;
+      const y = cy + Math.sin(a) * r;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = '#4c0519';
+    ctx.beginPath();
+    ctx.arc(cx, cy, 9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  });
+
+  document.getElementById('gemSlotIcon').appendChild(Sprites.gem.cloneNode(true)).style.cssText = 'width:24px;height:24px;';
+  document.getElementById('shieldSlotIcon').appendChild(Sprites.shield.cloneNode(true)).style.cssText = 'width:24px;height:24px;';
+  const gCtx = document.getElementById('gemSlotIcon').firstChild.getContext('2d');
+  gCtx.drawImage(Sprites.gem, 0, 0);
+  const sCtx = document.getElementById('shieldSlotIcon').firstChild.getContext('2d');
+  sCtx.drawImage(Sprites.shield, 0, 0);
+}
+
+const FSM_META = {
+  IDLE:       { label: 'IDLE (대기 호흡)',       color: '#4ade80', bg: 'rgba(74, 222, 128, 0.16)' },
+  FLOW:       { label: 'FLOW (흐물 이동)',       color: '#2dd4bf', bg: 'rgba(45, 212, 191, 0.16)' },
+  CHARGE:     { label: 'CHARGE (탄성 응축)',     color: '#facc15', bg: 'rgba(250, 204, 21, 0.18)' },
+  OVERCHARGE: { label: 'OVERCHARGE (임계 진동)', color: '#fb7185', bg: 'rgba(251, 113, 133, 0.22)' },
+  LAUNCH:     { label: 'LAUNCH (가속 도약)',     color: '#38bdf8', bg: 'rgba(56, 189, 248, 0.18)' },
+  WOBBLE:     { label: 'WOBBLE (공중 출렁임)',   color: '#a78bfa', bg: 'rgba(167, 139, 250, 0.18)' },
+  WALL_STICK: { label: 'WALL STICK (벽면 흡착)', color: '#f472b6', bg: 'rgba(244, 114, 182, 0.20)' },
+  RECOVER:    { label: 'RECOVER (탄성 복구)',    color: '#34d399', bg: 'rgba(52, 211, 153, 0.18)' },
+  SHATTER:    { label: 'SHATTER (파편 분열)',    color: '#ef4444', bg: 'rgba(239, 68, 68, 0.25)' }
+};
+
+class JellyPlayer {
+  constructor(x, y, tweenManager) {
+    this.x = x;
+    this.y = y;
+    this.vx = 0;
+    this.vy = 0;
+    this.baseRadius = 26;
+    this.tween = tweenManager;
+
+    this.state = 'IDLE';
+    this.stateTime = 0;
+
+    this.scaleX = 1.0;
+    this.scaleY = 1.0;
+    this.skewX = 0.0;
+    this.rotation = 0;
+    this.heat = 0;
+
+    // 독립 오버레이 상태 (아이템 삼키기)
+    this.swallowTimer = 0;
+    this.swallowBulge = 0;
+
+    // 벽면 흡착 전용 변수 및 무한 흡착 방지 쿨다운
+    this.wallSide = 0;
+    this.wallCooldown = 0;
+    this.savedVx = 0;
+    this.savedVy = 0;
+
+    // 다중 관절 꼬리 방울
+    this.trailNodes = [];
+    for (let i = 0; i < 6; i++) {
+      this.trailNodes.push({ x, y, r: this.baseRadius * (0.72 - i * 0.09) });
+    }
+
+    // 독립 눈알 스프링 물리
+    this.eyeOffsetX = 0;
+    this.eyeOffsetY = 0;
+    this.eyeVelX = 0;
+    this.eyeVelY = 0;
+    this.eyeScaleY = 1.0;
+
+    this.hasShield = false;
+    this.invincibleTimer = 0;
+    this.visible = true;
+  }
+
+  setState(newState, force = false) {
+    if (this.state === newState && !force) return;
+    this.state = newState;
+    this.stateTime = 0;
+
+    const meta = FSM_META[newState];
+    const badge = document.getElementById('fsmBadge');
+    const text = document.getElementById('fsmText');
+    if (badge && text && meta) {
+      text.textContent = meta.label;
+      badge.style.color = meta.color;
+      badge.style.background = meta.bg;
+      badge.style.borderColor = meta.color + '66';
+    }
+
+    if (newState === 'IDLE') {
+      this.tween.to(this, { scaleX: 1.08, scaleY: 0.92, skewX: 0, heat: 0 }, 0.35, Easing.easeOutElastic, null, 'body');
+      this.tween.to(this, { eyeScaleY: 1.0 }, 0.2, Easing.easeOutQuad, null, 'eye');
+    } else if (newState === 'FLOW') {
+      this.tween.to(this, { scaleX: 1.15, scaleY: 0.86, heat: 0 }, 0.25, Easing.easeOutQuad, null, 'body');
+    } else if (newState === 'CHARGE') {
+      this.tween.to(this, { eyeScaleY: 0.65 }, 0.15, Easing.easeOutQuad, null, 'eye');
+    } else if (newState === 'OVERCHARGE') {
+      this.tween.to(this, { heat: 1.0 }, 0.2, Easing.easeOutQuad, null, 'heat');
+      this.tween.to(this, { eyeScaleY: 1.3 }, 0.12, Easing.easeOutBack, null, 'eye');
+    } else if (newState === 'LAUNCH') {
+      this.tween.to(this, { scaleX: 1.48, scaleY: 0.64, skewX: 0, heat: 0 }, 0.12, Easing.easeOutQuad, null, 'body');
+      this.tween.to(this, { eyeScaleY: 1.25 }, 0.12, Easing.easeOutQuad, null, 'eye');
+    } else if (newState === 'WOBBLE') {
+      this.tween.to(this, { scaleX: 0.88, scaleY: 1.14 }, 0.22, Easing.easeOutElastic, () => {
+        if (this.state === 'WOBBLE') {
+          this.tween.to(this, { scaleX: 1.06, scaleY: 0.94 }, 0.25, Easing.easeOutElastic, null, 'body');
+        }
+      }, 'body');
+    } else if (newState === 'WALL_STICK') {
+      this.tween.to(this, { scaleX: 0.54, scaleY: 1.48, skewX: 0 }, 0.08, Easing.easeOutQuad, null, 'body');
+      this.tween.to(this, { eyeScaleY: 0.5 }, 0.1, Easing.easeOutQuad, null, 'eye');
+    } else if (newState === 'RECOVER') {
+      this.tween.to(this, { scaleX: 1.36, scaleY: 0.68, skewX: 0 }, 0.08, Easing.easeOutQuad, () => {
+        this.tween.to(this, { scaleX: 1.0, scaleY: 1.0 }, 0.55, Easing.easeOutElastic, () => {
+          if (this.state === 'RECOVER') this.setState('IDLE');
+        }, 'body');
+      }, 'body');
+      this.tween.to(this, { eyeScaleY: 1.0 }, 0.25, Easing.easeOutBack, null, 'eye');
+    }
+  }
+
+  triggerSwallow() {
+    this.swallowTimer = 0.42;
+    this.swallowBulge = 0.36;
+    this.tween.to(this, { swallowBulge: 0 }, 0.42, Easing.easeOutElastic, null, 'swallow');
+  }
+
+  updateCharge(pullDx, pullDy, ratio) {
+    if (ratio >= 0.82 && this.state !== 'OVERCHARGE') {
+      this.setState('OVERCHARGE');
+    } else if (ratio < 0.82 && this.state !== 'CHARGE') {
+      this.setState('CHARGE');
+    }
+
+    const angle = Math.atan2(pullDy, pullDx);
+    this.rotation = angle;
+    this.scaleX = 1 + ratio * 0.62;
+    this.scaleY = 1 - ratio * 0.34;
+    this.skewX = 0;
+
+    this.eyeVelX += (-Math.cos(angle) * ratio * 12 - this.eyeOffsetX) * 0.25;
+    this.eyeVelY += (-Math.sin(angle) * ratio * 12 - this.eyeOffsetY) * 0.25;
+  }
+
+  launch(vx, vy) {
+    this.vx = vx;
+    this.vy = vy;
+    this.rotation = Math.atan2(vy, vx);
+    this.eyeVelX += Math.cos(this.rotation) * 9;
+    this.eyeVelY += Math.sin(this.rotation) * 9;
+    this.setState('LAUNCH', true);
+  }
+
+  update(dt, canvasW, canvasH, spawnParticles) {
+    this.stateTime += dt;
+    if (this.invincibleTimer > 0) this.invincibleTimer -= dt;
+    if (this.wallCooldown > 0) this.wallCooldown -= dt;
+    if (this.swallowTimer > 0) this.swallowTimer -= dt;
+
+    // 1. IDLE / FLOW 자연 전환 및 물리
+    if (this.state === 'IDLE' || this.state === 'FLOW') {
+      const targetX = canvasW * 0.5 + Math.sin(this.stateTime * 1.6) * (canvasW * 0.24);
+      const diffX = targetX - this.x;
+      this.x += diffX * 2.2 * dt;
+      this.y += (canvasH * 0.74 - this.y) * 5.0 * dt;
+
+      if (Math.abs(diffX) > 16) {
+        if (this.state !== 'FLOW') this.setState('FLOW');
+        this.skewX = Math.max(-0.35, Math.min(0.35, diffX * 0.0045));
+        const wave = Math.sin(this.stateTime * 11) * 0.06;
+        this.scaleX = 1.14 + wave;
+        this.scaleY = 0.86 - wave;
+      } else {
+        if (this.state !== 'IDLE') this.setState('IDLE');
+        const breath = Math.sin(this.stateTime * 5.5) * 0.055;
+        this.scaleX = 1.05 + breath;
+        this.scaleY = 0.95 - breath;
+        this.skewX *= 0.85;
+      }
+      this.rotation *= 0.82;
+    }
+
+    // 2. OVERCHARGE 스파크 파티클
+    if (this.state === 'OVERCHARGE' && Math.random() < 0.45) {
+      spawnParticles(
+        this.x + (Math.random() - 0.5) * 40,
+        this.y + (Math.random() - 0.5) * 40,
+        '#fb7185', 1, 90
+      );
+    }
+
+    // 3. WALL_STICK (벽면 흡착 후 미끄러지다 도약)
+    if (this.state === 'WALL_STICK') {
+      this.y += 65 * dt;
+      this.x = this.wallSide === -1 ? this.baseRadius * 0.55 : canvasW - this.baseRadius * 0.55;
+      this.rotation = 0;
+
+      if (this.stateTime >= 0.24) {
+        this.wallCooldown = 0.28;
+        const bounceVx = -this.savedVx * 0.88;
+        const bounceVy = this.savedVy * 0.92;
+        this.vx = bounceVx;
+        this.vy = bounceVy;
+        this.rotation = Math.atan2(this.vy, this.vx);
+        spawnParticles(this.x, this.y, '#f472b6', 10, 140);
+        this.setState('LAUNCH', true);
+      }
+    }
+
+    // 4. 공중 물리 이동 (LAUNCH / WOBBLE)
+    if (this.state === 'LAUNCH' || this.state === 'WOBBLE') {
+      this.x += this.vx * dt;
+      this.y += this.vy * dt;
+
+      this.vx *= Math.pow(0.24, dt);
+      this.vy *= Math.pow(0.24, dt);
+
+      const speed = Math.hypot(this.vx, this.vy);
+
+      // 좌우 벽 충돌 시 WALL_STICK 진입 (쿨다운 체크로 무한 루프 방지)
+      const margin = this.baseRadius * 0.65;
+      if (this.wallCooldown <= 0) {
+        if (this.x < margin && this.vx < 0) {
+          this.x = margin;
+          this.wallSide = -1;
+          this.savedVx = Math.min(-240, this.vx);
+          this.savedVy = this.vy;
+          this.vx = 0;
+          this.vy = 0;
+          this.eyeVelX = -10;
+          spawnParticles(this.x - 8, this.y, '#5eead4', 8, 100);
+          this.setState('WALL_STICK', true);
+        } else if (this.x > canvasW - margin && this.vx > 0) {
+          this.x = canvasW - margin;
+          this.wallSide = 1;
+          this.savedVx = Math.max(240, this.vx);
+          this.savedVy = this.vy;
+          this.vx = 0;
+          this.vy = 0;
+          this.eyeVelX = 10;
+          spawnParticles(this.x + 8, this.y, '#5eead4', 8, 100);
+          this.setState('WALL_STICK', true);
+        }
+      } else {
+        if (this.x < margin) { this.x = margin; this.vx = Math.abs(this.vx); }
+        if (this.x > canvasW - margin) { this.x = canvasW - margin; this.vx = -Math.abs(this.vx); }
+      }
+
+      // 상하 경계 반사
+      if (this.y < 85) {
+        this.y = 85;
+        this.vy = Math.abs(this.vy) * 0.75;
+        this.rotation = Math.atan2(this.vy, this.vx);
+        spawnParticles(this.x, this.y - 12, '#5eead4', 8, 110);
+      }
+      if (this.y > canvasH - 55) {
+        this.y = canvasH - 55;
+        this.vy = -Math.abs(this.vy) * 0.75;
+        this.rotation = Math.atan2(this.vy, this.vx);
+      }
+
+      // 속도에 따른 LAUNCH -> WOBBLE -> RECOVER 전이
+      if (this.state === 'LAUNCH' || this.state === 'WOBBLE') {
+        if (speed > 260) {
+          this.rotation = Math.atan2(this.vy, this.vx);
+          const stretch = Math.min(1.55, 1.05 + speed / 1450);
+          this.scaleX += (stretch - this.scaleX) * 14 * dt;
+          this.scaleY += (1 / stretch - this.scaleY) * 14 * dt;
+        } else if (speed > 85) {
+          if (this.state !== 'WOBBLE') this.setState('WOBBLE');
+          this.rotation += 4.5 * dt;
+        } else {
+          this.vx = 0;
+          this.vy = 0;
+          this.rotation = 0;
+          this.setState('RECOVER');
+        }
+      }
+    }
+
+    // 5. 다중 관절 꼬리 업데이트
+    let prevX = this.x;
+    let prevY = this.y;
+    for (let i = 0; i < this.trailNodes.length; i++) {
+      const node = this.trailNodes[i];
+      const followSpeed = (24 - i * 2.2) * dt;
+      node.x += (prevX - node.x) * Math.min(1, followSpeed);
+      node.y += (prevY - node.y) * Math.min(1, followSpeed);
+      prevX = node.x;
+      prevY = node.y;
+    }
+
+    // 6. 눈알 스프링 물리
+    const springK = 140;
+    const damping = 11;
+    const ax = -springK * this.eyeOffsetX - damping * this.eyeVelX;
+    const ay = -springK * this.eyeOffsetY - damping * this.eyeVelY;
+    this.eyeVelX += ax * dt;
+    this.eyeVelY += ay * dt;
+    this.eyeOffsetX += this.eyeVelX * dt;
+    this.eyeOffsetY += this.eyeVelY * dt;
+  }
+
+  draw(ctx) {
+    if (!this.visible) return;
+    if (this.invincibleTimer > 0 && Math.floor(this.invincibleTimer * 18) % 2 === 0) return;
+
+    const jitterX = this.state === 'OVERCHARGE' ? (Math.random() - 0.5) * 7 : 0;
+    const jitterY = this.state === 'OVERCHARGE' ? (Math.random() - 0.5) * 7 : 0;
+
+    // 1. 실드 오라
+    if (this.hasShield) {
+      ctx.save();
+      ctx.translate(this.x, this.y);
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
+      ctx.lineWidth = 3;
+      ctx.shadowColor = '#38bdf8';
+      ctx.shadowBlur = 16;
+      ctx.beginPath();
+      ctx.arc(0, 0, this.baseRadius + 15 + Math.sin(performance.now() * 0.008) * 2.5, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 2. 다중 관절 꼬리 방울
+    const isHot = this.heat > 0.3;
+    const isSwallowing = this.swallowTimer > 0;
+    for (let i = this.trailNodes.length - 1; i >= 0; i--) {
+      const node = this.trailNodes[i];
+      const dist = Math.hypot(node.x - this.x, node.y - this.y);
+      if (dist > 3) {
+        ctx.save();
+        ctx.globalAlpha = 0.48 - i * 0.065;
+        ctx.fillStyle = isHot ? '#fb7185' : (isSwallowing ? '#6ee7b7' : '#2dd4bf');
+        ctx.beginPath();
+        ctx.arc(node.x + jitterX, node.y + jitterY, node.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    // 3. 유기적 젤리 본체 (삼키기 팽창 효과 합산)
+    const finalScaleX = this.scaleX + this.swallowBulge;
+    const finalScaleY = this.scaleY + this.swallowBulge;
+
+    ctx.save();
+    ctx.translate(this.x + jitterX, this.y + jitterY);
+    ctx.rotate(this.rotation);
+    ctx.transform(1, 0, this.skewX, 1, 0, 0);
+    ctx.scale(finalScaleX, finalScaleY);
+
+    ctx.shadowColor = isHot ? '#f43f5e' : (isSwallowing ? '#34d399' : '#2dd4bf');
+    ctx.shadowBlur = isHot ? 26 : (isSwallowing ? 24 : 18);
+
+    const grad = ctx.createRadialGradient(-7, -7, 3, 0, 0, this.baseRadius + 4);
+    if (isHot) {
+      grad.addColorStop(0, '#ffe4e6');
+      grad.addColorStop(0.5, '#fb7185');
+      grad.addColorStop(1, '#be123c');
+    } else if (isSwallowing) {
+      grad.addColorStop(0, '#ecfdf5');
+      grad.addColorStop(0.5, '#34d399');
+      grad.addColorStop(1, '#047857');
+    } else {
+      grad.addColorStop(0, '#ccfbf1');
+      grad.addColorStop(0.55, '#14b8a6');
+      grad.addColorStop(1, '#0f766e');
+    }
+    ctx.fillStyle = grad;
+
+    const points = 16;
+    const time = performance.now() * 0.008;
+    ctx.beginPath();
+    for (let i = 0; i <= points; i++) {
+      const a = (i / points) * Math.PI * 2;
+      const wobbleAmp = isSwallowing ? 2.6 : 1.3;
+      const wobble = Math.sin(a * 3 + time) * wobbleAmp + Math.cos(a * 2 - time * 1.4) * 1.1;
+      const r = this.baseRadius + wobble;
+      const px = Math.cos(a) * r;
+      const py = Math.sin(a) * r;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+
+    // 젤리 반투명 하이라이트
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+    ctx.beginPath();
+    ctx.ellipse(-8, -9, 8.5, 4.2, -0.45, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // 4. 독립 눈알 & 삼키기 표정
+    ctx.save();
+    ctx.translate(this.x + jitterX + this.eyeOffsetX, this.y + jitterY + this.eyeOffsetY);
+
+    if (isSwallowing) {
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2.6;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(-7, -2, 4, Math.PI, 0);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(7, -2, 4, Math.PI, 0);
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(251, 113, 133, 0.65)';
+      ctx.beginPath();
+      ctx.ellipse(-12, 3, 4.5, 2.5, 0, 0, Math.PI * 2);
+      ctx.ellipse(12, 3, 4.5, 2.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(0, 6, 3.5 + Math.sin(performance.now() * 0.03) * 1.2, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      ctx.scale(1, this.eyeScaleY);
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(-7, -1, 3.8, 0, Math.PI * 2);
+      ctx.arc(7, -1, 3.8, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(-8, -2.5, 1.5, 0, Math.PI * 2);
+      ctx.arc(6, -2.5, 1.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+}
+
+class Obstacle {
+  constructor(x, y, type, speedX = 0, rangeX = 0) {
+    this.x = x;
+    this.baseX = x;
+    this.y = y;
+    this.type = type;
+    this.radius = 23;
+    this.angle = Math.random() * Math.PI * 2;
+    this.speedX = speedX;
+    this.rangeX = rangeX;
+    this.time = Math.random() * 10;
+  }
+  update(dt, scrollSpeed) {
+    this.y += scrollSpeed * dt;
+    this.angle += 3.2 * dt;
+    if (this.type === 'mover') {
+      this.time += dt * this.speedX;
+      this.x = this.baseX + Math.sin(this.time) * this.rangeX;
+    }
+  }
+  draw(ctx) {
+    ctx.save();
+    ctx.translate(this.x, this.y);
+    ctx.rotate(this.angle);
+    ctx.drawImage(Sprites.spike, -36, -36, 72, 72);
+    ctx.restore();
+  }
+}
+
+class CollectItem {
+  constructor(x, y, type) {
+    this.x = x;
+    this.y = y;
+    this.type = type;
+    this.radius = 20;
+    this.bobTime = Math.random() * Math.PI * 2;
+    this.collected = false;
+  }
+  update(dt, scrollSpeed) {
+    this.y += scrollSpeed * dt;
+    this.bobTime += dt * 4.5;
+  }
+  draw(ctx) {
+    if (this.collected) return;
+    const scale = 1 + Math.sin(this.bobTime) * 0.1;
+    ctx.save();
+    ctx.translate(this.x, this.y + Math.sin(this.bobTime) * 4);
+    ctx.scale(scale, scale);
+    const sprite = this.type === 'gem' ? Sprites.gem : Sprites.shield;
+    ctx.drawImage(sprite, -26, -26, 52, 52);
+    ctx.restore();
+  }
+}
+
+// 아이템 획득 시 젤리 입에서 튀어올라 상단 슬롯으로 날아가는 연출
+class FlyingItem {
+  constructor(startX, startY, targetX, targetY, type, tweenManager, onArrive) {
+    this.x = startX;
+    this.y = startY;
+    this.scale = 1.25;
+    this.alpha = 1.0;
+    this.type = type;
+
+    // 1단계: 젤리 쪽으로 살짝 팝업되었다가, 2단계: 상단 슬롯 좌표로 곡선 가속 비행
+    tweenManager.to(this, { x: startX + (Math.random() - 0.5) * 36, y: startY - 28, scale: 1.45 }, 0.12, Easing.easeOutQuad, () => {
+      tweenManager.to(this, { x: targetX, y: targetY, scale: 0.55 }, 0.42, Easing.easeInBack, () => {
+        if (onArrive) onArrive();
+      });
+    });
+  }
+  draw(ctx) {
+    ctx.save();
+    ctx.globalAlpha = this.alpha;
+    ctx.translate(this.x, this.y);
+    ctx.scale(this.scale, this.scale);
+    const sprite = this.type === 'gem' ? Sprites.gem : Sprites.shield;
+    ctx.drawImage(sprite, -26, -26, 52, 52);
+    ctx.restore();
+  }
+}
+
+class Particle {
+  constructor(x, y, color, speed = 150, size = null) {
+    this.x = x;
+    this.y = y;
+    const a = Math.random() * Math.PI * 2;
+    const s = (0.3 + Math.random() * 0.7) * speed;
+    this.vx = Math.cos(a) * s;
+    this.vy = Math.sin(a) * s;
+    this.color = color;
+    this.size = size || (3 + Math.random() * 4.5);
+    this.life = 1.0;
+    this.decay = 1.6 + Math.random() * 1.4;
+  }
+  update(dt) {
+    this.x += this.vx * dt;
+    this.y += this.vy * dt;
+    this.vx *= 0.94;
+    this.vy *= 0.94;
+    this.life -= this.decay * dt;
+  }
+  draw(ctx) {
+    if (this.life <= 0) return;
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, this.life);
+    ctx.fillStyle = this.color;
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.size * this.life, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const wrapper = document.getElementById('game-wrapper');
+
+let W = 480, H = 860;
+function resize() {
+  const rect = wrapper.getBoundingClientRect();
+  W = canvas.width = rect.width;
+  H = canvas.height = rect.height;
+}
+window.addEventListener('resize', resize);
+resize();
+initSprites();
+
+const tweenManager = new TweenManager();
+let player = new JellyPlayer(W / 2, H * 0.74, tweenManager);
+let obstacles = [];
+let items = [];
+let flyingItems = [];
+let particles = [];
+
+let gameState = 'START';
+let distance = 0;
+let gemCount = 0;
+let shieldCount = 0;
+let spawnTimer = 0;
+let screenShake = 0;
+
+let isDragging = false;
+let dragStart = { x: 0, y: 0 };
+let dragCurrent = { x: 0, y: 0 };
+const MAX_PULL = 145;
+
+function spawnParticles(x, y, color, count = 12, speed = 150, size = null) {
+  for (let i = 0; i < count; i++) {
+    particles.push(new Particle(x, y, color, speed, size));
+  }
+}
+
+function getSlotCenter(slotId) {
+  const wrapRect = wrapper.getBoundingClientRect();
+  const slotRect = document.getElementById(slotId).getBoundingClientRect();
+  return {
+    x: slotRect.left - wrapRect.left + slotRect.width / 2,
+    y: slotRect.top - wrapRect.top + slotRect.height / 2
+  };
+}
+
+function pulseSlot(slotId) {
+  const el = document.getElementById(slotId);
+  el.style.transform = 'scale(1.32)';
+  setTimeout(() => { el.style.transform = 'scale(1)'; }, 150);
+}
+
+function resetGame() {
+  tweenManager.clear();
+  player = new JellyPlayer(W / 2, H * 0.74, tweenManager);
+  player.setState('IDLE', true);
+  obstacles = [];
+  items = [];
+  flyingItems = [];
+  particles = [];
+  distance = 0;
+  gemCount = 0;
+  shieldCount = 0;
+  spawnTimer = 0.4;
+  screenShake = 0;
+  updateHUD();
+  document.getElementById('slotShield').classList.remove('active-shield');
+}
+
+function updateHUD() {
+  document.getElementById('scoreVal').textContent = Math.floor(distance) + 'm';
+  document.getElementById('gemCount').textContent = gemCount;
+  document.getElementById('shieldCount').textContent = shieldCount;
+}
+
+function getPointerPos(e) {
+  const rect = canvas.getBoundingClientRect();
+  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+  const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+  return { x: clientX - rect.left, y: clientY - rect.top };
+}
+
+function onPointerDown(e) {
+  if (gameState !== 'PLAYING' || !player.visible) return;
+  isDragging = true;
+  dragStart = getPointerPos(e);
+  dragCurrent = { ...dragStart };
+  player.vx = 0;
+  player.vy = 0;
+  player.setState('CHARGE', true);
+}
+
+function onPointerMove(e) {
+  if (!isDragging || gameState !== 'PLAYING') return;
+  dragCurrent = getPointerPos(e);
+  const dx = dragStart.x - dragCurrent.x;
+  const dy = dragStart.y - dragCurrent.y;
+  const dist = Math.hypot(dx, dy);
+  const ratio = Math.min(1, dist / MAX_PULL);
+  if (dist > 5) {
+    player.updateCharge(dx, dy, ratio);
+  }
+}
+
+function onPointerUp() {
+  if (!isDragging || gameState !== 'PLAYING') return;
+  isDragging = false;
+  const dx = dragStart.x - dragCurrent.x;
+  const dy = dragStart.y - dragCurrent.y;
+  const dist = Math.hypot(dx, dy);
+
+  if (dist > 14) {
+    const ratio = Math.min(1, dist / MAX_PULL);
+    const angle = Math.atan2(dy, dx);
+    const power = 440 + ratio * 760;
+    player.launch(Math.cos(angle) * power, Math.sin(angle) * power);
+    spawnParticles(player.x, player.y, ratio >= 0.82 ? '#fb7185' : '#5eead4', 12, 130);
+  } else {
+    player.setState('IDLE', true);
+  }
+}
+
+canvas.addEventListener('mousedown', onPointerDown);
+window.addEventListener('mousemove', onPointerMove);
+window.addEventListener('mouseup', onPointerUp);
+canvas.addEventListener('touchstart', onPointerDown, { passive: false });
+window.addEventListener('touchmove', onPointerMove, { passive: false });
+window.addEventListener('touchend', onPointerUp);
+
+document.getElementById('startBtn').addEventListener('click', () => {
+  document.getElementById('startScreen').classList.add('hidden');
+  resetGame();
+  gameState = 'PLAYING';
+});
+
+document.getElementById('retryBtn').addEventListener('click', () => {
+  document.getElementById('gameOverScreen').classList.add('hidden');
+  resetGame();
+  gameState = 'PLAYING';
+});
+
+let lastTime = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - lastTime) / 1000);
+  lastTime = now;
+
+  tweenManager.update(dt);
+
+  if (gameState === 'PLAYING') {
+    const timeScale = isDragging ? 0.25 : 1.0;
+    const effDt = dt * timeScale;
+
+    const baseScroll = 165 + Math.min(250, distance * 0.45);
+    const boostScroll = player.vy < 0 ? Math.abs(player.vy) * 0.35 : 0;
+    const totalScroll = (baseScroll + boostScroll) * effDt;
+
+    distance += totalScroll * 0.05;
+    updateHUD();
+
+    spawnTimer -= effDt;
+    if (spawnTimer <= 0) {
+      spawnTimer = Math.max(0.55, 1.32 - distance * 0.0008);
+      const laneX = 48 + Math.random() * (W - 96);
+      const isMover = distance > 60 && Math.random() < 0.42;
+      obstacles.push(new Obstacle(
+        laneX, -45,
+        isMover ? 'mover' : 'static',
+        isMover ? (1.6 + Math.random() * 1.5) : 0,
+        isMover ? (45 + Math.random() * 55) : 0
+      ));
+
+      if (Math.random() < 0.62) {
+        const itemX = 48 + Math.random() * (W - 96);
+        const itemType = Math.random() < 0.24 ? 'shield' : 'gem';
+        items.push(new CollectItem(itemX, -95, itemType));
+      }
+    }
+
+    player.update(effDt, W, H, spawnParticles);
+
+    for (let i = obstacles.length - 1; i >= 0; i--) {
+      const obs = obstacles[i];
+      obs.update(effDt, baseScroll + boostScroll);
+
+      const dist = Math.hypot(player.x - obs.x, player.y - obs.y);
+      if (player.visible && dist < player.baseRadius * 0.8 + obs.radius * 0.72) {
+        if (player.hasShield) {
+          player.hasShield = false;
+          shieldCount = Math.max(0, shieldCount - 1);
+          document.getElementById('slotShield').classList.remove('active-shield');
+          player.invincibleTimer = 1.4;
+          screenShake = 12;
+          spawnParticles(obs.x, obs.y, '#38bdf8', 22, 210);
+          obstacles.splice(i, 1);
+          updateHUD();
+          continue;
+        } else if (player.invincibleTimer <= 0) {
+          player.setState('SHATTER', true);
+          player.visible = false;
+          isDragging = false;
+          screenShake = 18;
+          spawnParticles(player.x, player.y, '#2dd4bf', 34, 260, 7);
+          spawnParticles(player.x, player.y, '#fb7185', 18, 200, 5);
+          gameState = 'GAMEOVER';
+          setTimeout(() => {
+            document.getElementById('finalScore').textContent = Math.floor(distance) + 'm';
+            document.getElementById('gameOverScreen').classList.remove('hidden');
+          }, 550);
+          break;
+        }
+      }
+      if (obs.y > H + 60) obstacles.splice(i, 1);
+    }
+
+    // 아이템 획득 -> 젤리 삼키기 애니메이션 + 상단 슬롯 비행 연출 동시 실행
+    for (let i = items.length - 1; i >= 0; i--) {
+      const it = items[i];
+      it.update(effDt, baseScroll + boostScroll);
+
+      const dist = Math.hypot(player.x - it.x, player.y - it.y);
+      if (player.visible && !it.collected && dist < player.baseRadius + it.radius + 8) {
+        it.collected = true;
+        items.splice(i, 1);
+
+        // 1) 젤리 본체 삼키기 모션
+        player.triggerSwallow();
+
+        const isGem = it.type === 'gem';
+        const targetSlot = getSlotCenter(isGem ? 'slotGem' : 'slotShield');
+        spawnParticles(it.x, it.y, isGem ? '#facc15' : '#38bdf8', 14, 150);
+
+        // 2) 아이템이 상단 슬롯으로 날아가는 연출
+        const fly = new FlyingItem(it.x, it.y, targetSlot.x, targetSlot.y, it.type, tweenManager, () => {
+          const idx = flyingItems.indexOf(fly);
+          if (idx > -1) flyingItems.splice(idx, 1);
+
+          if (isGem) {
+            gemCount++;
+            distance += 15;
+            pulseSlot('slotGem');
+          } else {
+            shieldCount++;
+            player.hasShield = true;
+            document.getElementById('slotShield').classList.add('active-shield');
+            pulseSlot('slotShield');
+          }
+          updateHUD();
+        });
+        flyingItems.push(fly);
+        continue;
+      }
+      if (it.y > H + 60) items.splice(i, 1);
+    }
+  }
+
+  for (let i = particles.length - 1; i >= 0; i--) {
+    particles[i].update(dt);
+    if (particles[i].life <= 0) particles.splice(i, 1);
+  }
+
+  if (screenShake > 0) {
+    screenShake *= Math.pow(0.01, dt);
+    if (screenShake < 0.2) screenShake = 0;
+  }
+
+  // 렌더링
+  ctx.save();
+  if (screenShake > 0) {
+    ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake);
+  }
+  ctx.clearRect(0, 0, W, H);
+
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.035)';
+  ctx.lineWidth = 1;
+  const gridOffset = (distance * 18) % 60;
+  for (let y = gridOffset; y < H; y += 60) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(W, y);
+    ctx.stroke();
+  }
+  for (let x = 60; x < W; x += 60) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, H);
+    ctx.stroke();
+  }
+
+  if (isDragging && gameState === 'PLAYING') {
+    const dx = dragStart.x - dragCurrent.x;
+    const dy = dragStart.y - dragCurrent.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist > 14) {
+      const ratio = Math.min(1, dist / MAX_PULL);
+      const angle = Math.atan2(dy, dx);
+      const power = 440 + ratio * 760;
+
+      ctx.save();
+      ctx.fillStyle = ratio >= 0.82 ? 'rgba(251, 113, 133, 0.85)' : 'rgba(94, 234, 212, 0.75)';
+      for (let step = 1; step <= 8; step++) {
+        const t = step * 0.042;
+        const px = player.x + Math.cos(angle) * power * t;
+        const py = player.y + Math.sin(angle) * power * t;
+        ctx.beginPath();
+        ctx.arc(px, py, Math.max(2, 6.5 - step * 0.6), 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+  }
+
+  items.forEach(it => it.draw(ctx));
+  obstacles.forEach(obs => obs.draw(ctx));
+  player.draw(ctx);
+  particles.forEach(p => p.draw(ctx));
+  flyingItems.forEach(f => f.draw(ctx));
+
+  ctx.restore();
+  requestAnimationFrame(loop);
+}
+
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

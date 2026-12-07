@@ -1,0 +1,142 @@
+<svg class="light" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 536 336" width="536" height="336" id="mdbcb7f__root" data-diagram-type="ascii">
+  <style data-mercat-style="universal">.mercat text{font-family:'Google Sans',Roboto,Arial,sans-serif;fill:var(--m-text);dominant-baseline:central}.mercat .m-node .m-shape{fill:var(--m-node-fill);stroke:var(--m-node-stroke);stroke-width:1.5px}.mercat .m-edge .m-path{fill:none;stroke:var(--m-line);stroke-width:1.5px}.mercat .m-note .m-shape{fill:var(--m-note-fill);stroke:var(--m-note-stroke);stroke-width:1px}.mercat .m-note .m-label{fill:var(--m-note-text)}.mercat .t-label{font-size:13px;font-weight:500}</style>
+  <style data-mercat-style="theme-light">#mdbcb7f__root{--m-bg:#ffffff;--m-text:#1f1f1f;--m-line:#545454;--m-node-fill:#f8f9fa;--m-node-stroke:#747775;--m-note-fill:#fef9e7;--m-note-stroke:#f39c12;--m-note-text:#1f1f1f}</style>
+  <style data-mercat-style="theme-dark">#mdbcb7f__root.dark{--m-bg:#1f1f1f;--m-text:#e3e3e3;--m-line:#bfbfbf;--m-node-fill:#2d2e30;--m-node-stroke:#8e918f;--m-note-fill:#69550d;--m-note-stroke:#f39c12;--m-note-text:#e3e3e3}</style>
+  <style data-mercat-style="type">#mdbcb7f__root .rect-pill,#mdbcb7f__root .stadium-pill{fill:var(--m-bg);stroke:var(--m-node-stroke);stroke-width:1.5px}#mdbcb7f__root .label-text{fill:var(--m-text);font-size:13px;font-weight:500;white-space:pre}#mdbcb7f__root .arrow-line,#mdbcb7f__root .bus-line{fill:none;stroke:var(--m-line);stroke-width:1.5px;stroke-linecap:round;stroke-linejoin:round}#mdbcb7f__root .annotation-text{fill:var(--m-text);font-size:12px;font-weight:500;white-space:pre}</style>
+  <style data-mercat-style="diagram">#mdbcb7f__root text{font-family:Google Sans Mono, Roboto Mono, monospace}</style>
+  <g class="mercat mercat-ascii">
+    <defs>
+      <marker id="mdbcb7f__mk-arrow" refX="9.45" refY="3.4" markerWidth="10.8" markerHeight="6.8" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+        <path d="M 0 0 L 10.8 3.4 L 0 6.8 Z" class="m-marker" fill="var(--m-line)" stroke="none"/>
+      </marker>
+    </defs>
+    <g class="m-node shape inner" id="mdbcb7f__node__n0" data-role="step">
+      <rect x="15" y="15" width="106.5" height="20" rx="3" ry="3" class="m-shape rect-pill"/>
+      <text x="68.25" y="25" class="m-label t-label label-text" text-anchor="middle">대기 (Idle)</text>
+    </g>
+    <g class="m-node shape inner" id="mdbcb7f__node__n1" data-role="step">
+      <rect x="227.5" y="15" width="157.5" height="20" rx="3" ry="3" class="m-shape rect-pill"/>
+      <text x="306.25" y="25" class="m-label t-label label-text" text-anchor="middle">흘러다니기 (Move)</text>
+    </g>
+    <g class="m-node shape inner" id="mdbcb7f__node__n2" data-role="step">
+      <rect x="108.5" y="103" width="166" height="20" rx="3" ry="3" class="m-shape rect-pill"/>
+      <text x="191.5" y="113" class="m-label t-label label-text" text-anchor="middle">차지 자세 (Charge)</text>
+    </g>
+    <g class="m-node shape inner" id="mdbcb7f__node__n3" data-role="step">
+      <rect x="298.85" y="103" width="82.8" height="20" rx="10" ry="10" class="m-shape stadium-pill"/>
+      <text x="340.25" y="113" class="m-label t-label label-text" text-anchor="middle">취소 시</text>
+    </g>
+    <g class="m-node shape inner" id="mdbcb7f__node__n4" data-role="step">
+      <rect x="414.5" y="103" width="106.5" height="20" rx="3" ry="3" class="m-shape rect-pill"/>
+      <text x="467.75" y="113" class="m-label t-label label-text" text-anchor="middle">대기 (Idle)</text>
+    </g>
+    <g class="m-node shape inner" id="mdbcb7f__node__n5" data-role="step">
+      <rect x="83" y="169" width="200" height="20" rx="3" ry="3" class="m-shape rect-pill"/>
+      <text x="183" y="179" class="m-label t-label label-text" text-anchor="middle">튕겨 날아가기 (Launch)</text>
+    </g>
+    <g class="m-node shape inner" id="mdbcb7f__node__n6" data-role="step">
+      <rect x="91.5" y="235" width="217" height="20" rx="3" ry="3" class="m-shape rect-pill"/>
+      <text x="200" y="245" class="m-label t-label label-text" text-anchor="middle">도착 복구 (Land/Recover)</text>
+    </g>
+    <g class="m-node shape inner" id="mdbcb7f__node__n7" data-role="step">
+      <rect x="117" y="301" width="106.5" height="20" rx="3" ry="3" class="m-shape rect-pill"/>
+      <text x="170.25" y="311" class="m-label t-label label-text" text-anchor="middle">대기 (Idle)</text>
+    </g>
+    <g class="m-edge" id="mdbcb7f__edge__n0__n1__0" data-role="connector">
+      <line x1="125.5" y1="22.5" x2="223.5" y2="22.5" class="m-path arrow-line"/>
+    </g>
+    <g class="m-edge" id="mdbcb7f__edge__n0__n1__1" data-role="connector">
+      <line x1="125.5" y1="27.5" x2="223.5" y2="27.5" class="m-path arrow-line"/>
+    </g>
+    <g class="m-edge" id="mdbcb7f__edge__n0__pt__0" data-role="connector">
+      <line x1="129.5" y1="20" x2="121.5" y2="25" class="m-path arrow-line"/>
+    </g>
+    <g class="m-edge" id="mdbcb7f__edge__n0__pt__1" data-role="connector">
+      <line x1="129.5" y1="30" x2="121.5" y2="25" class="m-path arrow-line"/>
+    </g>
+    <g class="m-edge" id="mdbcb7f__edge__n1__pt__0" data-role="connector">
+      <line x1="219.5" y1="20" x2="227.5" y2="25" class="m-path arrow-line"/>
+    </g>
+    <g class="m-edge" id="mdbcb7f__edge__n1__pt__1" data-role="connector">
+      <line x1="219.5" y1="30" x2="227.5" y2="25" class="m-path arrow-line"/>
+    </g>
+    <g class="m-edge" id="mdbcb7f__edge__pt__pt__0" data-role="connector">
+      <line x1="59.75" y1="69" x2="289.25" y2="69" class="m-path bus-line"/>
+    </g>
+    <g class="m-edge" id="mdbcb7f__edge__n2__n3__0" data-role="connector">
+      <line x1="274.5" y1="113" x2="298.85" y2="113" class="m-path bus-line"/>
+    </g>
+    <g class="m-edge" id="mdbcb7f__edge__n3__n4__0" data-role="connector">
+      <line x1="381.65" y1="113" x2="413.15" y2="113" class="m-path arrow-line" marker-end="url(#mdbcb7f__mk-arrow)"/>
+    </g>
+    <g class="m-edge" id="mdbcb7f__edge__n0__pt__2" data-role="connector">
+      <line x1="59.75" y1="35" x2="59.75" y2="69" class="m-path bus-line"/>
+    </g>
+    <g class="m-edge" id="mdbcb7f__edge__pt__n2__0" data-role="connector">
+      <line x1="170.25" y1="69" x2="170.25" y2="101.65" class="m-path arrow-line" marker-end="url(#mdbcb7f__mk-arrow)"/>
+    </g>
+    <g class="m-edge" id="mdbcb7f__edge__n2__n5__0" data-role="connector">
+      <line x1="170.25" y1="123" x2="170.25" y2="167.65" class="m-path arrow-line" marker-end="url(#mdbcb7f__mk-arrow)"/>
+    </g>
+    <g class="m-edge" id="mdbcb7f__edge__n5__n6__0" data-role="connector">
+      <line x1="170.25" y1="189" x2="170.25" y2="233.65" class="m-path arrow-line" marker-end="url(#mdbcb7f__mk-arrow)"/>
+    </g>
+    <g class="m-edge" id="mdbcb7f__edge__n6__n7__0" data-role="connector">
+      <line x1="170.25" y1="255" x2="170.25" y2="299.65" class="m-path arrow-line" marker-end="url(#mdbcb7f__mk-arrow)"/>
+    </g>
+    <g class="m-edge" id="mdbcb7f__edge__n1__pt__2" data-role="connector">
+      <line x1="289.25" y1="35" x2="289.25" y2="69" class="m-path bus-line"/>
+    </g>
+    <g class="m-node m-note" id="mdbcb7f__note__a0" data-role="annotation">
+      <text x="183" y="91" class="m-label t-label annotation-text" text-anchor="start">(차지</text>
+    </g>
+    <g class="m-node m-note" id="mdbcb7f__note__a1" data-role="annotation">
+      <text x="234" y="91" class="m-label t-label annotation-text" text-anchor="start">입력</text>
+    </g>
+    <g class="m-node m-note" id="mdbcb7f__note__a2" data-role="annotation">
+      <text x="276.5" y="91" class="m-label t-label annotation-text" text-anchor="start">시작 )</text>
+    </g>
+    <g class="m-node m-note" id="mdbcb7f__note__a3" data-role="annotation">
+      <text x="183" y="157" class="m-label t-label annotation-text" text-anchor="start">(입력</text>
+    </g>
+    <g class="m-node m-note" id="mdbcb7f__note__a4" data-role="annotation">
+      <text x="234" y="157" class="m-label t-label annotation-text" text-anchor="start">릴리즈</text>
+    </g>
+    <g class="m-node m-note" id="mdbcb7f__note__a5" data-role="annotation">
+      <text x="293.5" y="157" class="m-label t-label annotation-text" text-anchor="start">/ 발사 )</text>
+    </g>
+    <g class="m-node m-note" id="mdbcb7f__note__a6" data-role="annotation">
+      <text x="183" y="223" class="m-label t-label annotation-text" text-anchor="start">(충돌</text>
+    </g>
+    <g class="m-node m-note" id="mdbcb7f__note__a7" data-role="annotation">
+      <text x="234" y="223" class="m-label t-label annotation-text" text-anchor="start">감지</text>
+    </g>
+    <g class="m-node m-note" id="mdbcb7f__note__a8" data-role="annotation">
+      <text x="276.5" y="223" class="m-label t-label annotation-text" text-anchor="start">/ 지면</text>
+    </g>
+    <g class="m-node m-note" id="mdbcb7f__note__a9" data-role="annotation">
+      <text x="336" y="223" class="m-label t-label annotation-text" text-anchor="start">도착 )</text>
+    </g>
+    <g class="m-node m-note" id="mdbcb7f__note__a10" data-role="annotation">
+      <text x="183" y="289" class="m-label t-label annotation-text" text-anchor="start">(반동</text>
+    </g>
+    <g class="m-node m-note" id="mdbcb7f__note__a11" data-role="annotation">
+      <text x="234" y="289" class="m-label t-label annotation-text" text-anchor="start">애</text>
+    </g>
+    <g class="m-node m-note" id="mdbcb7f__note__a12" data-role="annotation">
+      <text x="251" y="289" class="m-label t-label annotation-text" text-anchor="start">니</text>
+    </g>
+    <g class="m-node m-note" id="mdbcb7f__note__a13" data-role="annotation">
+      <text x="268" y="289" class="m-label t-label annotation-text" text-anchor="start">메</text>
+    </g>
+    <g class="m-node m-note" id="mdbcb7f__note__a14" data-role="annotation">
+      <text x="285" y="289" class="m-label t-label annotation-text" text-anchor="start">이</text>
+    </g>
+    <g class="m-node m-note" id="mdbcb7f__note__a15" data-role="annotation">
+      <text x="302" y="289" class="m-label t-label annotation-text" text-anchor="start">션</text>
+    </g>
+    <g class="m-node m-note" id="mdbcb7f__note__a16" data-role="annotation">
+      <text x="327.5" y="289" class="m-label t-label annotation-text" text-anchor="start">종료 )</text>
+    </g>
+  </g>
+</svg>

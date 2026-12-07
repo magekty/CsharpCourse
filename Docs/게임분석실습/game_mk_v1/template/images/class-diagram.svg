@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 760" width="1120" height="760">
+  <defs>
+    <style>
+      .bg { fill: #0f172a; }
+      .panel { fill: #1e293b; stroke: #334155; stroke-width: 1.5; rx: 10; }
+      .title { font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; font-size: 20px; font-weight: bold; fill: #f8fafc; }
+      .subtitle { font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; font-size: 13px; fill: #94a3b8; }
+      .cls-head { fill: #0f766e; }
+      .cls-head-mgr { fill: #1d4ed8; }
+      .cls-head-fx { fill: #6d28d9; }
+      .cls-body { fill: #1e293b; stroke: #475569; stroke-width: 1.5; }
+      .cls-name { font-family: 'Consolas', 'Malgun Gothic', sans-serif; font-size: 14px; font-weight: bold; fill: #ffffff; }
+      .cls-text { font-family: 'Consolas', 'Malgun Gothic', sans-serif; font-size: 11.5px; fill: #e2e8f0; }
+      .label { font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; font-size: 12px; fill: #cbd5e1; }
+      .label-bold { font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; font-size: 13px; font-weight: bold; fill: #f8fafc; }
+      .code { font-family: 'Consolas', monospace; font-size: 11.5px; fill: #5eead4; }
+      .badge { font-family: 'Consolas', sans-serif; font-size: 11px; font-weight: bold; fill: #0f172a; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8"/>
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2dd4bf"/>
+    </marker>
+    <marker id="arrow-pink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f472b6"/>
+    </marker>
+    <marker id="arrow-yellow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#facc15"/>
+    </marker>
+    <marker id="diamond" viewBox="0 0 14 10" refX="0" refY="5" markerWidth="10" markerHeight="8" orient="auto">
+      <path d="M 0 5 L 7 1 L 14 5 L 7 9 z" fill="#38bdf8"/>
+    </marker>
+  </defs>
+  <rect width="1120" height="760" class="bg"/>
+
+  <text x="30" y="38" class="title">Jelly Sling Pro v3 — UML 클래스 다이어그램</text>
+  <text x="30" y="60" class="subtitle">실선+마름모: 포함(Composition) | 실선 화살표: 연관(Association) | 점선 화살표: 사용/생성(Dependency)</text>
+
+  <!-- GameController (Main Loop / Global State) -->
+  <rect x="420" y="85" width="280" height="165" rx="6" class="cls-body"/>
+  <rect x="420" y="85" width="280" height="30" rx="6" class="cls-head-mgr"/>
+  <text x="560" y="105" text-anchor="middle" class="cls-name">GameController (Main Loop)</text>
+  <line x1="420" y1="115" x2="700" y2="115" stroke="#475569"/>
+  <text x="432" y="134" class="cls-text">- gameState: string ('START'|'PLAYING'|...)</text>
+  <text x="432" y="150" class="cls-text">- distance, gemCount, shieldCount: number</text>
+  <text x="432" y="166" class="cls-text">- isDragging: boolean, MAX_PULL: 145</text>
+  <line x1="420" y1="176" x2="700" y2="176" stroke="#475569"/>
+  <text x="432" y="195" class="cls-text">+ loop(now): void</text>
+  <text x="432" y="211" class="cls-text">+ resetGame(): void, updateHUD(): void</text>
+  <text x="432" y="227" class="cls-text">+ onPointerDown/Move/Up(e): void</text>
+  <text x="432" y="243" class="cls-text">+ spawnParticles(...): void</text>
+
+  <!-- TweenManager -->
+  <rect x="40" y="110" width="280" height="140" rx="6" class="cls-body"/>
+  <rect x="40" y="110" width="280" height="30" rx="6" class="cls-head-mgr"/>
+  <text x="180" y="130" text-anchor="middle" class="cls-name">TweenManager</text>
+  <line x1="40" y1="140" x2="320" y2="140" stroke="#475569"/>
+  <text x="52" y="160" class="cls-text">+ tweens: Array&lt;TweenObj&gt;</text>
+  <line x1="40" y1="172" x2="320" y2="172" stroke="#475569"/>
+  <text x="52" y="191" class="cls-text">+ to(target, props, dur, ease, cb, tag)</text>
+  <text x="52" y="207" class="cls-text">+ cancelByTag(tag): void</text>
+  <text x="52" y="223" class="cls-text">+ clear(): void</text>
+  <text x="52" y="239" class="cls-text">+ update(dt): void</text>
+
+  <!-- Easing & Sprites Utility -->
+  <rect x="800" y="110" width="280" height="140" rx="6" class="cls-body"/>
+  <rect x="800" y="110" width="280" height="30" rx="6" class="cls-head-fx"/>
+  <text x="940" y="130" text-anchor="middle" class="cls-name">«module» Easing &amp; Sprites</text>
+  <line x1="800" y1="140" x2="1080" y2="140" stroke="#475569"/>
+  <text x="812" y="160" class="cls-text">+ Sprites: { gem, shield, spike }</text>
+  <text x="812" y="176" class="cls-text">+ FSM_META: Record&lt;State, Meta&gt;</text>
+  <line x1="800" y1="186" x2="1080" y2="186" stroke="#475569"/>
+  <text x="812" y="205" class="cls-text">+ easeOutQuad / Cubic / Back / Elastic(t)</text>
+  <text x="812" y="221" class="cls-text">+ createOffscreen(w, h, drawFn): Canvas</text>
+  <text x="812" y="237" class="cls-text">+ initSprites(): void</text>
+
+  <!-- JellyPlayer -->
+  <rect x="40" y="330" width="330" height="390" rx="6" class="cls-body"/>
+  <rect x="40" y="330" width="330" height="30" rx="6" class="cls-head"/>
+  <text x="205" y="350" text-anchor="middle" class="cls-name">JellyPlayer</text>
+  <line x1="40" y1="360" x2="370" y2="360" stroke="#475569"/>
+  <text x="52" y="379" class="cls-text">+ x, y, vx, vy, baseRadius: number</text>
+  <text x="52" y="395" class="cls-text">+ tween: TweenManager</text>
+  <text x="52" y="411" class="cls-text">+ state: string, stateTime: number</text>
+  <text x="52" y="427" class="cls-text">+ scaleX, scaleY, skewX, rotation, heat</text>
+  <text x="52" y="443" class="cls-text">+ swallowTimer, swallowBulge: number</text>
+  <text x="52" y="459" class="cls-text">+ wallSide, wallCooldown, savedVx, savedVy</text>
+  <text x="52" y="475" class="cls-text">+ trailNodes: Array&lt;{x, y, r}&gt; (len=6)</text>
+  <text x="52" y="491" class="cls-text">+ eyeOffsetX/Y, eyeVelX/Y, eyeScaleY</text>
+  <text x="52" y="507" class="cls-text">+ hasShield: boolean, invincibleTimer</text>
+  <line x1="40" y1="518" x2="370" y2="518" stroke="#475569"/>
+  <text x="52" y="537" class="cls-text">+ setState(newState, force): void</text>
+  <text x="52" y="553" class="cls-text">+ triggerSwallow(): void</text>
+  <text x="52" y="569" class="cls-text">+ updateCharge(pullDx, pullDy, ratio)</text>
+  <text x="52" y="585" class="cls-text">+ launch(vx, vy): void</text>
+  <text x="52" y="601" class="cls-text">+ update(dt, canvasW, canvasH, spawnFn)</text>
+  <text x="52" y="617" class="cls-text">+ draw(ctx): void</text>
+
+  <!-- Obstacle -->
+  <rect x="420" y="330" width="290" height="175" rx="6" class="cls-body"/>
+  <rect x="420" y="330" width="290" height="30" rx="6" class="cls-head"/>
+  <text x="565" y="350" text-anchor="middle" class="cls-name">Obstacle</text>
+  <line x1="420" y1="360" x2="710" y2="360" stroke="#475569"/>
+  <text x="432" y="379" class="cls-text">+ x, baseX, y, radius: number</text>
+  <text x="432" y="395" class="cls-text">+ type: 'static' | 'mover'</text>
+  <text x="432" y="411" class="cls-text">+ angle, speedX, rangeX, time: number</text>
+  <line x1="420" y1="423" x2="710" y2="423" stroke="#475569"/>
+  <text x="432" y="443" class="cls-text">+ update(dt, scrollSpeed): void</text>
+  <text x="432" y="459" class="cls-text">+ draw(ctx): void</text>
+
+  <!-- CollectItem -->
+  <rect x="760" y="330" width="320" height="175" rx="6" class="cls-body"/>
+  <rect x="760" y="330" width="320" height="30" rx="6" class="cls-head"/>
+  <text x="920" y="350" text-anchor="middle" class="cls-name">CollectItem</text>
+  <line x1="760" y1="360" x2="1080" y2="360" stroke="#475569"/>
+  <text x="772" y="379" class="cls-text">+ x, y, radius: number</text>
+  <text x="772" y="395" class="cls-text">+ type: 'gem' | 'shield'</text>
+  <text x="772" y="411" class="cls-text">+ bobTime: number, collected: boolean</text>
+  <line x1="760" y1="423" x2="1080" y2="423" stroke="#475569"/>
+  <text x="772" y="443" class="cls-text">+ update(dt, scrollSpeed): void</text>
+  <text x="772" y="459" class="cls-text">+ draw(ctx): void</text>
+
+  <!-- FlyingItem -->
+  <rect x="420" y="545" width="320" height="175" rx="6" class="cls-body"/>
+  <rect x="420" y="545" width="320" height="30" rx="6" class="cls-head-fx"/>
+  <text x="580" y="565" text-anchor="middle" class="cls-name">FlyingItem</text>
+  <line x1="420" y1="575" x2="740" y2="575" stroke="#475569"/>
+  <text x="432" y="594" class="cls-text">+ x, y, scale, alpha: number</text>
+  <text x="432" y="610" class="cls-text">+ type: 'gem' | 'shield'</text>
+  <line x1="420" y1="622" x2="740" y2="622" stroke="#475569"/>
+  <text x="432" y="642" class="cls-text">+ constructor(..., tweenManager, onArrive)</text>
+  <text x="432" y="658" class="cls-text">+ draw(ctx): void</text>
+
+  <!-- Particle -->
+  <rect x="780" y="545" width="300" height="175" rx="6" class="cls-body"/>
+  <rect x="780" y="545" width="300" height="30" rx="6" class="cls-head-fx"/>
+  <text x="930" y="565" text-anchor="middle" class="cls-name">Particle</text>
+  <line x1="780" y1="575" x2="1080" y2="575" stroke="#475569"/>
+  <text x="792" y="594" class="cls-text">+ x, y, vx, vy: number</text>
+  <text x="792" y="610" class="cls-text">+ color: string, size, life, decay</text>
+  <line x1="780" y1="622" x2="1080" y2="622" stroke="#475569"/>
+  <text x="792" y="642" class="cls-text">+ update(dt): void</text>
+  <text x="792" y="658" class="cls-text">+ draw(ctx): void</text>
+
+  <!-- Relationships -->
+  <!-- GameController -> TweenManager -->
+  <line x1="420" y1="165" x2="320" y2="165" stroke="#38bdf8" stroke-width="1.8" marker-start="url(#diamond)" marker-end="url(#arrow)"/>
+  <text x="370" y="157" text-anchor="middle" class="cls-text">1</text>
+
+  <!-- GameController -> JellyPlayer -->
+  <path d="M 420 220 L 260 220 L 260 330" fill="none" stroke="#38bdf8" stroke-width="1.8" marker-start="url(#diamond)" marker-end="url(#arrow)"/>
+  <text x="275" y="320" class="cls-text">1</text>
+
+  <!-- JellyPlayer -> TweenManager -->
+  <line x1="170" y1="330" x2="170" y2="250" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <text x="180" y="295" class="cls-text">참조</text>
+
+  <!-- GameController -> Obstacle -->
+  <line x1="560" y1="250" x2="560" y2="330" stroke="#38bdf8" stroke-width="1.8" marker-start="url(#diamond)" marker-end="url(#arrow)"/>
+  <text x="572" y="320" class="cls-text">0..*</text>
+
+  <!-- GameController -> CollectItem -->
+  <path d="M 700 220 L 900 220 L 900 330" fill="none" stroke="#38bdf8" stroke-width="1.8" marker-start="url(#diamond)" marker-end="url(#arrow)"/>
+  <text x="912" y="320" class="cls-text">0..*</text>
+
+  <!-- GameController -> FlyingItem & Particle (dashed) -->
+  <path d="M 650 250 L 735 250 L 735 530 L 580 530 L 580 545" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+  <path d="M 680 250 L 745 250 L 745 530 L 930 530 L 930 545" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+
+  <!-- FlyingItem -> TweenManager -->
+  <path d="M 420 690 L 395 690 L 395 200 L 320 200" fill="none" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4,4" marker-end="url(#arrow)"/>
+
+  <!-- Sprites usage -->
+  <line x1="940" y1="250" x2="940" y2="330" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4,4" marker-end="url(#arrow)"/>
+</svg>

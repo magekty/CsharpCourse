@@ -1,12 +1,19 @@
 ﻿using ConsoleEngine;
 
 // 플레이 — 엔진 v0.6.0: 돌과 플레이어가 컴포넌트를 붙인 GameObject가 되었다
+// 플레이 — 엔진 v0.10.0: 3칸짜리 우주선과 빙글빙글 도는 돌 (문자 스프라이트 애니메이션)
 class PlayScene : Scene
 {
     private const float SpawnInterval = 0.3f; // 규칙 3
     private const float RockSpeed = 10f;
     private const float GoalSeconds = 60f;    // 최종 목표
+    private const int ShipWidth = 3;
 
+    // 프레임을 옆으로 이어 그린 시트를 잘라 쓴다
+    private static readonly SpriteAnimation ShipIdle =
+        new SpriteAnimation(SpriteSheet.Cut(ShipWidth, "<@><o>"), 0.4f);
+    private static readonly SpriteAnimation RockSpin =
+        new SpriteAnimation(SpriteSheet.Cut(1, "+x"), 0.1f);   // 역슬래시는 한글 글꼴에서 ₩로 보여 쓰지 않는다
     private readonly GameObject _player;
     private readonly Pool<GameObject> _rockPool = new Pool<GameObject>();
     private int _created;                     // new로 만든 돌의 수
@@ -15,9 +22,9 @@ class PlayScene : Scene
 
     public PlayScene()
     {
-        _player = World.Add(new GameObject("player", Arena.Width / 2, Arena.Height - 1));
-        _player.AddComponent(new CharRenderer('@', ConsoleColor.Cyan, 2));
-        _player.AddComponent(new BoxCollider());
+        _player = World.Add(new GameObject("player", Arena.Width / 2 - 1, Arena.Height - 1));
+        _player.AddComponent(new Animator(ShipIdle, ConsoleColor.Cyan, 2));
+        _player.AddComponent(new BoxCollider(ShipWidth, 1));          // 그림 크기에 맞춘 상자
         _player.AddComponent(new PlayerHit(this));
         AddPillar(6);                                     // 새 규칙: 기둥 두 개
         AddPillar(23);
@@ -35,7 +42,7 @@ class PlayScene : Scene
     public void MovePlayer(int dx)
     {
         float x = _player.X + dx;
-        if (x >= 0 && x < Arena.Width) _player.X = x;    // 기둥은 World가 막는다
+        if (x >= 0 && x <= Arena.Width - ShipWidth) _player.X = x;   // 오른쪽 끝은 너비만큼 안쪽
     }
 
     public void GameOver()
@@ -83,7 +90,8 @@ class PlayScene : Scene
         rock.AddComponent(new DestroyBelow(Arena.Height));
         rock.AddComponent(new BoxCollider());
         rock.AddComponent(new RockHit());
-        rock.AddComponent(new ReturnToPool(_rockPool));      // 빠질 때 풀로
+        rock.AddComponent(new ReturnToPool(_rockPool));
+        rock.AddComponent(new Animator(RockSpin, ConsoleColor.Yellow, 1));// 빠질 때 풀로
         return rock;
     }
 
