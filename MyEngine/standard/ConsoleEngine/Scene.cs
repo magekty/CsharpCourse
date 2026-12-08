@@ -6,6 +6,9 @@ public abstract class Scene
     internal SceneRequest Request;      // 이번 프레임에 받은 전환 요청
     internal Scene? NextScene;
 
+    /// <summary>있으면 World를 이 카메라로 본다. 없으면 월드 좌표 = 화면 좌표. (v0.11.0)</summary>
+    public Camera? Camera { get; set; }
+
     /// <summary>이 장면만의 키 → 명령 표.</summary>
     protected KeyMap Keys { get; } = new KeyMap();
 

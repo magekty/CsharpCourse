@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>이세계 전이 메트로배니아 - 다이나믹 카메라 에디션</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  body {
+    background-color: #0b0d13;
+    color: #e2e8f0;
+    font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    overflow: hidden;
+  }
+  #game-container {
+    position: relative;
+    width: 960px;
+    height: 540px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85), 0 0 0 2px #2d3748;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #000;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  #hud {
+    position: absolute;
+    top: 14px;
+    left: 16px;
+    right: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    pointer-events: none;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.9);
+  }
+  .hud-box {
+    background: rgba(15, 20, 30, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    padding: 8px 14px;
+    border-radius: 6px;
+    backdrop-filter: blur(4px);
+  }
+  #room-title { font-size: 16px; font-weight: bold; color: #63b3ed; margin-bottom: 4px; }
+  #camera-mode { font-size: 12px; color: #f6ad55; font-family: monospace; letter-spacing: 0.5px; }
+  #abilities { font-size: 13px; color: #cbd5e0; text-align: right; line-height: 1.5; }
+  .badge {
+    display: inline-block;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: bold;
+    margin-left: 4px;
+  }
+  .badge.on { background: #3182ce; color: #fff; box-shadow: 0 0 8px #3182ce; }
+  .badge.off { background: #2d3748; color: #718096; }
+  #controls-bar {
+    margin-top: 12px;
+    font-size: 13px;
+    color: #a0aec0;
+    background: #161b26;
+    padding: 8px 20px;
+    border-radius: 20px;
+    border: 1px solid #2d3748;
+  }
+  kbd {
+    background: #2d3748;
+    color: #edf2f7;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 12px;
+    border-bottom: 2px solid #1a202c;
+  }
+</style>
+</head>
+<body>
+
+<div id="game-container">
+  <canvas id="gameCanvas" width="960" height="540"></canvas>
+  <div id="hud">
+    <div class="hud-box">
+      <div id="room-title">ROOM 1: 현실 세계 - 횡단보도</div>
+      <div id="camera-mode">CAMERA: Fixed Snap-Lock + Impact Zoom</div>
+    </div>
+    <div class="hud-box" id="abilities">
+      <div>보유 능력</div>
+      <div id="ability-list">
+        <span class="badge off" id="b-sword">성검(J/Z)</span>
+        <span class="badge off" id="b-jump">이단점프(W/Space)</span>
+        <span class="badge off" id="b-dash">그림자대시(K/Shift)</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="controls-bar">
+  이동: <kbd>A</kbd> <kbd>D</kbd> 또는 <kbd>←</kbd> <kbd>→</kbd> &nbsp;|&nbsp;
+  점프(이단점프): <kbd>W</kbd> / <kbd>Space</kbd> &nbsp;|&nbsp;
+  공격(검기): <kbd>J</kbd> / <kbd>Z</kbd> &nbsp;|&nbsp;
+  대시: <kbd>K</kbd> / <kbd>Shift</kbd> &nbsp;|&nbsp;
+  초기화: <kbd>R</kbd>
+</div>
+
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const W = canvas.width;
+const H = canvas.height;
+
+// 물리 키 입력 상태 (한/영 무관 e.code 사용)
+const keys = {};
+const justPressed = {};
+
+window.addEventListener('keydown', (e) => {
+  if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
+    e.preventDefault();
+  }
+  if (!keys[e.code]) {
+    justPressed[e.code] = true;
+  }
+  keys[e.code] = true;
+  if (e.code === 'KeyR') initGame();
+});
+
+window.addEventListener('keyup', (e) => {
+  keys[e.code] = false;
+});
+
+function clearJustPressed() {
+  for (let k in justPressed) justPressed[k] = false;
+}
+
+// 파티클 및 이펙트 시스템
+let particles = [];
+let shockwaves = [];
+let afterimages = [];
+let floatingTexts = [];
+let slashes = [];
+
+function spawnParticles(x, y, count, color, speedMin, speedMax, lifeMin, lifeMax, gravity = 0.2, size = 3) {
+  for (let i = 0; i < count; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = speedMin + Math.random() * (speedMax - speedMin);
+    particles.push({
+      x, y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      color,
+      life: lifeMin + Math.random() * (lifeMax - lifeMin),
+      maxLife: lifeMax,
+      gravity,
+      size: size * (0.6 + Math.random() * 0.8)
+    });
+  }
+}
+
+function spawnShockwave(x, y, maxRadius, color, speed = 8) {
+  shockwaves.push({ x, y, radius: 5, maxRadius, color, speed, alpha: 1 });
+}
+
+function spawnFloatingText(x, y, text, color = '#fff') {
+  floatingTexts.push({ x, y, text, color, life: 75, vy: -0.8 });
+}
+
+// 카메라 시스템 (5가지 씬 기법 + 점프/추락 최대·최소 클램프 & 동적 줌)
+const camera = {
+  x: 0,
+  y: 0,
+  zoom: 1,
+  targetZoom: 1,
+  shakeTime: 0,
+  shakeIntensity: 0,
+  flashAlpha: 0,
+  flashColor: '#ffffff',
+  speedLines: 0,
+  lookAheadX: 0,
+  verticalAnchorY: 0,
+
+  shake(duration, intensity) {
+    this.shakeTime = Math.max(this.shakeTime, duration);
+    this.shakeIntensity = Math.max(this.shakeIntensity, intensity);
+  },
+
+  flash(color, alpha = 0.85) {
+    this.flashColor = color;
+    this.flashAlpha = alpha;
+  },
+
+  reset(x, y, zoom = 1) {
+    this.x = x;
+    this.y = y;
+    this.zoom = zoom;
+    this.targetZoom = zoom;
+    this.lookAheadX = 0;
+    this.verticalAnchorY = y;
+    this.speedLines = 0;
+  }
+};
+
+// 게임 상태 및 플레이어
+let currentRoomIdx = 0;
+let hitStop = 0;
+let transitionTimer = 0;
+let truckEvent = { active: false, x: 1150, vx: 0, hit: false };
+
+const player = {
+  x: 120, y: 400, w: 28, h: 46,
+  vx: 0, vy: 0,
+  facing: 1,
+  grounded: false,
+  coyoteTimer: 0,
+  jumpCount: 0,
+  dashTimer: 0,
+  dashCooldown: 0,
+  attackCooldown: 0,
+  peakJumpY: 400,
+  fallDistance: 0,
+  abilities: {
+    sword: false,
+    doubleJump: false,
+    dash: false
+  }
+};
+
+// 5개의 서로 다른 카메라 기법과 공간 구조를 가진 씬 데이터
+const rooms = [
+  // ROOM 1: 고정 스냅-락 + 돌발 이벤트 임팩트 줌 (현실 세계)
+  {
+    id: 1,
+    name: "ROOM 1: 현실 세계 - 횡단보도",
+    camDesc: "CAMERA: Fixed Snap-Lock + Crash Zoom",
+    width: 960,
+    height: 540,
+    bgTop: "#1a202c",
+    bgBot: "#2d3748",
+    spawn: { x: 140, y: 414 },
+    platforms: [
+      { x: 0, y: 460, w: 960, h: 80, type: "asphalt" },
+      { x: 260, y: 380, w: 110, h: 16, type: "sign" }
+    ],
+    items: [],
+    gates: [],
+    portal: null,
+    hint: "오른쪽 횡단보도로 걸어가세요 →"
+  },
+  // ROOM 2: 스무스 리드-어헤드 + 아이템 획득 줌인 (이세계 여신의 신전)
+  {
+    id: 2,
+    name: "ROOM 2: 이세계 - 여신의 신전 회랑",
+    camDesc: "CAMERA: Smooth Lead-Ahead + Relic Focus Zoom",
+    width: 1920,
+    height: 600,
+    bgTop: "#131c31",
+    bgBot: "#23395d",
+    spawn: { x: 100, y: 440 },
+    platforms: [
+      { x: 0, y: 500, w: 1920, h: 100, type: "marble" },
+      { x: 380, y: 420, w: 140, h: 20, type: "marble" },
+      { x: 600, y: 350, w: 160, h: 20, type: "marble" },
+      { x: 860, y: 410, w: 180, h: 20, type: "marble" },
+      { x: 1200, y: 430, w: 130, h: 20, type: "marble" }
+    ],
+    items: [
+      { id: "sword", x: 665, y: 300, label: "성검 아르카나", color: "#63b3ed", collected: false }
+    ],
+    gates: [
+      { id: "gate1", x: 1480, y: 340, w: 36, h: 160, hp: 2, color: "#ed8936", broken: false }
+    ],
+    portal: { x: 1810, y: 390, w: 50, h: 110, targetRoom: 2 },
+    hint: "제단 위 [성검]을 얻고 J/Z 검기로 봉인석을 파괴하세요!"
+  },
+  // ROOM 3: 수직 상승 타워 + 점프/추락 최대·최소 카메라 & 데드존 (천공의 고대 유적)
+  {
+    id: 3,
+    name: "ROOM 3: 천공의 고대 유적 - 상승 탑",
+    camDesc: "CAMERA: Vertical Tower + Jump/Fall Min-Max Clamp",
+    width: 1280,
+    height: 1650,
+    bgTop: "#0f2027",
+    bgBot: "#2c5364",
+    spawn: { x: 120, y: 1480 },
+    platforms: [
+      { x: 0, y: 1540, w: 1280, h: 110, type: "ruin" },
+      { x: 240, y: 1410, w: 170, h: 22, type: "ruin" },
+      { x: 520, y: 1280, w: 170, h: 22, type: "ruin" },
+      { x: 820, y: 1150, w: 180, h: 22, type: "ruin" },
+      // 중간 날개 획득 발판
+      { x: 460, y: 1020, w: 220, h: 24, type: "ruin" },
+      // 이단점프가 필요한 높은 구간 (추락 시 충분한 공간과 카메라 연출 발생)
+      { x: 160, y: 840, w: 170, h: 22, type: "ruin" },
+      { x: 480, y: 670, w: 180, h: 22, type: "ruin" },
+      { x: 820, y: 500, w: 180, h: 22, type: "ruin" },
+      { x: 420, y: 330, w: 200, h: 22, type: "ruin" },
+      { x: 780, y: 200, w: 420, h: 28, type: "ruin" }
+    ],
+    items: [
+      { id: "doubleJump", x: 555, y: 970, label: "바람의 날개 (이단점프)", color: "#68d391", collected: false }
+    ],
+    gates: [],
+    portal: { x: 1100, y: 90, w: 50, h: 110, targetRoom: 3 },
+    hint: "[바람의 날개] 획득 후 높은 탑 정상까지 비상하세요! (추락 시 카메라 클램프 작동)"
+  },
+  // ROOM 4: 광활한 다이빙 스카이라인 + 동적 줌아웃 & 자유낙하 시야 확장 (창공의 심연 절벽)
+  {
+    id: 4,
+    name: "ROOM 4: 창공의 심연 - 자유낙하 협곡",
+    camDesc: "CAMERA: Dynamic Altitude Zoom-Out + Freefall Look-Down",
+    width: 2400,
+    height: 1500,
+    bgTop: "#1a103c",
+    bgBot: "#4a1942",
+    spawn: { x: 120, y: 220 },
+    platforms: [
+      // 상층 출발 절벽
+      { x: 0, y: 280, w: 480, h: 40, type: "crystal" },
+      // 공중 징검다리 (활공/추락 공간)
+      { x: 640, y: 460, w: 160, h: 20, type: "crystal" },
+      { x: 960, y: 680, w: 180, h: 20, type: "crystal" },
+      // 중간 부유섬 (그림자 대시 획득)
+      { x: 520, y: 880, w: 260, h: 24, type: "crystal" },
+      // 심연 바닥 (충분한 낙하 공간)
+      { x: 0, y: 1380, w: 1450, h: 120, type: "crystal" },
+      // 바닥에서 다시 올라가는 발판
+      { x: 240, y: 1210, w: 150, h: 20, type: "crystal" },
+      { x: 460, y: 1050, w: 150, h: 20, type: "crystal" },
+      // 대시로 건너야 하는 거대한 심연 갭
+      { x: 1780, y: 1260, w: 620, h: 240, type: "crystal" }
+    ],
+    items: [
+      { id: "dash", x: 635, y: 830, label: "그림자 질주 (공중 대시)", color: "#b794f4", collected: false }
+    ],
+    gates: [],
+    portal: { x: 2260, y: 1150, w: 50, h: 110, targetRoom: 4 },
+    hint: "허공으로 뛰어내려 비행/낙하를 체감하고 [그림자 질주(K/Shift)]로 거대한 절벽을 돌파하세요!"
+  },
+  // ROOM 5: 보스 아레나 와이드 프레이밍 + 하드락 전투 연출 (마왕성 왕좌의 문)
+  {
+    id: 5,
+    name: "ROOM 5: 마왕성 외곽 - 심판의 광장",
+    camDesc: "CAMERA: Arena Hard-Lock + Action Impact Shake",
+    width: 1160,
+    height: 620,
+    bgTop: "#17090e",
+    bgBot: "#3b0d18",
+    spawn: { x: 100, y: 460 },
+    platforms: [
+      { x: 0, y: 520, w: 1160, h: 100, type: "obsidian" },
+      { x: 220, y: 390, w: 150, h: 20, type: "obsidian" },
+      { x: 790, y: 390, w: 150, h: 20, type: "obsidian" },
+      { x: 490, y: 280, w: 180, h: 20, type: "obsidian" }
+    ],
+    items: [],
+    gates: [
+      { id: "bossCore", x: 550, y: 400, w: 60, h: 120, hp: 5, color: "#f56565", broken: false }
+    ],
+    portal: { x: 1030, y: 410, w: 55, h: 110, targetRoom: 0 },
+    hint: "모든 능력을 조합해 중앙의 [마왕성 결계 코어]를 파괴하고 다음 회차 포탈을 여세요!"
+  }
+];
+
+function updateHUD() {
+  const room = rooms[currentRoomIdx];
+  document.getElementById('room-title').textContent = room.name;
+  document.getElementById('camera-mode').textContent = room.camDesc;
+
+  const setBadge = (id, active) => {
+    const el = document.getElementById(id);
+    el.className = 'badge ' + (active ? 'on' : 'off');
+  };
+  setBadge('b-sword', player.abilities.sword);
+  setBadge('b-jump', player.abilities.doubleJump);
+  setBadge('b-dash', player.abilities.dash);
+}
+
+function loadRoom(index) {
+  currentRoomIdx = index;
+  const room = rooms[currentRoomIdx];
+  player.x = room.spawn.x;
+  player.y = room.spawn.y;
+  player.vx = 0;
+  player.vy = 0;
+  player.grounded = false;
+  player.jumpCount = 0;
+  player.dashTimer = 0;
+  player.peakJumpY = player.y;
+  player.fallDistance = 0;
+
+  particles = [];
+  shockwaves = [];
+  afterimages = [];
+  slashes = [];
+
+  if (room.id === 1) {
+    truckEvent = { active: false, x: 1120, vx: 0, hit: false };
+    camera.reset(0, 0, 1);
+  } else if (room.id === 4) {
+    camera.reset(0, 0, 0.85);
+  } else if (room.id === 5) {
+    camera.reset(100, 40, 0.92);
+  } else {
+    camera.reset(Math.max(0, player.x - W * 0.35), Math.max(0, player.y - H * 0.6), 1);
+  }
+
+  camera.flash('#ffffff', 0.6);
+  updateHUD();
+}
+
+function initGame() {
+  player.abilities = { sword: false, doubleJump: false, dash: false };
+  rooms.forEach(r => {
+    r.items.forEach(i => i.collected = false);
+    r.gates.forEach(g => {
+      g.broken = false;
+      g.hp = g.id === 'bossCore' ? 5 : 2;
+    });
+  });
+  loadRoom(0);
+}
+
+// 충돌 체크 유틸
+function rectIntersect(a, b) {
+  return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+}
+
+function update() {
+  if (hitStop > 0) {
+    hitStop--;
+    clearJustPressed();
+    return;
+  }
+
+  const room = rooms[currentRoomIdx];
+
+  // 1번 방 트럭 전이 특수 연출
+  if (room.id === 1) {
+    if (player.x > 460 && !truckEvent.active) {
+      truckEvent.active = true;
+      truckEvent.vx = -26;
+      camera.shake(15, 4);
+      spawnFloatingText(player.x, player.y - 40, "빵빵──!!", "#f56565");
+    }
+    if (truckEvent.active && !truckEvent.hit) {
+      truckEvent.x += truckEvent.vx;
+      // 트럭 접근 시 긴장감 줌인
+      camera.targetZoom = 1.15;
+      if (truckEvent.x <= player.x + player.w) {
+        truckEvent.hit = true;
+        hitStop = 14;
+        camera.shake(30, 18);
+        camera.flash('#ffffff', 1.0);
+        spawnShockwave(player.x, player.y, 350, '#ffffff', 18);
+        spawnParticles(player.x, player.y, 60, '#63b3ed', 3, 14, 25, 50, 0);
+        transitionTimer = 45;
+      }
+    }
+    if (transitionTimer > 0) {
+      transitionTimer--;
+      if (transitionTimer === 0) {
+        loadRoom(1);
+        spawnFloatingText(player.x + 40, player.y - 40, "이세계 전이 완료!", "#63b3ed");
+        clearJustPressed();
+        return;
+      }
+    }
+  }
+
+  // 입력 처리
+  const moveLeft = keys['KeyA'] || keys['ArrowLeft'];
+  const moveRight = keys['KeyD'] || keys['ArrowRight'];
+  const jumpPressed = justPressed['KeyW'] || justPressed['Space'] || justPressed['ArrowUp'];
+  const attackPressed = justPressed['KeyJ'] || justPressed['KeyZ'];
+  const dashPressed = justPressed['KeyK'] || justPressed['ShiftLeft'] || justPressed['ShiftRight'];
+
+  if (player.dashCooldown > 0) player.dashCooldown--;
+  if (player.attackCooldown > 0) player.attackCooldown--;
+
+  // 대시 발동
+  if (dashPressed && player.abilities.dash && player.dashCooldown === 0 && player.dashTimer === 0) {
+    player.dashTimer = 11;
+    player.dashCooldown = 36;
+    player.vy = 0;
+    player.vx = player.facing * 17;
+    camera.shake(8, 5);
+    camera.speedLines = 15;
+    spawnShockwave(player.x + player.w / 2, player.y + player.h / 2, 90, '#b794f4', 9);
+    spawnParticles(player.x + player.w / 2, player.y + player.h / 2, 18, '#d6bcfa', 1, 6, 12, 22, 0);
+  }
+
+  // 이동 및 중력
+  if (player.dashTimer > 0) {
+    player.dashTimer--;
+    afterimages.push({
+      x: player.x, y: player.y, w: player.w, h: player.h,
+      alpha: 0.7, color: '#9f7aea'
+    });
+  } else {
+    const accel = player.grounded ? 1.2 : 0.75;
+    const maxSpeed = 6.2;
+    if (moveLeft && !moveRight) {
+      player.vx = Math.max(-maxSpeed, player.vx - accel);
+      player.facing = -1;
+    } else if (moveRight && !moveLeft) {
+      player.vx = Math.min(maxSpeed, player.vx + accel);
+      player.facing = 1;
+    } else {
+      player.vx *= player.grounded ? 0.75 : 0.92;
+      if (Math.abs(player.vx) < 0.1) player.vx = 0;
+    }
+
+    // 코요테 타임
+    if (player.grounded) {
+      player.coyoteTimer = 7;
+    } else if (player.coyoteTimer > 0) {
+      player.coyoteTimer--;
+    }
+
+    // 점프 및 이단점프
+    if (jumpPressed) {
+      if (player.coyoteTimer > 0) {
+        player.vy = -13.2;
+        player.grounded = false;
+        player.coyoteTimer = 0;
+        player.jumpCount = 1;
+        player.peakJumpY = player.y;
+        spawnParticles(player.x + player.w / 2, player.y + player.h, 10, '#cbd5e0', 1, 4, 12, 20, 0.1);
+      } else if (player.abilities.doubleJump && player.jumpCount < 2) {
+        player.vy = -12.5;
+        player.jumpCount = 2;
+        player.peakJumpY = player.y;
+        camera.shake(5, 3);
+        spawnShockwave(player.x + player.w / 2, player.y + player.h, 75, '#68d391', 7);
+        spawnParticles(player.x + player.w / 2, player.y + player.h, 16, '#9ae6b4', 2, 6, 15, 25, 0.05);
+      }
+    }
+
+    // 중력 적용 (최대 낙하 속도 제한)
+    player.vy = Math.min(18, player.vy + 0.62);
+  }
+
+  // 공격 (검기 발사)
+  if (attackPressed && player.abilities.sword && player.attackCooldown === 0) {
+    player.attackCooldown = 18;
+    const slashX = player.facing === 1 ? player.x + player.w : player.x - 75;
+    slashes.push({
+      x: slashX,
+      y: player.y - 6,
+      w: 75,
+      h: 58,
+      vx: player.facing * 12,
+      facing: player.facing,
+      life: 14,
+      hitIds: new Set()
+    });
+    player.vx -= player.facing * 2.5; // 반동
+    camera.shake(5, 3);
+    spawnParticles(player.x + player.w / 2 + player.facing * 20, player.y + 20, 10, '#63b3ed', 2, 7, 10, 18, 0);
+  }
+
+  // X축 이동 및 충돌
+  player.x += player.vx;
+  if (player.x < 0) { player.x = 0; player.vx = 0; }
+  if (player.x + player.w > room.width) { player.x = room.width - player.w; player.vx = 0; }
+
+  for (let g of room.gates) {
+    if (!g.broken && rectIntersect(player, g)) {
+      if (player.vx > 0) player.x = g.x - player.w;
+      else if (player.vx < 0) player.x = g.x + g.w;
+      player.vx = 0;
+    }
+  }
+
+  // Y축 이동 및 충돌
+  const wasGrounded = player.grounded;
+  player.y += player.vy;
+  player.grounded = false;
+
+  // 점프 최고점 및 추락 거리 추적 (카메라 클램프 및 착지 연출용)
+  if (player.y < player.peakJumpY) {
+    player.peakJumpY = player.y;
+  }
+  if (player.vy > 0) {
+    player.fallDistance = player.y - player.peakJumpY;
+  }
+
+  for (let p of room.platforms) {
+    if (rectIntersect(player, p)) {
+      if (player.vy > 0 && player.y + player.h - player.vy <= p.y + 12) {
+        player.y = p.y - player.h;
+        player.grounded = true;
+        player.jumpCount = 0;
+
+        // 높은 곳에서 추락 착지 시 충격파 & 카메라 셰이크
+        if (!wasGrounded && player.fallDistance > 260) {
+          const impactPower = Math.min(14, Math.floor(player.fallDistance / 60));
+          camera.shake(12, impactPower);
+          spawnShockwave(player.x + player.w / 2, player.y + player.h, 110, '#e2e8f0', 9);
+          spawnParticles(player.x + player.w / 2, player.y + player.h, 24, '#cbd5e0', 2, 8, 15, 28, 0.2);
+          spawnFloatingText(player.x, player.y - 25, "강하 충격!", "#f6ad55");
+        }
+        player.vy = 0;
+        player.peakJumpY = player.y;
+        player.fallDistance = 0;
+      } else if (player.vy < 0 && player.y - player.vy >= p.y + p.h - 12) {
+        player.y = p.y + p.h;
+        player.vy = 0;
+      }
+    }
+  }
+
+  // 검기 업데이트 및 문/코어 타격
+  for (let i = slashes.length - 1; i >= 0; i--) {
+    let s = slashes[i];
+    s.x += s.vx;
+    s.life--;
+    for (let g of room.gates) {
+      if (!g.broken && !s.hitIds.has(g.id) && rectIntersect(s, g)) {
+        s.hitIds.add(g.id);
+        g.hp--;
+        hitStop = 5;
+        camera.shake(10, 8);
+        spawnShockwave(g.x + g.w / 2, s.y + s.h / 2, 100, g.color, 10);
+        spawnParticles(g.x + g.w / 2, s.y + s.h / 2, 22, g.color, 3, 9, 15, 28, 0.15);
+        if (g.hp <= 0) {
+          g.broken = true;
+          hitStop = 10;
+          camera.shake(20, 14);
+          camera.flash(g.color, 0.45);
+          spawnShockwave(g.x + g.w / 2, g.y + g.h / 2, 220, '#ffffff', 14);
+          spawnParticles(g.x + g.w / 2, g.y + g.h / 2, 45, g.color, 4, 13, 20, 40, 0.2);
+          spawnFloatingText(g.x, g.y - 20, "봉인 파괴!", "#f6ad55");
+        } else {
+          spawnFloatingText(g.x, g.y - 10, `타격! (남은 내구도: ${g.hp})`, "#fff");
+        }
+      }
+    }
+    if (s.life <= 0) slashes.splice(i, 1);
+  }
+
+  // 아이템 획득
+  for (let item of room.items) {
+    if (!item.collected) {
+      const box = { x: item.x - 18, y: item.y - 18, w: 36, h: 36 };
+      if (rectIntersect(player, box)) {
+        item.collected = true;
+        player.abilities[item.id] = true;
+        hitStop = 12;
+        camera.shake(16, 10);
+        camera.flash(item.color, 0.55);
+        camera.zoom = 1.22; // 획득 순간 포커스 줌
+        spawnShockwave(item.x, item.y, 180, item.color, 12);
+        spawnParticles(item.x, item.y, 40, item.color, 3, 11, 20, 38, 0);
+        spawnFloatingText(item.x - 40, item.y - 35, `능력 해금: ${item.label}`, item.color);
+        updateHUD();
+      }
+    }
+  }
+
+  // 포탈 이동
+  if (room.portal && rectIntersect(player, room.portal)) {
+    const allGatesBroken = room.gates.every(g => g.broken);
+    if (allGatesBroken) {
+      const nextIdx = room.portal.targetRoom;
+      if (nextIdx === 0) {
+        spawnFloatingText(player.x - 60, player.y - 40, "클리어! 1회차 루프로 귀환합니다!", "#68d391");
+        initGame();
+      } else {
+        loadRoom(nextIdx);
+      }
+      clearJustPressed();
+      return;
+    } else if (justPressed['KeyW'] || justPressed['Space']) {
+      spawnFloatingText(player.x - 40, player.y - 30, "먼저 봉인을 파괴해야 합니다!", "#f56565");
+    }
+  }
+
+  // =========================================================================
+  // 5가지 씬별 맞춤형 카메라 기법 + 점프/추락 최대·최소 카메라 클램프 로직
+  // =========================================================================
+  updateCamera(room);
+
+  // 파티클/이펙트 갱신
+  for (let i = particles.length - 1; i >= 0; i--) {
+    let p = particles[i];
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vy += p.gravity;
+    p.life--;
+    if (p.life <= 0) particles.splice(i, 1);
+  }
+  for (let i = shockwaves.length - 1; i >= 0; i--) {
+    let sw = shockwaves[i];
+    sw.radius += sw.speed;
+    sw.alpha = Math.max(0, 1 - sw.radius / sw.maxRadius);
+    if (sw.radius >= sw.maxRadius) shockwaves.splice(i, 1);
+  }
+  for (let i = afterimages.length - 1; i >= 0; i--) {
+    afterimages[i].alpha -= 0.06;
+    if (afterimages[i].alpha <= 0) afterimages.splice(i, 1);
+  }
+  for (let i = floatingTexts.length - 1; i >= 0; i--) {
+    floatingTexts[i].y += floatingTexts[i].vy;
+    floatingTexts[i].life--;
+    if (floatingTexts[i].life <= 0) floatingTexts.splice(i, 1);
+  }
+
+  clearJustPressed();
+}
+
+function updateCamera(room) {
+  let targetX = camera.x;
+  let targetY = camera.y;
+  let lerpX = 0.1;
+  let lerpY = 0.1;
+
+  // 점프 및 추락 시 최대/최소 수직 오프셋 계산
+  // 상승(vy < 0) 시 위쪽 시야를 미리 확보(최대 상단 오프셋), 추락(vy > 4) 시 아래쪽 착지점을 비춤(최소 하단 오프셋)
+  let jumpFallOffsetY = 0;
+  if (player.vy < -2) {
+    // 점프 상승 중: 카메라가 위쪽 발판을 보여주도록 위로 이동 (최대 -110px)
+    jumpFallOffsetY = Math.max(-110, player.vy * 8);
+  } else if (player.vy > 3) {
+    // 추락 중: 낙하 속도에 비례해 아래쪽 착지 공간을 확보 (최대 +150px)
+    jumpFallOffsetY = Math.min(150, (player.vy - 3) * 11);
+    if (player.vy > 11) {
+      camera.speedLines = Math.max(camera.speedLines, 4);
+    }
+  }
+
+  if (room.id === 1) {
+    // [기법 1] Fixed Snap-Lock: 배경은 고정, 돌발 이벤트 시에만 포커스 줌인
+    targetX = 0;
+    targetY = 0;
+    if (!truckEvent.active) camera.targetZoom = 1.0;
+    lerpX = 0.15;
+    lerpY = 0.15;
+
+  } else if (room.id === 2) {
+    // [기법 2] Smooth Lead-Ahead + Relic Focus: 진행 방향으로 시선을 앞서 배치
+    const desiredLead = player.facing * 150;
+    camera.lookAheadX += (desiredLead - camera.lookAheadX) * 0.06;
+    targetX = player.x + player.w / 2 + camera.lookAheadX - W / 2;
+    targetY = player.y - H * 0.65 + jumpFallOffsetY * 0.5;
+
+    // 성검 근처 접근 시 살짝 줌인 연출
+    const sword = room.items[0];
+    if (!sword.collected && Math.hypot(player.x - sword.x, player.y - sword.y) < 180) {
+      camera.targetZoom = 1.12;
+    } else {
+      camera.targetZoom = 1.0;
+    }
+    lerpX = 0.08;
+    lerpY = 0.08;
+
+  } else if (room.id === 3) {
+    // [기법 3] Vertical Tower + Jump/Fall Min-Max Clamp:
+    // 일반 소점프에서는 수직 카메라가 요동치지 않도록 데드존(±70px)을 유지하고,
+    // 일정 높이 이상 점프하거나 깊게 추락할 때만 최소/최대 한계선을 따라 부드럽게 추적
+    targetX = player.x + player.w / 2 - W / 2 + player.facing * 60;
+
+    const screenPlayerY = player.y - camera.y;
+    const minTopClamp = H * 0.28;    // 점프 상승 시 카메라가 따라 올라가기 시작하는 최소 상단 경계
+    const maxBottomClamp = H * 0.68; // 추락 시 카메라가 따라 내려가기 시작하는 최대 하단 경계
+
+    if (player.grounded) {
+      camera.verticalAnchorY = player.y - H * 0.62;
+    } else {
+      if (screenPlayerY < minTopClamp) {
+        camera.verticalAnchorY = player.y - minTopClamp;
+      } else if (screenPlayerY > maxBottomClamp) {
+        camera.verticalAnchorY = player.y - maxBottomClamp;
+      }
+    }
+    targetY = camera.verticalAnchorY + jumpFallOffsetY * 0.6;
+    // 고도가 높아질수록 살짝 줌아웃되어 아래쪽 추락 공간의 아찔함을 강조
+    const heightRatio = 1 - (player.y / room.height);
+    camera.targetZoom = 1.02 - heightRatio * 0.12;
+    lerpX = 0.09;
+    lerpY = 0.11;
+
+  } else if (room.id === 4) {
+    // [기법 4] Dynamic Altitude Zoom-Out + Freefall Look-Down:
+    // 공중에 체공하거나 자유낙하할수록 시야가 넓게 줌아웃(0.68x)되어 비행/추락 공간을 한눈에 조망
+    const speedFactor = Math.min(1, Math.hypot(player.vx, player.vy) / 16);
+    const airBonus = player.grounded ? 0 : 0.14;
+    camera.targetZoom = Math.max(0.68, 0.90 - speedFactor * 0.12 - airBonus);
+
+    const viewW = W / camera.zoom;
+    const viewH = H / camera.zoom;
+
+    camera.lookAheadX += (player.facing * 180 - camera.lookAheadX) * 0.06;
+    targetX = player.x + player.w / 2 + camera.lookAheadX - viewW / 2;
+    targetY = player.y + player.h / 2 - viewH * 0.45 + jumpFallOffsetY * 1.15;
+    lerpX = 0.08;
+    lerpY = 0.09;
+
+  } else if (room.id === 5) {
+    // [기법 5] Arena Hard-Lock + Action Impact:
+    // 보스/코어 결계 아레나 전체를 구도 안에 가두되 플레이어 위치에 따라 미세 패닝만 허용
+    camera.targetZoom = 0.92;
+    const viewW = W / camera.zoom;
+    const viewH = H / camera.zoom;
+    const arenaCenterX = room.width / 2 - viewW / 2;
+    const arenaCenterY = room.height / 2 - viewH / 2 + 20;
+    targetX = arenaCenterX + (player.x - room.width / 2) * 0.18;
+    targetY = arenaCenterY + (player.y - room.height / 2) * 0.15 + jumpFallOffsetY * 0.25;
+    lerpX = 0.07;
+    lerpY = 0.07;
+  }
+
+  // 줌 보간
+  camera.zoom += (camera.targetZoom - camera.zoom) * 0.08;
+
+  // 현재 줌 배율을 반영한 월드 경계 클램프 (최소 0, 최대 room.width - viewW)
+  const viewW = W / camera.zoom;
+  const viewH = H / camera.zoom;
+  const maxCamX = Math.max(0, room.width - viewW);
+  const maxCamY = Math.max(0, room.height - viewH);
+
+  targetX = Math.max(0, Math.min(maxCamX, targetX));
+  targetY = Math.max(0, Math.min(maxCamY, targetY));
+
+  camera.x += (targetX - camera.x) * lerpX;
+  camera.y += (targetY - camera.y) * lerpY;
+
+  if (camera.shakeTime > 0) camera.shakeTime--;
+  if (camera.flashAlpha > 0) camera.flashAlpha = Math.max(0, camera.flashAlpha - 0.04);
+  if (camera.speedLines > 0) camera.speedLines--;
+}
+
+// =========================================================================
+// 렌더링
+// =========================================================================
+function draw() {
+  const room = rooms[currentRoomIdx];
+
+  // 배경 그라데이션
+  const grad = ctx.createLinearGradient(0, 0, 0, H);
+  grad.addColorStop(0, room.bgTop);
+  grad.addColorStop(1, room.bgBot);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+
+  // 패럴랙스 원경 장식 (고도 및 추락 공간 인지용 격자/기둥)
+  drawParallaxBackground(room);
+
+  ctx.save();
+
+  // 카메라 셰이크 계산
+  let shakeX = 0, shakeY = 0;
+  if (camera.shakeTime > 0) {
+    shakeX = (Math.random() - 0.5) * camera.shakeIntensity * 2;
+    shakeY = (Math.random() - 0.5) * camera.shakeIntensity * 2;
+  }
+
+  // 줌 및 카메라 좌표 변환
+  ctx.scale(camera.zoom, camera.zoom);
+  ctx.translate(-camera.x + shakeX, -camera.y + shakeY);
+
+  // 룸 안내 힌트 텍스트 (월드 공간)
+  ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
+  ctx.font = "bold 16px 'Malgun Gothic', sans-serif";
+  ctx.fillText(room.hint, room.spawn.x, room.spawn.y - 90);
+
+  // 1번 방 횡단보도 & 신호등 디테일
+  if (room.id === 1) {
+    ctx.fillStyle = "#e2e8f0";
+    for (let sx = 420; sx < 760; sx += 55) {
+      ctx.fillRect(sx, 462, 32, 10);
+    }
+    // 전이 트럭
+    if (truckEvent.active) {
+      ctx.fillStyle = "#edf2f7";
+      ctx.fillRect(truckEvent.x, 330, 210, 130);
+      ctx.fillStyle = "#3182ce";
+      ctx.fillRect(truckEvent.x, 385, 210, 22);
+      // 헤드라이트 빔
+      ctx.fillStyle = "rgba(254, 252, 191, 0.35)";
+      ctx.beginPath();
+      ctx.moveTo(truckEvent.x, 420);
+      ctx.lineTo(truckEvent.x - 180, 360);
+      ctx.lineTo(truckEvent.x - 180, 460);
+      ctx.closePath();
+      ctx.fill();
+      // 바퀴
+      ctx.fillStyle = "#1a202c";
+      ctx.beginPath();
+      ctx.arc(truckEvent.x + 45, 460, 20, 0, Math.PI * 2);
+      ctx.arc(truckEvent.x + 165, 460, 20, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // 플랫폼 렌더링
+  for (let p of room.platforms) {
+    if (p.type === 'asphalt') ctx.fillStyle = '#1a202c';
+    else if (p.type === 'marble') ctx.fillStyle = '#4a5568';
+    else if (p.type === 'ruin') ctx.fillStyle = '#2c5282';
+    else if (p.type === 'crystal') ctx.fillStyle = '#553c9a';
+    else ctx.fillStyle = '#4a1525';
+
+    ctx.fillRect(p.x, p.y, p.w, p.h);
+    ctx.fillStyle = 'rgba(255,255,255,0.22)';
+    ctx.fillRect(p.x, p.y, p.w, 4);
+  }
+
+  // 포탈 렌더링
+  if (room.portal) {
+    const pt = room.portal;
+    const unlocked = room.gates.every(g => g.broken);
+    const pulse = Math.sin(Date.now() * 0.006) * 6;
+    ctx.save();
+    ctx.strokeStyle = unlocked ? '#63b3ed' : '#718096';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(pt.x, pt.y, pt.w, pt.h);
+    ctx.fillStyle = unlocked ? 'rgba(99, 179, 237, 0.35)' : 'rgba(113, 128, 150, 0.15)';
+    ctx.fillRect(pt.x - pulse / 2, pt.y, pt.w + pulse, pt.h);
+    ctx.fillStyle = '#fff';
+    ctx.font = '12px sans-serif';
+    ctx.fillText(unlocked ? 'NEXT STAGE' : 'LOCKED', pt.x - 8, pt.y - 10);
+    ctx.restore();
+  }
+
+  // 봉인석 / 코어 렌더링
+  for (let g of room.gates) {
+    if (!g.broken) {
+      ctx.fillStyle = g.color;
+      ctx.fillRect(g.x, g.y, g.w, g.h);
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(g.x + 3, g.y + 3, g.w - 6, g.h - 6);
+    }
+  }
+
+  // 유물 아이템 렌더링
+  const bob = Math.sin(Date.now() * 0.005) * 6;
+  for (let item of room.items) {
+    if (!item.collected) {
+      ctx.save();
+      ctx.shadowColor = item.color;
+      ctx.shadowBlur = 18;
+      ctx.fillStyle = item.color;
+      ctx.beginPath();
+      ctx.arc(item.x, item.y + bob, 14, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 13px sans-serif';
+      ctx.fillText(item.label, item.x - 45, item.y - 24 + bob);
+      ctx.restore();
+    }
+  }
+
+  // 잔상 렌더링
+  for (let ai of afterimages) {
+    ctx.fillStyle = `rgba(159, 122, 234, ${ai.alpha})`;
+    ctx.fillRect(ai.x, ai.y, ai.w, ai.h);
+  }
+
+  // 플레이어 렌더링
+  ctx.save();
+  ctx.fillStyle = room.id === 1 ? '#ecc94b' : '#edf2f7';
+  ctx.fillRect(player.x, player.y, player.w, player.h);
+  // 스카프 / 망토 연출
+  ctx.fillStyle = '#e53e3e';
+  const capeOffset = -player.facing * (8 + Math.abs(player.vx) * 1.5);
+  ctx.beginPath();
+  ctx.moveTo(player.x + player.w / 2, player.y + 10);
+  ctx.lineTo(player.x + player.w / 2 + capeOffset, player.y + 18 + Math.sin(Date.now() * 0.015) * 4);
+  ctx.lineTo(player.x + player.w / 2, player.y + 26);
+  ctx.fill();
+  // 눈 방향 표시
+  ctx.fillStyle = '#1a202c';
+  const eyeX = player.facing === 1 ? player.x + 18 : player.x + 4;
+  ctx.fillRect(eyeX, player.y + 10, 6, 6);
+  ctx.restore();
+
+  // 검기 이펙트 렌더링
+  for (let s of slashes) {
+    ctx.save();
+    ctx.fillStyle = `rgba(99, 179, 237, ${s.life / 14})`;
+    ctx.shadowColor = '#63b3ed';
+    ctx.shadowBlur = 15;
+    ctx.beginPath();
+    if (s.facing === 1) {
+      ctx.arc(s.x + 15, s.y + s.h / 2, s.h / 2, -Math.PI / 2, Math.PI / 2);
+    } else {
+      ctx.arc(s.x + s.w - 15, s.y + s.h / 2, s.h / 2, Math.PI / 2, -Math.PI / 2);
+    }
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // 충격파 렌더링
+  for (let sw of shockwaves) {
+    ctx.save();
+    ctx.strokeStyle = sw.color;
+    ctx.globalAlpha = sw.alpha;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // 파티클 렌더링
+  for (let p of particles) {
+    ctx.save();
+    ctx.fillStyle = p.color;
+    ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+    ctx.fillRect(p.x, p.y, p.size, p.size);
+    ctx.restore();
+  }
+
+  // 플로팅 텍스트
+  for (let ft of floatingTexts) {
+    ctx.save();
+    ctx.fillStyle = ft.color;
+    ctx.globalAlpha = Math.min(1, ft.life / 20);
+    ctx.font = "bold 15px 'Malgun Gothic', sans-serif";
+    ctx.fillText(ft.text, ft.x, ft.y);
+    ctx.restore();
+  }
+
+  ctx.restore();
+
+  // 화면 전체 후처리 이펙트 (고속 낙하/대시 스피드라인, 플래시, 카메라 클램프 인디케이터)
+  drawScreenEffects(room);
+}
+
+function drawParallaxBackground(room) {
+  ctx.save();
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.04)";
+  ctx.lineWidth = 2;
+  const gridSize = 120;
+  const offsetX = -(camera.x * 0.35) % gridSize;
+  const offsetY = -(camera.y * 0.35) % gridSize;
+
+  for (let x = offsetX; x < W; x += gridSize) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, H);
+    ctx.stroke();
+  }
+  for (let y = offsetY; y < H; y += gridSize) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(W, y);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawScreenEffects(room) {
+  // 고속 낙하 및 대시 시 스피드 라인 연출
+  if (camera.speedLines > 0) {
+    ctx.save();
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.25)";
+    ctx.lineWidth = 2;
+    for (let i = 0; i < 14; i++) {
+      const lx = (i * 73 + Date.now() * 0.5) % W;
+      const ly = (i * 137 + Date.now() * 1.2) % H;
+      ctx.beginPath();
+      if (player.dashTimer > 0) {
+        ctx.moveTo(lx, ly);
+        ctx.lineTo(lx + 90, ly);
+      } else {
+        ctx.moveTo(lx, ly);
+        ctx.lineTo(lx, ly + 85);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // 화면 플래시 (전이, 아이템 획득, 봉인 파괴 시)
+  if (camera.flashAlpha > 0) {
+    ctx.save();
+    ctx.fillStyle = camera.flashColor;
+    ctx.globalAlpha = camera.flashAlpha;
+    ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+  }
+
+  // 하단 카메라 텔레메트리 바 (현재 줌 배율 및 수직 클램프 상태 표시)
+  ctx.save();
+  ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+  ctx.fillRect(16, H - 30, 330, 20);
+  ctx.fillStyle = "#a0aec0";
+  ctx.font = "11px monospace";
+  const stateLabel = player.vy < -2 ? "JUMP-UP CLAMP" : (player.vy > 4 ? "FREEFALL LOOK-DOWN" : "GROUND STABLE");
+  ctx.fillText(`ZOOM: ${camera.zoom.toFixed(2)}x | V-STATE: ${stateLabel}`, 24, H - 16);
+  ctx.restore();
+}
+
+function loop() {
+  update();
+  draw();
+  requestAnimationFrame(loop);
+}
+
+initGame();
+loop();
+</script>
+</body>
+</html>

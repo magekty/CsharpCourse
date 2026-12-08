@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>Spell Alchemy - Noita Style Wand Crafting Prototype</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  body {
+    background: #0b0d14;
+    color: #e2e8f0;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    overflow: hidden;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  #game-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: crosshair;
+  }
+  /* 상단 HUD */
+  #hud-top {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 14px 20px;
+    pointer-events: none;
+  }
+  .panel {
+    background: rgba(15, 20, 32, 0.85);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    border-radius: 10px;
+    padding: 10px 14px;
+    backdrop-filter: blur(6px);
+    pointer-events: auto;
+  }
+  .bar-wrap { width: 180px; height: 12px; background: #1e293b; border-radius: 6px; overflow: hidden; margin-top: 4px; }
+  .bar-fill { height: 100%; transition: width 0.1s; }
+  #hp-fill { background: linear-gradient(90deg, #ef4444, #f87171); }
+  #mana-fill { background: linear-gradient(90deg, #3b82f6, #38bdf8); }
+  .stat-row { font-size: 12px; color: #94a3b8; display: flex; justify-content: space-between; margin-top: 6px; }
+
+  /* 현재 장착 지팡이 미리보기 */
+  #wand-hud {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .mini-slot {
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    border: 1px solid #334155;
+    background: #0f172a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    position: relative;
+  }
+  .mini-slot.active-cast {
+    border-color: #facc15;
+    box-shadow: 0 0 10px rgba(250, 204, 21, 0.6);
+  }
+  .btn {
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .btn:hover { background: #1d4ed8; }
+  .btn-outline {
+    background: rgba(30, 41, 59, 0.9);
+    border: 1px solid #475569;
+  }
+  .btn-outline:hover { background: #334155; }
+
+  /* 시너지 알림 로그 */
+  #synergy-toast {
+    position: fixed;
+    top: 84px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 15;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .toast-item {
+    background: linear-gradient(90deg, rgba(168,85,247,0.9), rgba(236,72,153,0.9));
+    color: #fff;
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: 0 4px 15px rgba(168, 85, 247, 0.45);
+    animation: fadeUp 2.2s forwards;
+  }
+  @keyframes fadeUp {
+    0% { opacity: 0; transform: translateY(10px) scale(0.95); }
+    15% { opacity: 1; transform: translateY(0) scale(1); }
+    80% { opacity: 1; }
+    100% { opacity: 0; transform: translateY(-15px); }
+  }
+
+  /* 지팡이 조합 모달 (TAB) */
+  #craft-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 8, 15, 0.82);
+    z-index: 30;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+  #craft-modal.open { display: flex; }
+  .modal-box {
+    background: #111827;
+    border: 1px solid #334155;
+    border-radius: 14px;
+    width: 760px;
+    max-width: 95vw;
+    padding: 22px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+  }
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    border-bottom: 1px solid #1f2937;
+    padding-bottom: 10px;
+  }
+  .slot-section-title {
+    font-size: 13px;
+    color: #94a3b8;
+    margin: 12px 0 8px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .slots-row {
+    display: flex;
+    gap: 10px;
+    min-height: 68px;
+    background: #090d16;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px dashed #334155;
+    flex-wrap: wrap;
+  }
+  .spell-card {
+    width: 96px;
+    height: 76px;
+    border-radius: 8px;
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border: 1px solid #475569;
+    background: #1e293b;
+    transition: transform 0.1s, border-color 0.1s;
+    text-align: center;
+    position: relative;
+  }
+  .spell-card:hover { transform: translateY(-2px); border-color: #93c5fd; }
+  .spell-card.type-mod { border-color: #38bdf8; background: rgba(14, 116, 144, 0.25); }
+  .spell-card.type-proj { border-color: #fb923c; background: rgba(154, 52, 18, 0.25); }
+  .spell-card.type-trig { border-color: #c084fc; background: rgba(107, 33, 168, 0.3); }
+  .spell-icon { font-size: 22px; }
+  .spell-name { font-size: 11px; font-weight: 700; margin-top: 3px; color: #f8fafc; }
+  .spell-cost { font-size: 10px; color: #94a3b8; }
+
+  #synergy-preview {
+    margin-top: 14px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: rgba(30, 41, 59, 0.7);
+    border-left: 4px solid #a855f7;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  /* 웨이브 보상 선택 */
+  #reward-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 8, 15, 0.85);
+    z-index: 40;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+  #reward-modal.open { display: flex; }
+  .reward-cards { display: flex; gap: 16px; margin-top: 16px; }
+  .reward-choice {
+    width: 190px;
+    padding: 16px;
+    border-radius: 12px;
+    background: #1e293b;
+    border: 1px solid #475569;
+    cursor: pointer;
+    text-align: center;
+    transition: 0.15s;
+  }
+  .reward-choice:hover {
+    border-color: #facc15;
+    transform: translateY(-4px);
+    background: #273549;
+  }
+  #controls-hint {
+    position: fixed;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 12px;
+    color: #94a3b8;
+    background: rgba(15, 23, 42, 0.75);
+    padding: 6px 14px;
+    border-radius: 20px;
+    pointer-events: none;
+    z-index: 10;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="game-canvas"></canvas>
+
+<div id="hud-top">
+  <div class="panel">
+    <div style="font-weight:700; font-size:14px;">연금술사 상태 <span id="wave-badge" style="color:#facc15; margin-left:6px;">WAVE 1</span></div>
+    <div class="stat-row"><span>체력 (HP)</span><span id="hp-text">100 / 100</span></div>
+    <div class="bar-wrap"><div id="hp-fill" class="bar-fill" style="width:100%"></div></div>
+    <div class="stat-row"><span>지팡이 마나</span><span id="mana-text">100 / 100</span></div>
+    <div class="bar-wrap"><div id="mana-fill" class="bar-fill" style="width:100%"></div></div>
+  </div>
+
+  <div class="panel" id="wand-hud">
+    <div style="font-size:12px; color:#94a3b8; margin-right:4px;">시전 순서 →</div>
+    <div id="hud-slots" style="display:flex; gap:6px;"></div>
+    <button class="btn" onclick="toggleCraftModal()" style="margin-left:8px;">지팡이 조립 (TAB)</button>
+  </div>
+</div>
+
+<div id="synergy-toast"></div>
+<div id="controls-hint">이동: <b>WASD</b> | 발사: <b>마우스 좌클릭</b> | 지팡이 조립: <b>TAB</b> | 왼쪽의 <b>제어 주문</b>이 오른쪽 <b>투사체</b>를 변형시킵니다</div>
+
+<!-- 지팡이 조립 모달 -->
+<div id="craft-modal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div>
+        <h2 style="font-size:18px;">🪄 지팡이 주문 시퀀스 조립</h2>
+        <p style="font-size:12px; color:#94a3b8; margin-top:2px;">주문을 클릭하여 장착/해제하세요. 왼쪽의 [제어/트리거] 주문이 오른쪽 [투사체]와 결합하여 변이합니다.</p>
+      </div>
+      <button class="btn btn-outline" onclick="toggleCraftModal()">닫기 (TAB)</button>
+    </div>
+
+    <div class="slot-section-title">
+      <span>▶ 지팡이 슬롯 (최대 6칸 - 왼쪽부터 순차 시전)</span>
+      <span id="slot-count" style="color:#38bdf8;">0 / 6</span>
+    </div>
+    <div class="slots-row" id="wand-slots-ui"></div>
+
+    <div id="synergy-preview"></div>
+
+    <div class="slot-section-title">
+      <span>🎒 보유 중인 주문 인벤토리 (클릭하여 슬롯에 추가)</span>
+    </div>
+    <div class="slots-row" id="inventory-ui"></div>
+  </div>
+</div>
+
+<!-- 웨이브 클리어 보상 모달 -->
+<div id="reward-modal">
+  <div class="modal-box" style="width:650px; text-align:center;">
+    <h2 style="font-size:20px; color:#facc15;">✨ 웨이브 클리어! 새로운 주문 획득</h2>
+    <p style="font-size:13px; color:#94a3b8; margin-top:4px;">지팡이에 결합할 새로운 주문 하나를 선택하세요.</p>
+    <div class="reward-cards" id="reward-choices"></div>
+  </div>
+</div>
+
+<script>
+// ================= 주문 데이터베이스 =================
+const SPELL_DB = {
+  spark: {
+    id: 'spark', name: '불꽃 볼트', icon: '🔥', type: 'proj', mana: 10,
+    desc: '빠르게 날아가는 기본 화염 투사체'
+  },
+  lightning: {
+    id: 'lightning', name: '번개 구름', icon: '⚡', type: 'proj', mana: 22,
+    desc: '주변 적에게 전기를 방출하는 뇌운 구체'
+  },
+  blackhole: {
+    id: 'blackhole', name: '중력 특이점', icon: '🌀', type: 'proj', mana: 30,
+    desc: '주변 적과 투사체를 강하게 끌어당기는 소용돌이'
+  },
+  split3: {
+    id: 'split3', name: '3갈래 분열', icon: '🔱', type: 'mod', mana: 12,
+    desc: '다음 투사체를 3방향으로 복제 발사'
+  },
+  homing: {
+    id: 'homing', name: '영혼 유도', icon: '🎯', type: 'mod', mana: 10,
+    desc: '다음 투사체가 가까운 적을 스스로 추적'
+  },
+  trigger: {
+    id: 'trigger', name: '충돌 시 트리거', icon: '💥', type: 'trig', mana: 14,
+    desc: '투사체가 적에게 명중하면 다음 주문을 그 자리에서 연쇄 시전'
+  },
+  nova: {
+    id: 'nova', name: '소멸 폭발', icon: '🌟', type: 'mod', mana: 15,
+    desc: '투사체가 사라질 때 광역 충격파 폭발 발생'
+  }
+};
+
+// ================= 게임 상태 =================
+const canvas = document.getElementById('game-canvas');
+const ctx = canvas.getContext('2d');
+let W = canvas.width = window.innerWidth;
+let H = canvas.height = window.innerHeight;
+window.addEventListener('resize', () => {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+});
+
+const state = {
+  paused: false,
+  wave: 1,
+  hitstop: 0,
+  shake: 0,
+  discoveredSynergies: new Set(),
+  player: {
+    x: W / 2, y: H / 2, r: 16, speed: 260,
+    hp: 100, maxHp: 100,
+    mana: 100, maxMana: 100, manaRegen: 38,
+    castCooldown: 0, castIndex: 0
+  },
+  wand: ['trigger', 'spark', 'lightning'], // 초기 시너지 체험용 세팅
+  inventory: ['split3', 'homing', 'blackhole', 'nova'],
+projectiles: [],
+enemies: [],
+particles: [],
+bolts: []
+};
+const keys = {};
+const mouse = { x: W / 2, y: H / 2, down: false };
+window.addEventListener('keydown', e => {
+keys[e.code] = true;
+if (e.code === 'Tab') {
+e.preventDefault();
+toggleCraftModal();
+}
+});
+window.addEventListener('keyup', e => keys[e.code] = false);
+window.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+window.addEventListener('mousedown', e => { if (e.button === 0) mouse.down = true; });
+window.addEventListener('mouseup', e => { if (e.button === 0) mouse.down = false; });
+// ================= 시너지 & 주문 시퀀스 파서 =================
+function analyzeWandSequence(wandList) {
+const notes = [];
+if (wandList.includes('trigger') && wandList.includes('lightning')) {
+notes.push('⚡ [창발 시너지: 플라즈마 뇌우] 트리거 명중 시 연쇄 낙뢰 폭풍이 생성됩니다!');
+}
+if (wandList.includes('blackhole') && (wandList.includes('lightning') || wandList.includes('spark'))) {
+notes.push('🌌 [창발 시너지: 초신성 특이점] 중력장이 에너지를 흡수해 고열 회전 레이저를 방출합니다!');
+}
+if (wandList.includes('homing') && wandList.includes('nova')) {
+notes.push('🚀 [창발 시너지: 자폭 추격탄] 유도 투사체가 적을 끝까지 쫓아 연쇄 충격파를 일으킵니다!');
+}
+if (wandList.includes('split3') && wandList.includes('blackhole')) {
+notes.push('🌀 [창발 시너지: 삼중 중력 붕괴] 3개의 블랙홀이 서로 공명하며 적을 분쇄합니다!');
+}
+if (notes.length === 0) {
+notes.push('💡 팁: [충돌 시 트리거] 뒤에 [번개 구름]을 놓거나, [중력 특이점]과 원소 마법을 조합해 보세요!');
+}
+return notes;
+}
+function triggerSynergyToast(id, title) {
+if (state.discoveredSynergies.has(id)) return;
+state.discoveredSynergies.add(id);
+const box = document.getElementById('synergy-toast');
+const el = document.createElement('div');
+el.className = 'toast-item';
+el.textContent = `✨ 새로운 창발 시너지 발견: ${title}`;
+box.appendChild(el);
+setTimeout(() => el.remove(), 2300);
+}
+// 지팡이 한 사이클(또는 트리거 체인) 실행
+function castFromWand(originX, originY, baseAngle, startIndex = 0, isTriggered = false) {
+const wand = state.wand;
+if (wand.length === 0) return startIndex;
+let mods = {
+split3: false,
+homing: false,
+nova: false,
+hasTrigger: false
+};
+let totalMana = 0;
+let idx = startIndex;
+let fired = false;
+while (idx < wand.length) {
+const spellId = wand[idx];
+const spell = SPELL_DB[spellId];
+idx++;
+if (!spell) continue;
+totalMana += spell.mana;
+if (spell.type === 'mod') {
+mods[spellId] = true;
+} else if (spell.type === 'trig') {
+mods.hasTrigger = true;
+} else if (spell.type === 'proj') {
+// 마나 체크 (트리거 발동 시에는 무료 연쇄)
+if (!isTriggered && state.player.mana < totalMana) {
+return 0;
+}
+if (!isTriggered) state.player.mana -= totalMana;
+// 트리거가 걸려있다면 다음에 올 주문 블록을 페이로드로 캡처
+let payloadIndex = -1;
+if (mods.hasTrigger && idx < wand.length) {
+payloadIndex = idx;
+// 페이로드로 소비된 주문만큼 인덱스 건너뛰기
+while (idx < wand.length && SPELL_DB[wand[idx]].type !== 'proj') idx++;
+if (idx < wand.length) idx++;
+}
+spawnConfiguredProjectile(spellId, originX, originY, baseAngle, mods, payloadIndex, isTriggered);
+fired = true;
+break;
+}
+}
+if (!fired && !isTriggered) {
+// 투사체 없이 제어 주문만 있는 경우 기본 불꽃 발사
+if (state.player.mana >= 8) {
+state.player.mana -= 8;
+spawnConfiguredProjectile('spark', originX, originY, baseAngle, mods, -1, false);
+}
+return 0;
+}
+return idx >= wand.length ? 0 : idx;
+}
+function spawnConfiguredProjectile(spellId, x, y, angle, mods, payloadIndex, isTriggered) {
+const count = mods.split3 ? 3 : 1;
+const spread = 0.24;
+// 창발적 시너지 판별
+const payloadSpell = payloadIndex >= 0 ? state.wand[payloadIndex] : null;
+const isPlasmaStorm = isTriggered && spellId === 'lightning';
+const isSupernova = spellId === 'blackhole' && (mods.split3 || mods.nova || isTriggered);
+const isHomingNova = mods.homing && mods.nova;
+if (isPlasmaStorm) triggerSynergyToast('plasma', '플라즈마 벼락 폭풍');
+if (isSupernova) triggerSynergyToast('supernova', '초신성 특이점');
+if (isHomingNova) triggerSynergyToast('homingnova', '자폭 추격 미사일');
+for (let i = 0; i < count; i++) {
+const offset = count === 1 ? 0 : (i - 1) * spread;
+const a = angle + offset;
+let speed = spellId === 'spark' ? 560 : (spellId === 'lightning' ? 280 : 190);
+let life = spellId === 'spark' ? 1.1 : (spellId === 'lightning' ? 1.8 : 2.6);
+let radius = spellId === 'spark' ? 6 : (spellId === 'lightning' ? 14 : 22);
+let damage = spellId === 'spark' ? 22 : (spellId === 'lightning' ? 16 : 12);
+if (isPlasmaStorm) { life = 2.4; radius = 20; damage = 26; }
+if (isSupernova) { radius = 30; life = 3.2; damage = 20; }
+state.projectiles.push({
+spellId, x, y,
+vx: Math.cos(a) * speed,
+vy: Math.sin(a) * speed,
+r: radius,
+life, maxLife: life,
+damage,
+homing: mods.homing,
+nova: mods.nova,
+payloadIndex,
+isPlasmaStorm,
+isSupernova,
+tickTimer: 0
+});
+}
+}
+// ================= 웨이브 & 적 생성 =================
+function spawnWave(waveNum) {
+const count = 5 + waveNum * 3;
+for (let i = 0; i < count; i++) {
+const edge = Math.floor(Math.random() * 4);
+let x, y;
+if (edge === 0) { x = Math.random() * W; y = -30; }
+else if (edge === 1) { x = W + 30; y = Math.random() * H; }
+else if (edge === 2) { x = Math.random() * W; y = H + 30; }
+else { x = -30; y = Math.random() * H; }
+const isTank = waveNum >= 2 && Math.random() < 0.25;
+state.enemies.push({
+x, y,
+r: isTank ? 22 : 14,
+hp: isTank ? 95 + waveNum * 20 : 35 + waveNum * 10,
+maxHp: isTank ? 95 + waveNum * 20 : 35 + waveNum * 10,
+speed: isTank ? 65 : 105 + Math.random() * 25,
+color: isTank ? '#f43f5e' : '#fb7185',
+flash: 0
+});
+}
+}
+// ================= 이펙트 헬퍼 =================
+function addParticles(x, y, color, count = 10, speed = 160) {
+for (let i = 0; i < count; i++) {
+const a = Math.random() * Math.PI * 2;
+const s = Math.random() * speed;
+state.particles.push({
+x, y,
+vx: Math.cos(a) * s,
+vy: Math.sin(a) * s,
+life: 0.35 + Math.random() * 0.3,
+maxLife: 0.65,
+color,
+size: 2 + Math.random() * 3
+});
+}
+}
+function addLightningBolt(x1, y1, x2, y2, color = '#38bdf8') {
+state.bolts.push({ x1, y1, x2, y2, life: 0.14, color });
+}
+function triggerNovaExplosion(x, y, isSuper) {
+const rad = isSuper ? 140 : 95;
+state.shake = Math.max(state.shake, isSuper ? 10 : 6);
+addParticles(x, y, isSuper ? '#e879f9' : '#facc15', 22, 260);
+state.enemies.forEach(en => {
+const d = Math.hypot(en.x - x, en.y - y);
+if (d <= rad + en.r) {
+damageEnemy(en, isSuper ? 55 : 34);
+const ang = Math.atan2(en.y - y, en.x - x);
+en.x += Math.cos(ang) * 28;
+en.y += Math.sin(ang) * 28;
+}
+});
+}
+function damageEnemy(en, dmg) {
+en.hp -= dmg;
+en.flash = 0.08;
+if (en.hp <= 0 && !en.dead) {
+en.dead = true;
+state.hitstop = 0.025;
+state.shake = Math.max(state.shake, 5);
+addParticles(en.x, en.y, '#fda4af', 14, 180);
+}
+}
+// ================= 메인 업데이트 루프 =================
+let lastTime = performance.now();
+function loop(now) {
+const rawDt = Math.min((now - lastTime) / 1000, 0.05);
+lastTime = now;
+if (!state.paused) {
+if (state.hitstop > 0) {
+state.hitstop -= rawDt;
+} else {
+update(rawDt);
+}
+}
+render();
+requestAnimationFrame(loop);
+}
+function update(dt) {
+const p = state.player;
+state.shake = Math.max(0, state.shake - dt * 28);
+// 플레이어 이동
+let mx = 0, my = 0;
+if (keys['KeyW'] || keys['ArrowUp']) my -= 1;
+if (keys['KeyS'] || keys['ArrowDown']) my += 1;
+if (keys['KeyA'] || keys['ArrowLeft']) mx -= 1;
+if (keys['KeyD'] || keys['ArrowRight']) mx += 1;
+if (mx !== 0 || my !== 0) {
+const len = Math.hypot(mx, my);
+p.x = Math.max(p.r, Math.min(W - p.r, p.x + (mx / len) * p.speed * dt));
+p.y = Math.max(p.r, Math.min(H - p.r, p.y + (my / len) * p.speed * dt));
+}
+// 마나 회복 및 발사
+p.mana = Math.min(p.maxMana, p.mana + p.manaRegen * dt);
+p.castCooldown = Math.max(0, p.castCooldown - dt);
+if (mouse.down && p.castCooldown <= 0 && state.wand.length > 0) {
+const aimAngle = Math.atan2(mouse.y - p.y, mouse.x - p.x);
+p.castIndex = castFromWand(p.x, p.y, aimAngle, p.castIndex, false);
+p.castCooldown = 0.22;
+updateHud();
+}
+// 투사체 업데이트
+for (let i = state.projectiles.length - 1; i >= 0; i--) {
+const pr = state.projectiles[i];
+pr.life -= dt;
+pr.tickTimer += dt;
+// 유도(Homing)
+if (pr.homing && state.enemies.length > 0) {
+let nearest = null, minDist = 380;
+for (const en of state.enemies) {
+const d = Math.hypot(en.x - pr.x, en.y - pr.y);
+if (d < minDist) { minDist = d; nearest = en; }
+}
+if (nearest) {
+const targetA = Math.atan2(nearest.y - pr.y, nearest.x - pr.x);
+const curA = Math.atan2(pr.vy, pr.vx);
+const spd = Math.hypot(pr.vx, pr.vy);
+let diff = targetA - curA;
+while (diff > Math.PI) diff -= Math.PI * 2;
+while (diff < -Math.PI) diff += Math.PI * 2;
+const nextA = curA + diff * Math.min(1, dt * 7);
+pr.vx = Math.cos(nextA) * spd;
+pr.vy = Math.sin(nextA) * spd;
+}
+}
+pr.x += pr.vx * dt;
+pr.y += pr.vy * dt;
+// 잔상 파티클
+if (Math.random() < 0.6) {
+const col = pr.spellId === 'spark' ? '#fb923c' : (pr.spellId === 'lightning' ? '#38bdf8' : '#c084fc');
+addParticles(pr.x, pr.y, col, 1, 30);
+}
+// 특수 투사체 지속 효과 (번개 구름 / 블랙홀)
+if (pr.spellId === 'lightning' && pr.tickTimer >= 0.22) {
+pr.tickTimer = 0;
+const range = pr.isPlasmaStorm ? 210 : 140;
+for (const en of state.enemies) {
+if (Math.hypot(en.x - pr.x, en.y - pr.y) <= range) {
+damageEnemy(en, pr.damage);
+addLightningBolt(pr.x, pr.y, en.x, en.y, pr.isPlasmaStorm ? '#e879f9' : '#38bdf8');
+if (!pr.isPlasmaStorm) break;
+}
+}
+}
+if (pr.spellId === 'blackhole') {
+const pullRange = pr.isSupernova ? 260 : 190;
+for (const en of state.enemies) {
+const dx = pr.x - en.x, dy = pr.y - en.y;
+const d = Math.hypot(dx, dy);
+if (d < pullRange && d > 5) {
+en.x += (dx / d) * (pr.isSupernova ? 210 : 140) * dt;
+en.y += (dy / d) * (pr.isSupernova ? 210 : 140) * dt;
+}
+if (d < pr.r + en.r && pr.tickTimer >= 0.25) {
+damageEnemy(en, pr.damage);
+}
+}
+if (pr.isSupernova && pr.tickTimer >= 0.25) {
+pr.tickTimer = 0;
+const beamA = performance.now() * 0.008;
+addLightningBolt(
+pr.x + Math.cos(beamA) * 90, pr.y + Math.sin(beamA) * 90,
+pr.x - Math.cos(beamA) * 90, pr.y - Math.sin(beamA) * 90,
+'#f472b6'
+);
+}
+}
+// 직격 충돌 판정 (불꽃 볼트 등)
+let hit = false;
+if (pr.spellId === 'spark') {
+for (const en of state.enemies) {
+if (Math.hypot(en.x - pr.x, en.y - pr.y) <= pr.r + en.r) {
+damageEnemy(en, pr.damage);
+hit = true;
+break;
+}
+}
+}
+if (hit || pr.life <= 0) {
+// 트리거 연쇄 시전!
+if (hit && pr.payloadIndex >= 0) {
+const randA = Math.atan2(pr.vy, pr.vx);
+castFromWand(pr.x, pr.y, randA, pr.payloadIndex, true);
+}
+if (pr.nova || pr.isSupernova) {
+triggerNovaExplosion(pr.x, pr.y, pr.isSupernova);
+}
+state.projectiles.splice(i, 1);
+}
+}
+// 적 업데이트
+for (let i = state.enemies.length - 1; i >= 0; i--) {
+const en = state.enemies[i];
+if (en.dead) {
+state.enemies.splice(i, 1);
+continue;
+}
+en.flash = Math.max(0, en.flash - dt);
+const ang = Math.atan2(p.y - en.y, p.x - en.x);
+en.x += Math.cos(ang) * en.speed * dt;
+en.y += Math.sin(ang) * en.speed * dt;
+if (Math.hypot(en.x - p.x, en.y - p.y) < en.r + p.r) {
+p.hp = Math.max(0, p.hp - 18 * dt);
+if (p.hp <= 0) {
+    alert(`게임 오버! 도달 웨이브: WAVE ${state.wave}`);
+location.reload();
+return;
+}
+}
+}
+// 파티클 & 번개 업데이트
+for (let i = state.particles.length - 1; i >= 0; i--) {
+const pt = state.particles[i];
+pt.life -= dt;
+pt.x += pt.vx * dt;
+pt.y += pt.vy * dt;
+if (pt.life <= 0) state.particles.splice(i, 1);
+}
+for (let i = state.bolts.length - 1; i >= 0; i--) {
+state.bolts[i].life -= dt;
+if (state.bolts[i].life <= 0) state.bolts.splice(i, 1);
+}
+// 웨이브 클리어 체크
+if (state.enemies.length === 0) {
+openRewardModal();
+}
+updateHud();
+}
+// ================= 렌더링 =================
+function render() {
+ctx.save();
+if (state.shake > 0) {
+ctx.translate((Math.random() - 0.5) * state.shake, (Math.random() - 0.5) * state.shake);
+}
+// 배경 그리드
+ctx.fillStyle = '#0b0d14';
+ctx.fillRect(0, 0, W, H);
+ctx.strokeStyle = 'rgba(30, 41, 59, 0.45)';
+ctx.lineWidth = 1;
+const grid = 48;
+for (let x = 0; x < W; x += grid) {
+ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+}
+for (let y = 0; y < H; y += grid) {
+ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+}
+// 적 렌더링
+for (const en of state.enemies) {
+ctx.beginPath();
+ctx.arc(en.x, en.y, en.r, 0, Math.PI * 2);
+ctx.fillStyle = en.flash > 0 ? '#ffffff' : en.color;
+ctx.fill();
+// 체력바
+ctx.fillStyle = '#1e293b';
+ctx.fillRect(en.x - 16, en.y - en.r - 10, 32, 4);
+ctx.fillStyle = '#4ade80';
+ctx.fillRect(en.x - 16, en.y - en.r - 10, 32 * (en.hp / en.maxHp), 4);
+}
+// 가산 혼합 이펙트 레이어
+ctx.globalCompositeOperation = 'lighter';
+// 투사체
+for (const pr of state.projectiles) {
+ctx.beginPath();
+ctx.arc(pr.x, pr.y, pr.r, 0, Math.PI * 2);
+if (pr.spellId === 'spark') ctx.fillStyle = '#fb923c';
+else if (pr.spellId === 'lightning') ctx.fillStyle = pr.isPlasmaStorm ? '#e879f9' : '#38bdf8';
+else ctx.fillStyle = pr.isSupernova ? '#f472b6' : '#a855f7';
+ctx.fill();
+}
+// 번개 아크
+for (const b of state.bolts) {
+ctx.strokeStyle = b.color;
+ctx.lineWidth = 2.5;
+ctx.beginPath();
+ctx.moveTo(b.x1, b.y1);
+const midX = (b.x1 + b.x2) / 2 + (Math.random() - 0.5) * 28;
+const midY = (b.y1 + b.y2) / 2 + (Math.random() - 0.5) * 28;
+ctx.lineTo(midX, midY);
+ctx.lineTo(b.x2, b.y2);
+ctx.stroke();
+}
+// 파티클
+for (const pt of state.particles) {
+ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+ctx.fillStyle = pt.color;
+ctx.beginPath();
+ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+ctx.fill();
+}
+ctx.globalAlpha = 1;
+ctx.globalCompositeOperation = 'source-over';
+// 플레이어 & 지팡이 조준선
+const p = state.player;
+const aimA = Math.atan2(mouse.y - p.y, mouse.x - p.x);
+ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+ctx.setLineDash([4, 4]);
+ctx.beginPath();
+ctx.moveTo(p.x, p.y);
+ctx.lineTo(p.x + Math.cos(aimA) * 70, p.y + Math.sin(aimA) * 70);
+ctx.stroke();
+ctx.setLineDash([]);
+ctx.beginPath();
+ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+ctx.fillStyle = '#38bdf8';
+ctx.fill();
+ctx.lineWidth = 3;
+ctx.strokeStyle = '#e0f2fe';
+ctx.stroke();
+ctx.restore();
+}
+// ================= UI 제어 =================
+function updateHud() {
+const p = state.player;
+document.getElementById('wave-badge').textContent = `WAVE ${state.wave}`;
+document.getElementById('hp-text').textContent = `${Math.ceil(p.hp)} / ${p.maxHp}`;
+document.getElementById('hp-fill').style.width = `${(p.hp / p.maxHp) * 100}%`;
+document.getElementById('mana-text').textContent = `${Math.floor(p.mana)} / ${p.maxMana}`;
+document.getElementById('mana-fill').style.width = `${(p.mana / p.maxMana) * 100}%`;
+const hudSlots = document.getElementById('hud-slots');
+hudSlots.innerHTML = '';
+for (let i = 0; i < 6; i++) {
+const sp = SPELL_DB[state.wand[i]];
+const div = document.createElement('div');
+div.className = 'mini-slot' + (i === p.castIndex && sp ? ' active-cast' : '');
+div.textContent = sp ? sp.icon : '';
+hudSlots.appendChild(div);
+}
+}
+function toggleCraftModal() {
+const modal = document.getElementById('craft-modal');
+const isOpen = modal.classList.toggle('open');
+state.paused = isOpen;
+if (isOpen) renderCraftUI();
+}
+function renderCraftUI() {
+const wandRow = document.getElementById('wand-slots-ui');
+const invRow = document.getElementById('inventory-ui');
+document.getElementById('slot-count').textContent = `${state.wand.length} / 6`;
+wandRow.innerHTML = '';
+state.wand.forEach((id, idx) => {
+const sp = SPELL_DB[id];
+const card = createSpellCard(sp, () => {
+state.wand.splice(idx, 1);
+state.inventory.push(id);
+state.player.castIndex = 0;
+renderCraftUI();
+updateHud();
+});
+wandRow.appendChild(card);
+});
+invRow.innerHTML = '';
+state.inventory.forEach((id, idx) => {
+const sp = SPELL_DB[id];
+const card = createSpellCard(sp, () => {
+if (state.wand.length >= 6) return;
+state.inventory.splice(idx, 1);
+state.wand.push(id);
+state.player.castIndex = 0;
+renderCraftUI();
+updateHud();
+});
+invRow.appendChild(card);
+});
+const notes = analyzeWandSequence(state.wand);
+document.getElementById('synergy-preview').innerHTML = notes.join('');
+}
+function createSpellCard(sp, onClick) {
+const el = document.createElement('div');
+el.className = `spell-card type-${sp.type}`;
+el.title = sp.desc;
+el.innerHTML = `<div class="spell-icon">${sp.icon}</div> <div class="spell-name">${sp.name}</div> <div class="spell-cost">마나 ${sp.mana}</div>`;
+el.onclick = onClick;
+return el;
+}
+function openRewardModal() {
+state.paused = true;
+const modal = document.getElementById('reward-modal');
+const container = document.getElementById('reward-choices');
+container.innerHTML = '';
+const allIds = Object.keys(SPELL_DB);
+const picks = [];
+while (picks.length < 3) {
+const cand = allIds[Math.floor(Math.random() * allIds.length)];
+if (!picks.includes(cand)) picks.push(cand);
+}
+picks.forEach(id => {
+const sp = SPELL_DB[id];
+const card = document.createElement('div');
+card.className = 'reward-choice';
+card.innerHTML = `<div style="font-size:34px; margin-bottom:8px;">${sp.icon}</div> <div style="font-weight:700; font-size:15px; color:#f8fafc;">${sp.name}</div> <div style="font-size:11px; color:#38bdf8; margin:4px 0;">마나 소모: ${sp.mana}</div> <div style="font-size:12px; color:#94a3b8; line-height:1.4;">${sp.desc}</div>`;
+card.onclick = () => {
+state.inventory.push(id);
+state.player.hp = Math.min(state.player.maxHp, state.player.hp + 25);
+state.wave++;
+modal.classList.remove('open');
+state.paused = false;
+spawnWave(state.wave);
+toggleCraftModal(); // 새 주문 바로 조립할 수 있도록 창 열기
+};
+container.appendChild(card);
+});
+modal.classList.add('open');
+}
+// 시작
+spawnWave(state.wave);
+updateHud();
+requestAnimationFrame(loop);
+
+</script>
