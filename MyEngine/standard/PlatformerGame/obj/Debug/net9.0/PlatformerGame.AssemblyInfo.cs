@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("PlatformerGame")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+c6a9f5ab2412ededd89e348b6712f5e8c998e92b")]
 [assembly: System.Reflection.AssemblyProductAttribute("PlatformerGame")]
 [assembly: System.Reflection.AssemblyTitleAttribute("PlatformerGame")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
